@@ -4,7 +4,6 @@ import { NeonAdapter } from "@auth/neon-adapter";
 import { Pool } from "@neondatabase/serverless";
 import { db } from "@/lib/db";
 import { profiles, wallets } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
 
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
 

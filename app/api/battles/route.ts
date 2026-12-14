@@ -1,0 +1,48 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
+import { battles } from "@/lib/db/schema";
+import { desc } from "drizzle-orm";
+
+const createBattleSchema = z.object({
+  title: z.string().trim().min(3).max(72),
+  game: z.enum(["Even or Odd", "Spin the Bottle", "Lucky Spin"]),
+  format: z.enum(["1 vs 1", "2 vs 2", "Open challenge"]).default("1 vs 1"),
+  durationMinutes: z.number().int().min(3).max(15),
+});
+
+export async function GET() {
+  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+  const rows = await db.select({
+    id: battles.id,
+    inviteCode: battles.inviteCode,
+    title: battles.title,
+    game: battles.game,
+    format: battles.format,
+    status: battles.status,
+    createdAt: battles.createdAt,
+  }).from(battles).orderBy(desc(battles.createdAt)).limit(50);
+  return NextResponse.json({ battles: rows });
+}
+
+export async function POST(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in to create a battle." }, { status: 401 });
+  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+
+  const parsed = createBattleSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid battle details.", issues: parsed.error.flatten() }, { status: 400 });
+
+  const inviteCode = crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase();
+  const [battle] = await db.insert(battles).values({
+    hostId: session.user.id,
+    inviteCode,
+    title: parsed.data.title,
+    game: parsed.data.game,
+    format: parsed.data.format,
+    durationMinutes: parsed.data.durationMinutes,
+    status: "OPEN",
+  }).returning();
+  return NextResponse.json({ battle }, { status: 201 });
+}

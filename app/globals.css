@@ -278,3 +278,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .admin-save-row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:17px}
 .admin-save-row>span{color:#8d9885;font-size:9px;line-height:1.5}
 @media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-card-wide{grid-column:auto}.admin-card{padding:17px}.admin-save-row{align-items:flex-start;flex-direction:column}.admin-save-row .primary-button{width:100%;justify-content:center}.admin-banner{align-items:flex-start}.admin-mode{margin-left:auto}}
+
+
+.maintenance-notice{display:flex;align-items:center;gap:9px;margin:0 0 18px;padding:11px 13px;border:1px solid #665431;border-radius:7px;background:#282315;color:#e5d49b;font-size:10px}
+.maintenance-notice svg{flex-shrink:0}

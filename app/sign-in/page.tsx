@@ -1,4 +1,5 @@
 import { auth, signIn } from "@/auth";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 
@@ -10,7 +11,7 @@ export default async function SignInPage() {
   return (
     <main className="invite-page">
       <header className="invite-nav">
-        <a href="/" className="invite-brand"><span className="invite-mark">S</span> setta<span>.</span></a>
+        <Link href="/" className="invite-brand"><span className="invite-mark">S</span> setta<span>.</span></Link>
         <span className="invite-preview">ACCOUNT ACCESS</span>
       </header>
       <section className="invite-main">

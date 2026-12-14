@@ -134,3 +134,102 @@ button,a{-webkit-tap-highlight-color:transparent}
 .follow-button.is-following{background:#151d12;color:#cbd8c0;border-color:#394633}
 @media(max-width:950px){.creator-rail{grid-template-columns:repeat(4,minmax(145px,1fr));overflow-x:auto;padding:1px 1px 9px;scroll-snap-type:x mandatory}.creator-card{scroll-snap-align:start}}
 @media(max-width:560px){.creator-discovery{margin-bottom:25px}.creator-heading h2{font-size:18px}.creator-cover{height:91px}.creator-info{padding:9px 8px}.creator-info strong{font-size:10px}.follow-button{width:29px;padding:0}.follow-button span{display:none}}
+
+
+/* Clean UI pass: clearer hierarchy, calmer surfaces, readable controls */
+:root{--bg:#0b0d0b;--panel:#121612;--panel2:#171c16;--line:#252d24;--muted:#a0a99a;--text:#f3f5ef}
+body{font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.content{max-width:1320px;padding:36px clamp(22px,3.6vw,48px) 32px}
+.topbar{padding-inline:clamp(22px,3.6vw,48px)}
+.eyebrow{font-size:10px;letter-spacing:1.25px;color:#a0aa98}
+.welcome-row{margin-bottom:25px;gap:20px}
+.welcome-row h1{font-size:clamp(27px,3vw,36px);line-height:1.12}
+.subheading{font-size:13px;color:#aab1a4}
+.primary-button{min-height:42px;font-size:12px;border-radius:7px;padding-inline:17px}
+.hero-banner{margin-bottom:31px;border-radius:12px;background:radial-gradient(ellipse at 77% 45%,#29371e 0%,#1b2418 34%,#121712 75%)}
+.hero-content{padding:34px 38px}
+.hero-content p{font-size:12px;color:#b4bbae;line-height:1.65}
+.hero-button{height:38px;font-size:11px;border-radius:6px}
+.section-heading{margin-bottom:15px}
+.section-heading h2,.creator-heading h2{font-size:22px}
+.text-link{font-size:11px;color:#d1f18f}
+.battle-grid{gap:15px}
+.battle-card{padding:19px;border-radius:11px;background:linear-gradient(145deg,#151a14,#111511);border-color:#293127}
+.battle-category,.live-label,.soon-label{font-size:9px;letter-spacing:.85px}
+.battle-person b{font-size:12px}
+.battle-person small{font-size:9px;color:#9ca695}
+.score-row{font-size:11px}
+.battle-actions{gap:9px}
+.support-button{min-height:36px;font-size:10px;border-radius:6px}
+.game-grid{gap:13px}
+.game-card{border-radius:11px;padding:18px;min-height:170px}
+.game-tag{font-size:9px;letter-spacing:.8px}
+.game-card h3{font-size:16px}
+.game-card p{font-size:11px;line-height:1.55;color:#aab2a4}
+.creator-discovery{margin:0 0 30px}
+.creator-heading{margin-bottom:14px}
+.creator-rail{gap:13px}
+.creator-card{border-radius:11px;background:#141914;border-color:#293127}
+.creator-cover{height:112px}
+.creator-status{font-size:8px;letter-spacing:.75px}
+.creator-followers{font-size:10px}
+.creator-info{padding:12px}
+.creator-info strong{font-size:12px}
+.creator-info small{font-size:10px}
+.follow-button{height:31px;font-size:9px;border-radius:6px}
+.page-heading{margin-bottom:24px}
+.page-heading h1{font-size:clamp(27px,3vw,35px);letter-spacing:-1px}
+.page-heading p{font-size:13px;color:#aab2a4;line-height:1.6}
+.battle-toolbar{gap:14px}
+.search-field{min-height:42px;border-radius:7px}
+.search-field input{font-size:12px}
+.filter{font-size:10px;padding:8px 12px;border-radius:6px}
+.leaderboard-panel,.activity-panel,.profile-panel{border-radius:11px;background:#131813;border-color:#293127}
+.leader-head,.leader-row{font-size:10px}
+.activity-row b{font-size:12px}
+.activity-row small{font-size:10px}
+.profile-stats span{font-size:11px}
+.modal{border-radius:13px;padding:27px}
+.modal h2{font-size:25px;letter-spacing:-.8px}
+.modal-copy{font-size:12px;line-height:1.65;color:#aab2a4}
+.field-label{font-size:10px;letter-spacing:.8px}
+.field-label input,.field-label select{min-height:43px;font-size:13px;border-radius:7px}
+.demo-note{font-size:9px;letter-spacing:.8px}
+footer{font-size:9px;color:#818a7d}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(max-width:1050px){
+ .content{padding-inline:25px}
+ .topbar{padding-inline:25px}
+ .hero-art{right:2%;width:44%;transform:scale(.9)}
+ .creator-rail{grid-template-columns:repeat(4,minmax(160px,1fr));overflow-x:auto;padding:1px 1px 9px;scrollbar-width:thin}
+}
+@media(max-width:760px){
+ .content{padding:25px 18px 24px}
+ .topbar{padding-inline:17px;height:64px}
+ .welcome-row{align-items:flex-start;flex-direction:column;gap:15px}
+ .welcome-row h1{font-size:28px}
+ .hero-banner{height:auto;min-height:340px;margin-bottom:27px}
+ .hero-content{padding:27px 23px 145px}
+ .hero-content h2{font-size:34px}
+ .hero-art{top:auto;bottom:0;right:0;width:100%;height:160px;transform:scale(.72);transform-origin:bottom right;opacity:.95}
+ .hero-index{display:none}
+ .battle-grid{grid-template-columns:1fr}
+ .battle-card{padding:17px}
+ .creator-rail{grid-template-columns:repeat(4,minmax(158px,1fr));gap:10px}
+ .creator-cover{height:100px}
+ .section-heading h2,.creator-heading h2{font-size:19px}
+ .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .game-card{min-height:160px;padding:15px}
+ .page-heading{gap:15px;align-items:flex-start;flex-direction:column}
+ .page-heading h1{font-size:29px}
+ .leader-head,.leader-row{grid-template-columns:42px minmax(90px,1fr) 82px 68px}
+}
+@media(max-width:390px){
+ .content{padding-inline:14px}
+ .creator-heading h2{font-size:17px}
+ .creator-heading .text-link{font-size:10px}
+ .game-grid{gap:9px}
+ .game-card{padding:13px;min-height:155px}
+ .hero-content h2{font-size:31px}
+ .wallet-pill{gap:6px}
+}

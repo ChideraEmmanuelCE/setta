@@ -15,8 +15,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: pool ? "database" : "jwt" },
   pages: { signIn: "/sign-in" },
   callbacks: {
-    session({ session, user }) {
-      if (session.user) session.user.id = user.id;
+    session({ session, user, token }) {
+      if (session.user) session.user.id = user?.id ?? token.sub ?? "";
       return session;
     },
   },

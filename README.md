@@ -1,30 +1,42 @@
 # Setta
 
-A mobile-first social competition platform for live creator battles and interactive mini-games.
+A mobile-first social competition platform for creator battles and interactive mini-games.
 
 ## Stack
 
 - Next.js 15 App Router + TypeScript
-- Tailwind CSS 4 with bespoke interface styling
-- Lucide icons
+- Auth.js (Google OAuth) for account authentication
+- Neon PostgreSQL + Drizzle ORM for persistent application data
+- Tailwind CSS 4 and Lucide icons
 
-## Getting started
+## Local setup
 
-```bash
-npm install
-npm run dev
-```
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env.local`.
+3. Create a Neon PostgreSQL project and add its pooled connection string as `DATABASE_URL`.
+4. Generate an Auth.js secret and add it as `AUTH_SECRET`.
+5. Create a Google OAuth web application. Set its authorized redirect URI to `http://localhost:3000/api/auth/callback/google`, then add the client ID and secret as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
+6. Push the Drizzle schema to the Neon database: `npm run db:push`.
+7. Start the app: `npm run dev`.
 
-## Current build
+For production, configure the same environment variables in the hosting provider and use the production callback URL `https://YOUR_DOMAIN/api/auth/callback/google`.
 
-The frontend includes a responsive workspace, creator discovery with creator detail previews and follow states, editable creator profiles, configurable battle drafts with shareable invitation pages, three mini-game previews, a demo token wallet, an account preferences centre, and a local admin control room for economy and competition settings.
+## Backend foundation
 
-This is still a frontend prototype. Production authentication, payment processing, persistent balances, server-side invitation records, real-time matches, and game outcomes are not connected to a backend yet.
+- Auth.js route handlers and Google OAuth sign-in.
+- Neon connection pool and Drizzle schema.
+- Persistent user profiles with validated updates.
+- Battle creation, public listing, invite lookup, and authenticated joining.
+- Creator follow/unfollow endpoints.
+- Authenticated wallet and ledger reads.
+- Authenticated notification reads.
+- Database tables for accounts, sessions, profiles, battles, participants, wallets, token ledger, follows, notifications, and admin settings.
 
-## Product guardrails
+## Important product boundaries
 
-- Do not process real-money wagers until the launch jurisdiction, licensing, and payment-provider requirements are confirmed.
-- Keep playable tokens separate from creator earnings.
-- Treat the server-side ledger as the financial source of truth once backend services are introduced.
-- Enforce match deadlines and settlement on the server, never in the browser.
-- Invitation pages must not imply that a match has been joined or synchronized until a server confirms it.
+- The current workspace still contains demo-only sample data and local interaction states. The API foundation is not yet wired through every screen.
+- Wallet balances are read-only from the client. There is intentionally no client endpoint to mint tokens, change balances, deposit, withdraw, or settle prizes.
+- No real-money wagering, prize payouts, deposits, or withdrawals are enabled.
+- Battle scores and game outcomes must be settled by trusted server logic, not browser state.
+- Before enabling payments or prize-based competition in Nigeria or any other market, confirm legal classification, licensing, age controls, KYC/AML requirements, and payment-provider approval.
+- Admin settings require server-side role checks and audit logging before production use.

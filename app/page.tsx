@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Activity, ArrowDownLeft, ArrowUpRight, Bell, Check, ChevronRight, CircleHelp, Clock3, Copy, Gamepad2, Home, Menu, Plus, Search, Settings2, ShieldCheck, Swords, Trophy, Users, Wallet, X, Zap } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowUpRight, Bell, Check, CheckCircle2, ChevronRight, CircleHelp, Clock3, Copy, Gamepad2, Home, Menu, Plus, Search, Settings2, ShieldCheck, Swords, Trophy, UserPlus, Users, Wallet, X, Zap } from "lucide-react";
 
 type Battle = { id:string; title:string; a:string; b:string; status:"LIVE"|"UPCOMING"; category:string; viewers:number; scoreA:number; scoreB:number; duration:string; invite:string };
 const seedBattles:Battle[] = [
@@ -15,6 +15,8 @@ export default function HomePage(){
  const [battles,setBattles]=useState(seedBattles),[wallet,setWallet]=useState(false),[modal,setModal]=useState(""),[balance,setBalance]=useState(1250);
  const [title,setTitle]=useState(""),[creator,setCreator]=useState("Chidera O."),[duration,setDuration]=useState("5 minutes"),[invite,setInvite]=useState(""),[gameChoice,setGameChoice]=useState("EVEN"),[entry,setEntry]=useState(5);
  const [activity,setActivity]=useState<string[]>(["You joined Setta. Welcome to the community."]);
+ const [followed,setFollowed]=useState<string[]>([]);
+ const toggleFollow=(name:string)=>setFollowed(v=>v.includes(name)?v.filter(x=>x!==name):[...v,name]);
  const toast=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(""),2600)};
  const nav=[{name:"Overview",icon:Home},{name:"Live battles",icon:Swords},{name:"Mini-games",icon:Gamepad2},{name:"Leaderboard",icon:Trophy}];
  const visibleBattles=useMemo(()=>battles.filter(b=>(filter==="All"||b.status===filter.toUpperCase())&&(b.title+" "+b.a+" "+b.b).toLowerCase().includes(search.toLowerCase())),[battles,filter,search]);
@@ -40,6 +42,15 @@ export default function HomePage(){
     {tab==="Overview"&&<>
      <div className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> YOUR SETTA SPACE</div><h1>Good evening, Chidera<span>.</span></h1><p className="subheading">The next big moment could be one tap away.</p></div><button className="primary-button" onClick={openCreate}><Plus size={17}/> Create a battle</button></div>
      <section className="hero-banner"><div className="hero-glow"/><div className="hero-content"><div className="hero-kicker"><span className="live-pulse"/> THE ENERGY IS LIVE</div><h2>Pick a side.<br/><em>Make it count.</em></h2><p>Creators are going head-to-head right now.<br/>Your support changes the game.</p><button className="hero-button" onClick={()=>setTab("Live battles")}>Explore live battles <ArrowUpRight size={16}/></button></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="versus-card"><div className="versus-top"><span>LIVE MATCH</span><span className="tiny-live">● LIVE</span></div><div className="versus-people"><div className="hero-person person-one">MV</div><b>VS</b><div className="hero-person person-two">KJ</div></div><div className="versus-names"><span>Mira V.</span><span>Kenny J.</span></div><div className="versus-meter"><i/></div><div className="versus-foot"><span>8,420 support</span><span>3,960 support</span></div></div><div className="float-chip chip-top"><Users size={14}/> 2.4K watching</div><div className="float-chip chip-bottom"><Zap size={14}/> Your side matters</div></div><div className="hero-index">01 <span/> 03</div></section>
+     <section className="creator-discovery">
+      <div className="creator-heading"><div><div className="eyebrow">PEOPLE SETTING THE PACE</div><h2>Creators to watch <span>•</span></h2></div><button className="text-link" onClick={()=>setTab("Leaderboard")}>Top creators <ChevronRight size={16}/></button></div>
+      <div className="creator-rail">
+       {[{name:"Mira V.",handle:"@miravibes",tag:"LIVE BATTLE",followers:"18.4K",initials:"MV",tone:"creator-mira"},{name:"Tobi Waves",handle:"@tobiwaves",tag:"TRENDING",followers:"12.8K",initials:"TW",tone:"creator-tobi"},{name:"Kenny J.",handle:"@kennyj",tag:"LIVE NOW",followers:"9.6K",initials:"KJ",tone:"creator-kenny"},{name:"Lara S.",handle:"@larasounds",tag:"RISING",followers:"7.2K",initials:"LS",tone:"creator-lara"}].map(person=><article className="creator-card" key={person.name}>
+        <div className={`creator-cover ${person.tone}`}><span className="creator-status"><i/>{person.tag}</span><div className="creator-avatar">{person.initials}</div><span className="creator-followers"><Users size={12}/>{person.followers}</span></div>
+        <div className="creator-info"><div><strong>{person.name}</strong><small>{person.handle}</small></div><button className={followed.includes(person.name)?"follow-button is-following":"follow-button"} onClick={()=>toggleFollow(person.name)} aria-label={followed.includes(person.name)?`Unfollow ${person.name}`:`Follow ${person.name}`}>{followed.includes(person.name)?<CheckCircle2 size={15}/>:<UserPlus size={15}/>}<span>{followed.includes(person.name)?"Following":"Follow"}</span></button></div>
+       </article>)}
+      </div>
+     </section>
      <div className="section-heading"><div><div className="eyebrow">DON'T MISS THE MOMENT</div><h2>Happening now <span className="live-count">01 LIVE</span></h2></div><button className="text-link" onClick={()=>setTab("Live battles")}>All battles <ChevronRight size={16}/></button></div>
      <div className="battle-grid">{battles.slice(0,2).map(b=><BattleCard key={b.id} battle={b} onSupport={support}/>)}</div>
      <div className="section-heading games-heading"><div><div className="eyebrow">A LITTLE FRIENDLY COMPETITION</div><h2>Find your game</h2></div><button className="text-link" onClick={()=>setTab("Mini-games")}>Explore games <ChevronRight size={16}/></button></div>

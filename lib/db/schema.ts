@@ -1,0 +1,102 @@
+import {
+  boolean, integer, pgTable, primaryKey, text, timestamp, uuid, varchar,
+} from "drizzle-orm/pg-core";
+
+// Auth.js adapter tables. Keep these names and columns aligned with @auth/neon-adapter.
+export const users = pgTable("users", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  name: text("name"),
+  email: text("email").unique(),
+  emailVerified: timestamp("emailVerified", { mode: "date", withTimezone: true }),
+  image: text("image"),
+});
+export const accounts = pgTable("accounts", {
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  type: text("type").notNull(),
+  provider: text("provider").notNull(),
+  providerAccountId: text("providerAccountId").notNull(),
+  refresh_token: text("refresh_token"),
+  access_token: text("access_token"),
+  expires_at: integer("expires_at"),
+  token_type: text("token_type"),
+  scope: text("scope"),
+  id_token: text("id_token"),
+  session_state: text("session_state"),
+}, (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })]);
+export const sessions = pgTable("sessions", {
+  sessionToken: text("sessionToken").primaryKey(),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expires: timestamp("expires", { mode: "date", withTimezone: true }).notNull(),
+});
+export const verificationTokens = pgTable("verification_tokens", {
+  identifier: text("identifier").notNull(),
+  token: text("token").notNull().unique(),
+  expires: timestamp("expires", { mode: "date", withTimezone: true }).notNull(),
+}, (t) => [primaryKey({ columns: [t.identifier, t.token] })]);
+
+export const profiles = pgTable("profiles", {
+  userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  username: varchar("username", { length: 24 }).notNull().unique(),
+  displayName: varchar("display_name", { length: 48 }).notNull(),
+  bio: varchar("bio", { length: 160 }).notNull().default(""),
+  category: varchar("category", { length: 32 }).notNull().default("Entertainment"),
+  location: varchar("location", { length: 64 }),
+  isPublic: boolean("is_public").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const battles = pgTable("battles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  inviteCode: varchar("invite_code", { length: 16 }).notNull().unique(),
+  hostId: text("host_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 72 }).notNull(),
+  game: varchar("game", { length: 32 }).notNull(),
+  format: varchar("format", { length: 24 }).notNull().default("1 vs 1"),
+  durationMinutes: integer("duration_minutes").notNull().default(5),
+  status: varchar("status", { length: 16 }).notNull().default("OPEN"),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  endsAt: timestamp("ends_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const battleParticipants = pgTable("battle_participants", {
+  battleId: uuid("battle_id").notNull().references(() => battles.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  side: varchar("side", { length: 8 }).notNull(),
+  joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.battleId, t.userId] })]);
+
+export const wallets = pgTable("wallets", {
+  userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  balance: integer("balance").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const tokenLedger = pgTable("token_ledger", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  amount: integer("amount").notNull(),
+  kind: varchar("kind", { length: 24 }).notNull(),
+  reference: varchar("reference", { length: 96 }).notNull().unique(),
+  description: varchar("description", { length: 160 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const follows = pgTable("follows", {
+  followerId: text("follower_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  creatorId: text("creator_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.followerId, t.creatorId] })]);
+export const notifications = pgTable("notifications", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  type: varchar("type", { length: 32 }).notNull(),
+  title: varchar("title", { length: 80 }).notNull(),
+  body: varchar("body", { length: 240 }).notNull(),
+  readAt: timestamp("read_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const adminSettings = pgTable("admin_settings", {
+  key: varchar("key", { length: 64 }).primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

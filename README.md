@@ -17,7 +17,7 @@ npm run dev
 
 ## Current build
 
-The frontend includes a responsive workspace, creator battle cards, mini-game previews, a demo token wallet, battle creation with game/format/duration selection, a demo token wallet, creator discovery/follow states, mini-game previews, a local admin control room, and a shareable invitation landing page at `/battle/[id]`.
+The frontend includes a responsive workspace, creator discovery and follow previews, configurable battle drafts with shareable invitation pages, three mini-game previews, a demo token wallet, and a local admin control room for economy and competition settings.
 
 This is still a frontend prototype. Authentication, payment processing, persistent balances, server-side invitation records, real-time matches, and game outcomes are not connected to a backend yet.
 

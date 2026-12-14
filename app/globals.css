@@ -244,3 +244,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .battle-setup-summary small{font-size:9px;color:#a4af99}
 .setup-ready{margin-left:auto;color:#c7f36b;font-size:8px;font-weight:800;letter-spacing:1px}
 @media(max-width:430px){.battle-config-grid{grid-template-columns:1fr;gap:0}.battle-setup-summary{margin-top:13px}}
+
+
+.battle-format{display:inline-flex;align-items:center;margin-left:8px;padding:4px 7px;border:1px solid #394333;border-radius:4px;color:#aeb9a3;font-size:8px;font-weight:800;letter-spacing:.65px;vertical-align:middle}
+.battle-top{flex-wrap:wrap;row-gap:7px}

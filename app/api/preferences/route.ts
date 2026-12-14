@@ -18,7 +18,7 @@ export async function GET() {
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const [preferences] = await db.select().from(userPreferences).where(eq(userPreferences.userId, session.user.id)).limit(1);
-  return NextResponse.json({ preferences: preferences ?? null });
+  return NextResponse.json({ preferences: preferences ?? { battleInvites: true, creatorActivity: true, productUpdates: false, activityVisible: true, creatorDiscoverable: true } });
 }
 
 export async function PUT(request: Request) {

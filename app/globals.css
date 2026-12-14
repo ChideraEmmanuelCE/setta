@@ -44,3 +44,64 @@
 .invite-footer{padding:22px clamp(20px,6vw,88px);border-top:1px solid #252b23;display:flex;align-items:center;justify-content:space-between;color:#77816f;font-size:8px;letter-spacing:1.2px;font-weight:800}
 .invite-footer a{display:flex;align-items:center;gap:7px;color:#aab49e;text-decoration:none}
 @media(max-width:560px){.invite-nav{height:64px}.invite-main{padding:55px 20px}.invite-content h1{letter-spacing:-2.5px}.invite-description{font-size:12px}.invite-facts{gap:12px;font-size:9px}.invite-detail{padding:12px}.invite-footer{align-items:flex-start;gap:14px;flex-direction:column}.invite-orbit-a{width:420px}.invite-orbit-b{width:340px}}
+
+
+/* SETTA VISUAL SYSTEM — premium finish */
+:root{--lime:#c7f36b;--panel:#151914;--line:#30372c}
+body{background:#0b0e0b}
+button,a{-webkit-tap-highlight-color:transparent}
+::selection{background:#c7f36b;color:#10150c}
+.app-shell{background:radial-gradient(ellipse at 75% -15%,#25311b 0%,transparent 34%),#0b0e0b}
+.sidebar{background:linear-gradient(180deg,#121711,#0e120e);border-right:1px solid #2b3326}
+.brand-mark{box-shadow:0 0 24px #c7f36b26}
+.nav-item{border-radius:7px;transition:background .2s,color .2s,transform .2s}
+.nav-item:hover{background:#1d2519;color:#e9f3df;transform:translateX(2px)}
+.nav-item.active{background:linear-gradient(90deg,#29391d,#1a2315);box-shadow:inset 2px 0 var(--lime);color:var(--lime)}
+.help-card{border:1px solid #333d2c;background:linear-gradient(145deg,#1c2518,#141913);border-radius:10px}
+.topbar{background:#0d110def;backdrop-filter:blur(18px);border-bottom:1px solid #272e24}
+.wallet-pill{border:1px solid #46543a;background:#1b2417;transition:.2s}
+.wallet-pill:hover{border-color:var(--lime);transform:translateY(-1px)}
+.content{max-width:1480px}
+.welcome-row h1{font-size:clamp(27px,3vw,37px);letter-spacing:-1.8px}
+.eyebrow{letter-spacing:1.9px;font-size:8px}
+.primary-button{background:var(--lime);color:#17200f;border-radius:6px;box-shadow:0 5px 22px #c7f36b13;transition:transform .2s,box-shadow .2s,background .2s}
+.primary-button:hover{background:#d8ff8b;transform:translateY(-2px);box-shadow:0 9px 28px #c7f36b25}
+.hero-banner{border:1px solid #455139;border-radius:12px;background:radial-gradient(ellipse at 78% 40%,#394a27 0%,#202a19 28%,transparent 57%),linear-gradient(115deg,#1b2417,#111710 75%);box-shadow:0 22px 65px #0004}
+.hero-banner:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.12;background-image:linear-gradient(#d6f4b011 1px,transparent 1px),linear-gradient(90deg,#d6f4b011 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(90deg,transparent,black)}
+.hero-content h2{letter-spacing:-2.2px}
+.hero-content h2 em{color:var(--lime);text-shadow:0 0 35px #c7f36b2b}
+.hero-button{border-radius:5px;transition:.2s}
+.hero-button:hover{transform:translateY(-2px);background:#e0ffa0}
+.hero-art{animation:artFloat 7s ease-in-out infinite}
+.versus-card{border-radius:12px;background:linear-gradient(145deg,#1b2418f5,#111610f5);box-shadow:0 28px 80px #000a;border-color:#596b43}
+.orbit{animation:orbitPulse 8s ease-in-out infinite alternate}
+.float-chip{border-radius:7px;backdrop-filter:blur(12px)}
+.battle-card{border-radius:11px;background:linear-gradient(145deg,#171c16,#121612);box-shadow:0 8px 28px #0002;transition:transform .25s,border-color .25s,box-shadow .25s}
+.battle-card:hover{transform:translateY(-4px);border-color:#6b814b;box-shadow:0 16px 36px #0005}
+.person-avatar{width:54px;height:54px;box-shadow:0 7px 20px #0004}
+.score-track{height:6px;background:#b77b5140}
+.score-track i{background:linear-gradient(90deg,#b2df56,#d7ff8a);box-shadow:0 0 14px #c7f36b55}
+.support-button{border-radius:5px;transition:filter .2s,transform .2s}
+.support-button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.game-card{border-radius:11px;background:linear-gradient(145deg,#191f17,#121612);min-height:166px}
+.game-card:before{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-62px;bottom:-72px;border:1px solid #c7f36b20;box-shadow:0 0 0 17px #c7f36b08,0 0 0 35px #c7f36b05;transition:transform .35s}
+.game-card:hover:before{transform:scale(1.25)}
+.game-icon{border:1px solid #465638;background:linear-gradient(145deg,#344526,#202b19);border-radius:9px}
+.game-card h3{font-size:14px}
+.section-heading{margin-bottom:16px}
+.section-heading h2{font-size:22px;letter-spacing:-.9px}
+.page-heading h1{letter-spacing:-1.8px}
+.leaderboard-panel,.activity-panel,.profile-panel,.profile-stats div{border-radius:11px;background:linear-gradient(145deg,#171c16,#121612)}
+.modal{border-radius:14px;background:linear-gradient(145deg,#1b2119,#121612);border-color:#48543c;box-shadow:0 30px 100px #000c}
+.modal-backdrop{background:#050705c9;backdrop-filter:blur(12px)}
+.field-label input:focus,.field-label select:focus{border-color:#9fc65a;box-shadow:0 0 0 3px #c7f36b16}
+.toast{border-radius:7px;box-shadow:0 14px 45px #0008}
+@keyframes artFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes orbitPulse{from{opacity:.35;scale:.96}to{opacity:.85;scale:1.04}}
+@keyframes settaEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.content>*{animation:settaEnter .45s ease both}
+.content>*:nth-child(2){animation-delay:.04s}
+.content>*:nth-child(3){animation-delay:.08s}
+.content>*:nth-child(4){animation-delay:.12s}
+@media(max-width:760px){.hero-banner{border-radius:10px}.hero-art{animation:none}.battle-card:hover,.game-card:hover{transform:none}.content>*{animation-duration:.3s}.hero-content h2{letter-spacing:-1.7px}.game-card{min-height:139px}.welcome-row h1{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

@@ -4,8 +4,8 @@ A mobile-first social competition platform for live creator battles and interact
 
 ## Stack
 
-- Next.js App Router + TypeScript
-- Tailwind CSS 4 (with bespoke interface styling)
+- Next.js 15 App Router + TypeScript
+- Tailwind CSS 4 with bespoke interface styling
 - Lucide icons
 
 ## Getting started
@@ -17,7 +17,9 @@ npm run dev
 
 ## Current build
 
-The first frontend foundation includes a responsive overview dashboard, creator battle cards, mini-game entry interactions, a demo token wallet, and battle creation UI. These are frontend demonstrations only: authentication, payment processing, persistent balances, real-time matches, and game outcomes are not connected to a backend yet.
+The frontend includes a responsive workspace, creator battle cards, mini-game previews, a demo token wallet, battle creation UI, and a shareable invitation landing page at `/battle/[id]`.
+
+This is still a frontend prototype. Authentication, payment processing, persistent balances, server-side invitation records, real-time matches, and game outcomes are not connected to a backend yet.
 
 ## Product guardrails
 
@@ -25,3 +27,4 @@ The first frontend foundation includes a responsive overview dashboard, creator 
 - Keep playable tokens separate from creator earnings.
 - Treat the server-side ledger as the financial source of truth once backend services are introduced.
 - Enforce match deadlines and settlement on the server, never in the browser.
+- Invitation pages must not imply that a match has been joined or synchronized until a server confirms it.

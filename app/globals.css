@@ -105,3 +105,32 @@ button,a{-webkit-tap-highlight-color:transparent}
 .content>*:nth-child(4){animation-delay:.12s}
 @media(max-width:760px){.hero-banner{border-radius:10px}.hero-art{animation:none}.battle-card:hover,.game-card:hover{transform:none}.content>*{animation-duration:.3s}.hero-content h2{letter-spacing:-1.7px}.game-card{min-height:139px}.welcome-row h1{font-size:25px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Creator discovery — social live platform patterns */
+.creator-discovery{margin:0 0 31px;min-width:0}
+.creator-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.creator-heading h2{font:600 21px 'Space Grotesk';letter-spacing:-.8px;margin:7px 0 0;color:#f0f3e9}
+.creator-heading h2 span{color:var(--lime)}
+.creator-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.creator-card{min-width:0;overflow:hidden;border:1px solid #30392a;border-radius:10px;background:linear-gradient(145deg,#171d15,#111510);transition:transform .22s,border-color .22s,box-shadow .22s}
+.creator-card:hover{transform:translateY(-3px);border-color:#627849;box-shadow:0 13px 28px #0005}
+.creator-cover{height:104px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 20%,#657d42 0%,#35472a 38%,#202b1b 78%)}
+.creator-cover:before,.creator-cover:after{content:"";position:absolute;border:1px solid #e8ffc12b;border-radius:50%;width:150px;height:150px;transform:rotate(-25deg)}
+.creator-cover:after{width:105px;height:105px;transform:rotate(28deg)}
+.creator-tobi{background:radial-gradient(circle at 70% 10%,#8a7550,#4c422b 42%,#211f18 83%)}
+.creator-kenny{background:radial-gradient(circle at 30% 15%,#617a70,#304c42 43%,#18221d 82%)}
+.creator-lara{background:radial-gradient(circle at 65% 12%,#8b6b56,#554031 44%,#211a16 83%)}
+.creator-status{position:absolute;z-index:1;top:10px;left:10px;display:flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid #ffffff24;border-radius:4px;background:#090d09a8;backdrop-filter:blur(8px);font-size:7px;font-weight:800;letter-spacing:1px;color:#f2f6e9}
+.creator-status i{width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px #c7f36b22}
+.creator-avatar{z-index:1;width:51px;height:51px;display:grid;place-items:center;border-radius:50%;border:2px solid #d9f6a0;background:linear-gradient(145deg,#394c2b,#172014);box-shadow:0 8px 25px #0008;color:#e5f6d0;font:700 15px 'Space Grotesk'}
+.creator-followers{position:absolute;z-index:1;right:9px;bottom:9px;display:flex;align-items:center;gap:5px;color:#e6eddd;font-size:8px;font-weight:700;text-shadow:0 1px 8px #000}
+.creator-info{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:11px 10px}
+.creator-info>div{display:grid;gap:4px;min-width:0}
+.creator-info strong{font:600 11px 'Space Grotesk';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f0f3e9}
+.creator-info small{font-size:8px;color:#84907b}
+.follow-button{height:29px;display:flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;padding:0 8px;border:1px solid #46573a;border-radius:5px;background:#26321e;color:var(--lime);font-size:8px;font-weight:800;transition:.2s}
+.follow-button:hover{background:#35472a;border-color:#8bab5c}
+.follow-button.is-following{background:#151d12;color:#cbd8c0;border-color:#394633}
+@media(max-width:950px){.creator-rail{grid-template-columns:repeat(4,minmax(145px,1fr));overflow-x:auto;padding:1px 1px 9px;scroll-snap-type:x mandatory}.creator-card{scroll-snap-align:start}}
+@media(max-width:560px){.creator-discovery{margin-bottom:25px}.creator-heading h2{font-size:18px}.creator-cover{height:91px}.creator-info{padding:9px 8px}.creator-info strong{font-size:10px}.follow-button{width:29px;padding:0}.follow-button span{display:none}}

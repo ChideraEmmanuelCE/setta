@@ -28,6 +28,29 @@ export default function HomePage(){
  const [followed,setFollowed]=useState<string[]>([]),[selectedCreator,setSelectedCreator]=useState<Creator|null>(null);
  const [battleAlerts,setBattleAlerts]=useState(true),[creatorAlerts,setCreatorAlerts]=useState(true),[productUpdates,setProductUpdates]=useState(false),[activityVisibility,setActivityVisibility]=useState(true);
  const [profileName,setProfileName]=useState("Chidera O."),[profileHandle,setProfileHandle]=useState("chidera"),[profileBio,setProfileBio]=useState("Building moments, making moves. Here for good competition."),[profileCategory,setProfileCategory]=useState("Entertainment"),[profileLocation,setProfileLocation]=useState("Lagos, Nigeria"),[profilePublic,setProfilePublic]=useState(true);
+ const [preferencesReady,setPreferencesReady]=useState(false);
+ useEffect(()=>{
+  if(authStatus!=="authenticated"){setPreferencesReady(false);return}
+  let active=true;
+  fetch("/api/preferences",{cache:"no-store"}).then(async response=>{
+   if(!response.ok)return;
+   const payload=await response.json();
+   if(!active||!payload.preferences)return;
+   const p=payload.preferences;
+   setBattleAlerts(p.battleInvites);setCreatorAlerts(p.creatorActivity);setProductUpdates(p.productUpdates);
+   setActivityVisibility(p.activityVisible);setProfilePublic(p.creatorDiscoverable);setPreferencesReady(true);
+  }).catch(()=>{});
+  return ()=>{active=false};
+ },[authStatus]);
+ useEffect(()=>{
+  if(authStatus!=="authenticated"||!preferencesReady)return;
+  const timer=window.setTimeout(()=>{
+   fetch("/api/preferences",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    battleInvites:battleAlerts,creatorActivity:creatorAlerts,productUpdates,activityVisible:activityVisibility,creatorDiscoverable:profilePublic
+   })}).catch(()=>{});
+  },450);
+  return ()=>window.clearTimeout(timer);
+ },[authStatus,preferencesReady,battleAlerts,creatorAlerts,productUpdates,activityVisibility,profilePublic]);
  const toggleFollow=(name:string)=>setFollowed(v=>v.includes(name)?v.filter(x=>x!==name):[...v,name]);
  const toast=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(""),2600)};
  const nav=[{name:"Overview",icon:Home},{name:"Live battles",icon:Swords},{name:"Mini-games",icon:Gamepad2},{name:"Leaderboard",icon:Trophy},{name:"Admin panel",icon:Settings2}];

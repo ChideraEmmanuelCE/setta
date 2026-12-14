@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, count, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { battleParticipants, battles } from "@/lib/db/schema";
+import { battleParticipants, battles, notifications } from "@/lib/db/schema";
 
 type Context = { params: Promise<{ inviteCode: string }> };
 
@@ -47,6 +47,7 @@ export async function POST(_request: Request, { params }: Context) {
     if (existing) return { battleId: battle.id, joined: true };
     if (participantTotal.total >= capacity) return { error: "This battle is full.", status: 409 as const };
     await tx.insert(battleParticipants).values({ battleId: battle.id, userId: session.user.id, side: "B" }).onConflictDoNothing();
+    await tx.insert(notifications).values({ userId: battle.hostId, type: "BATTLE_JOINED", title: "A player joined your battle", body: `Someone joined “${battle.title}”.` });
     return { battleId: battle.id, joined: true };
   });
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });

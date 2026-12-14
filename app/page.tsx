@@ -51,6 +51,30 @@ export default function HomePage(){
   },450);
   return ()=>window.clearTimeout(timer);
  },[authStatus,preferencesReady,battleAlerts,creatorAlerts,productUpdates,activityVisibility,profilePublic]);
+ useEffect(()=>{
+  let active=true;
+  fetch("/api/battles",{cache:"no-store"}).then(async response=>{
+   if(!response.ok)return;
+   const payload=await response.json();
+   if(!active||!Array.isArray(payload.battles))return;
+   const rows:Battle[]=payload.battles.map((b:{inviteCode:string;title:string;game:string;format:string;status:string;durationMinutes:number;hostName?:string})=>({
+    id:b.inviteCode,title:b.title,a:b.hostName||"Setta creator",b:"Waiting for opponent",
+    status:b.status==="LIVE"?"LIVE":"UPCOMING",category:b.game.toUpperCase(),format:b.format,
+    viewers:0,scoreA:0,scoreB:0,duration:b.durationMinutes+" minutes",
+    invite:window.location.origin+"/battle/"+b.inviteCode
+   }));
+   setBattles(rows);
+  }).catch(()=>{});
+  return ()=>{active=false};
+ },[]);
+ useEffect(()=>{
+  if(authStatus!=="authenticated")return;
+  fetch("/api/wallet",{cache:"no-store"}).then(async response=>{
+   if(!response.ok)return;
+   const payload=await response.json();
+   if(typeof payload.balance==="number")setBalance(payload.balance);
+  }).catch(()=>{});
+ },[authStatus]);
  const toggleFollow=(name:string)=>setFollowed(v=>v.includes(name)?v.filter(x=>x!==name):[...v,name]);
  const toast=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(""),2600)};
  const nav=[{name:"Overview",icon:Home},{name:"Live battles",icon:Swords},{name:"Mini-games",icon:Gamepad2},{name:"Leaderboard",icon:Trophy},{name:"Admin panel",icon:Settings2}];

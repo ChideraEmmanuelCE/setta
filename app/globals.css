@@ -233,3 +233,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .hero-content h2{font-size:31px}
  .wallet-pill{gap:6px}
 }
+
+
+/* Battle setup flow */
+.battle-config-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.battle-setup-summary{display:flex;align-items:center;gap:11px;margin:17px 0 3px;padding:12px;border:1px solid #35432d;border-radius:8px;background:linear-gradient(110deg,#202b19,#151b13)}
+.setup-summary-icon{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;border:1px solid #52683d;border-radius:7px;background:#2b3a20;color:#c7f36b}
+.battle-setup-summary>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.battle-setup-summary b{font-size:11px;color:#eef4e7}
+.battle-setup-summary small{font-size:9px;color:#a4af99}
+.setup-ready{margin-left:auto;color:#c7f36b;font-size:8px;font-weight:800;letter-spacing:1px}
+@media(max-width:430px){.battle-config-grid{grid-template-columns:1fr;gap:0}.battle-setup-summary{margin-top:13px}}

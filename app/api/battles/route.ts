@@ -3,7 +3,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { battleParticipants, battles, profiles } from "@/lib/db/schema";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 
 const createBattleSchema = z.object({
   title: z.string().trim().min(3).max(72),
@@ -22,7 +22,7 @@ export async function GET() {
     format: battles.format,
     status: battles.status,
     createdAt: battles.createdAt,
-    hostName: profiles.displayName,
+    hostName: sql<string>`CASE WHEN ${profiles.isPublic} THEN ${profiles.displayName} ELSE 'Setta creator' END`,
   }).from(battles).leftJoin(profiles, eq(battles.hostId, profiles.userId)).where(eq(battles.status, "OPEN")).orderBy(desc(battles.createdAt)).limit(50);
   return NextResponse.json({ battles: rows });
 }

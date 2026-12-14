@@ -29,12 +29,12 @@ For production, configure the same environment variables in the hosting provider
 - Battle creation, public listing, invite lookup, and authenticated joining.
 - Creator follow/unfollow endpoints.
 - Authenticated wallet and ledger reads.
-- Authenticated notification reads.
+- Authenticated notification reads and persistent notification/privacy preferences.
 - Database tables for accounts, sessions, profiles, battles, participants, wallets, token ledger, follows, notifications, and admin settings.
 
 ## Important product boundaries
 
-- The current workspace still contains demo-only sample data and local interaction states. The API foundation is not yet wired through every screen.
+- The workspace now loads persisted open battles and wallet balances for configured accounts, and authenticated battle creation, invitation lookup/joining, profile saves, and preference sync use the API. Some discovery samples, live score displays, leaderboards, mini-game rounds, and admin controls remain demo-only.
 - Wallet balances are read-only from the client. There is intentionally no client endpoint to mint tokens, change balances, deposit, withdraw, or settle prizes.
 - No real-money wagering, prize payouts, deposits, or withdrawals are enabled.
 - Battle scores and game outcomes must be settled by trusted server logic, not browser state.

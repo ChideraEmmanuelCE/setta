@@ -248,3 +248,33 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 .battle-format{display:inline-flex;align-items:center;margin-left:8px;padding:4px 7px;border:1px solid #394333;border-radius:4px;color:#aeb9a3;font-size:8px;font-weight:800;letter-spacing:.65px;vertical-align:middle}
 .battle-top{flex-wrap:wrap;row-gap:7px}
+
+
+/* Admin control room */
+.admin-banner{display:flex;align-items:center;gap:13px;margin:-4px 0 20px;padding:14px 16px;border:1px solid #35432d;border-radius:9px;background:linear-gradient(110deg,#1c2718,#141a13)}
+.admin-banner-icon,.admin-card-icon{width:36px;height:36px;display:grid;place-items:center;flex-shrink:0;border:1px solid #46583a;border-radius:8px;background:#26331e;color:#c7f36b}
+.admin-banner>div{min-width:0;flex:1}
+.admin-banner b{font-size:12px;color:#eef4e7}
+.admin-banner p{margin:3px 0 0;color:#a2ad98;font-size:10px;line-height:1.5}
+.admin-mode{padding:5px 7px;border:1px solid #495b3b;border-radius:4px;color:#c7f36b;font-size:8px;font-weight:800;letter-spacing:1px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-card{min-width:0;padding:20px;border:1px solid #2d372b;border-radius:10px;background:linear-gradient(145deg,#171d16,#111611)}
+.admin-card-wide{grid-column:1/-1}
+.admin-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.admin-overline{color:#a3b18f;font-size:8px;font-weight:800;letter-spacing:1.2px}
+.admin-card h3{margin:5px 0 0;color:#f0f4e9;font:600 17px 'Space Grotesk';letter-spacing:-.4px}
+.admin-card .field-label{margin-bottom:13px}
+.admin-hint{margin-top:4px;color:#899585;font-size:9px;line-height:1.6}
+.admin-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #293127}
+.admin-toggle-row>div{display:grid;gap:4px}
+.admin-toggle-row b{font-size:11px;color:#e6eddf}
+.admin-toggle-row small{font-size:9px;color:#929e8b}
+.admin-switch{width:40px;height:23px;padding:3px;border:1px solid #47513f;border-radius:20px;background:#252c22;flex-shrink:0;transition:background .2s,border-color .2s}
+.admin-switch i{display:block;width:15px;height:15px;border-radius:50%;background:#9aa48f;transition:transform .2s,background .2s}
+.admin-switch.switch-on{background:#435d2c;border-color:#779c4c}
+.admin-switch.switch-on i{transform:translateX(17px);background:#d9ff9b}
+.admin-guardrail{display:flex;align-items:flex-start;gap:9px;margin-top:15px;padding:11px;border:1px solid #4b422c;border-radius:7px;background:#211e15;color:#d7c28b;font-size:9px;line-height:1.55}
+.admin-guardrail svg{flex-shrink:0;margin-top:1px}
+.admin-save-row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:17px}
+.admin-save-row>span{color:#8d9885;font-size:9px;line-height:1.5}
+@media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-card-wide{grid-column:auto}.admin-card{padding:17px}.admin-save-row{align-items:flex-start;flex-direction:column}.admin-save-row .primary-button{width:100%;justify-content:center}.admin-banner{align-items:flex-start}.admin-mode{margin-left:auto}}

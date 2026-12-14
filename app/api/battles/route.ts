@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { battles, profiles } from "@/lib/db/schema";
+import { battleParticipants, battles, profiles } from "@/lib/db/schema";
 import { desc, eq } from "drizzle-orm";
 
 const createBattleSchema = z.object({
@@ -36,14 +36,18 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid battle details.", issues: parsed.error.flatten() }, { status: 400 });
 
   const inviteCode = crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase();
-  const [battle] = await db.insert(battles).values({
-    hostId: session.user.id,
-    inviteCode,
-    title: parsed.data.title,
-    game: parsed.data.game,
-    format: parsed.data.format,
-    durationMinutes: parsed.data.durationMinutes,
-    status: "OPEN",
-  }).returning();
+  const battle = await db.transaction(async (tx) => {
+    const [created] = await tx.insert(battles).values({
+      hostId: session.user.id,
+      inviteCode,
+      title: parsed.data.title,
+      game: parsed.data.game,
+      format: parsed.data.format,
+      durationMinutes: parsed.data.durationMinutes,
+      status: "OPEN",
+    }).returning();
+    await tx.insert(battleParticipants).values({ battleId: created.id, userId: session.user.id, side: "A" }).onConflictDoNothing();
+    return created;
+  });
   return NextResponse.json({ battle }, { status: 201 });
 }

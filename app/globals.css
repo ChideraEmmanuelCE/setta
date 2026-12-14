@@ -355,3 +355,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .creator-detail-follow.is-following{background:#20291b;color:#d4e1c5;border:1px solid #4a5b3b}
 .creator-detail-note{margin:10px 0 0;text-align:center;color:#84907e;font-size:9px;line-height:1.5}
 @media(max-width:560px){.creator-detail-modal{width:calc(100% - 24px);border-radius:12px}.creator-detail-body{padding:20px 18px}.creator-detail-cover{height:142px}.creator-detail-title{flex-direction:column;gap:8px}.creator-category{text-align:left}}
+\n
+/* Account centre */
+.account-identity{display:flex;align-items:center;gap:14px;padding:18px 20px;margin:0 0 15px;border:1px solid #2d372b;border-radius:10px;background:linear-gradient(110deg,#182016,#121712)}
+.account-avatar{width:46px;height:46px;display:grid;place-items:center;flex-shrink:0;border:1px solid #536b3d;border-radius:50%;background:#2b3a20;color:#dff5c3;font:700 14px 'Space Grotesk'}
+.account-identity-copy{display:grid;gap:3px;min-width:0}
+.account-identity-copy b{font:600 14px 'Space Grotesk';color:#f0f4e9}
+.account-identity-copy span{font-size:10px;color:#a8b499}
+.account-identity-copy small{font-size:9px;color:#788471}
+.account-state{margin-left:auto;padding:5px 8px;border:1px solid #48583b;border-radius:4px;color:#c7f36b;font-size:8px;font-weight:800;letter-spacing:1px}
+.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.account-card{min-width:0;padding:19px;border:1px solid #2d372b;border-radius:10px;background:#131813}
+.account-card-wide{grid-column:1/-1}
+.account-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;color:#a9bd91}
+.account-card-heading h3{margin:5px 0 0;color:#f0f4e9;font:600 16px 'Space Grotesk'}
+.account-setting-row,.account-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid #293127}
+.account-setting-row>div,.account-toggle-row>div{display:grid;gap:4px;min-width:0}
+.account-setting-row b,.account-toggle-row b{font-size:11px;color:#e6eddf}
+.account-setting-row small,.account-toggle-row small{font-size:9px;line-height:1.5;color:#929e8b}
+.account-status,.account-muted{flex-shrink:0;color:#d5c28a;font-size:8px;font-weight:800;letter-spacing:.6px}
+.account-muted{color:#87917f}
+.account-footnote{margin:12px 0 0;color:#899585;font-size:9px;line-height:1.6}
+.account-session-note{display:flex;align-items:flex-start;gap:9px;margin-top:14px;color:#929e8a;font-size:9px;line-height:1.6}
+.account-session-note svg{flex-shrink:0;color:#c7f36b}
+@media(max-width:760px){.account-grid{grid-template-columns:1fr}.account-card-wide{grid-column:auto}.account-card{padding:16px}.account-identity{padding:15px}.account-setting-row,.account-toggle-row{gap:10px}.account-status,.account-muted{font-size:7px}}

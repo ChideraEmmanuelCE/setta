@@ -5,7 +5,7 @@ import { ShieldCheck } from "lucide-react";
 export default async function SignInPage() {
   const session = await auth();
   if (session?.user) redirect("/");
-  const googleReady = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
+  const googleReady = Boolean(process.env.DATABASE_URL && process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
 
   return (
     <main className="invite-page">
@@ -24,7 +24,7 @@ export default async function SignInPage() {
               <button className="invite-cta" type="submit">Continue with Google</button>
             </form>
           ) : (
-            <div className="demo-note">SIGN-IN SETUP REQUIRED · Add Google OAuth credentials to enable account access.</div>
+            <div className="demo-note">SIGN-IN SETUP REQUIRED · Add Neon DATABASE_URL and Google OAuth credentials to enable account access.</div>
           )}
           <div className="invite-facts"><span><ShieldCheck size={15}/> Secure sign-in through Google</span><span>Setta does not store your Google password.</span></div>
         </div>

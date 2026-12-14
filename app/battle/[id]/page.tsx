@@ -1,16 +1,12 @@
 "use client";
 
+import { use, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Copy, ShieldCheck, Swords, Users } from "lucide-react";
-import { useState } from "react";
 
 export default function BattleInvitePage({ params }: { params: Promise<{ id: string }> }) {
-  // Next.js 15 route params are asynchronous.
+  const { id } = use(params);
   const [copied, setCopied] = useState(false);
-  const [id, setId] = useState("");
-  useState(() => {
-    params.then(({ id: inviteId }) => setId(inviteId));
-  });
 
   const copyLink = async () => {
     try {
@@ -37,7 +33,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
           <h1>Your next<br /><em>showdown</em> starts here.</h1>
           <p className="invite-description">A Setta creator has shared a battle invitation with you. Open the workspace to explore the community and prepare to join.</p>
           <div className="invite-detail">
-            <div><small>INVITATION CODE</small><strong>{id || "Loading…"}</strong></div>
+            <div><small>INVITATION CODE</small><strong>{id}</strong></div>
             <button onClick={copyLink} aria-label="Copy invitation link"><Copy size={16} /> {copied ? "Copied" : "Copy link"}</button>
           </div>
           <div className="invite-facts">

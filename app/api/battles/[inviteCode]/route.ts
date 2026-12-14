@@ -1,0 +1,48 @@
+import { NextResponse } from "next/server";
+import { and, eq, sql } from "drizzle-orm";
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
+import { battleParticipants, battles } from "@/lib/db/schema";
+
+type Context = { params: Promise<{ inviteCode: string }> };
+
+export async function GET(_request: Request, { params }: Context) {
+  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+  const { inviteCode } = await params;
+  const [battle] = await db.select({
+    id: battles.id,
+    inviteCode: battles.inviteCode,
+    title: battles.title,
+    game: battles.game,
+    format: battles.format,
+    durationMinutes: battles.durationMinutes,
+    status: battles.status,
+    createdAt: battles.createdAt,
+    participantCount: sql<number>`count(${battleParticipants.userId})::int`,
+  }).from(battles)
+    .leftJoin(battleParticipants, eq(battles.id, battleParticipants.battleId))
+    .where(eq(battles.inviteCode, inviteCode.toUpperCase()))
+    .groupBy(battles.id)
+    .limit(1);
+  if (!battle) return NextResponse.json({ error: "Invitation not found." }, { status: 404 });
+  return NextResponse.json({ battle });
+}
+
+export async function POST(_request: Request, { params }: Context) {
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in to join this battle." }, { status: 401 });
+  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+  const { inviteCode } = await params;
+  const [battle] = await db.select().from(battles)
+    .where(and(eq(battles.inviteCode, inviteCode.toUpperCase()), eq(battles.status, "OPEN")))
+    .limit(1);
+  if (!battle) return NextResponse.json({ error: "This battle is unavailable." }, { status: 404 });
+  if (battle.hostId === session.user.id) return NextResponse.json({ error: "You created this battle." }, { status: 409 });
+
+  await db.insert(battleParticipants).values({
+    battleId: battle.id,
+    userId: session.user.id,
+    side: "B",
+  }).onConflictDoNothing();
+  return NextResponse.json({ joined: true, battleId: battle.id });
+}

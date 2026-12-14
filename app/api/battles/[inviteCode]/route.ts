@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, sql } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { battleParticipants, battles } from "@/lib/db/schema";
@@ -33,16 +33,22 @@ export async function POST(_request: Request, { params }: Context) {
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to join this battle." }, { status: 401 });
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const { inviteCode } = await params;
-  const [battle] = await db.select().from(battles)
-    .where(and(eq(battles.inviteCode, inviteCode.toUpperCase()), eq(battles.status, "OPEN")))
-    .limit(1);
-  if (!battle) return NextResponse.json({ error: "This battle is unavailable." }, { status: 404 });
-  if (battle.hostId === session.user.id) return NextResponse.json({ error: "You created this battle." }, { status: 409 });
-
-  await db.insert(battleParticipants).values({
-    battleId: battle.id,
-    userId: session.user.id,
-    side: "B",
-  }).onConflictDoNothing();
-  return NextResponse.json({ joined: true, battleId: battle.id });
+  const result = await db.transaction(async (tx) => {
+    const [battle] = await tx.select().from(battles)
+      .where(and(eq(battles.inviteCode, inviteCode.toUpperCase()), eq(battles.status, "OPEN")))
+      .for("update").limit(1);
+    if (!battle) return { error: "This battle is unavailable.", status: 404 as const };
+    if (battle.hostId === session.user.id) return { error: "You created this battle.", status: 409 as const };
+    const [participantTotal] = await tx.select({ total: count() }).from(battleParticipants)
+      .where(eq(battleParticipants.battleId, battle.id));
+    const capacity = battle.format === "2 vs 2" ? 4 : battle.format === "Open challenge" ? 20 : 2;
+    const [existing] = await tx.select().from(battleParticipants)
+      .where(and(eq(battleParticipants.battleId, battle.id), eq(battleParticipants.userId, session.user.id))).limit(1);
+    if (existing) return { battleId: battle.id, joined: true };
+    if (participantTotal.total >= capacity) return { error: "This battle is full.", status: 409 as const };
+    await tx.insert(battleParticipants).values({ battleId: battle.id, userId: session.user.id, side: "B" }).onConflictDoNothing();
+    return { battleId: battle.id, joined: true };
+  });
+  if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json(result);
 }

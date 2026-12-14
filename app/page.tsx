@@ -23,7 +23,8 @@ export default function HomePage(){
  const [title,setTitle]=useState(""),[creator,setCreator]=useState("Chidera O."),[duration,setDuration]=useState("5 minutes"),[invite,setInvite]=useState(""),[battleGame,setBattleGame]=useState("Even or Odd"),[battleFormat,setBattleFormat]=useState("1 vs 1"),[gameChoice,setGameChoice]=useState("EVEN"),[entry,setEntry]=useState(5);
  const [activity,setActivity]=useState<string[]>(["You joined Setta. Welcome to the community."]);
  const [tokenPrice,setTokenPrice]=useState("100"),[tokensPerNaira,setTokensPerNaira]=useState("1"),[creatorShare,setCreatorShare]=useState("80"),[dailyLimit,setDailyLimit]=useState("100"),[battleAccess,setBattleAccess]=useState(true),[maintenanceMode,setMaintenanceMode]=useState(false);
- const [followed,setFollowed]=useState<string[]>([]),[selectedCreator,setSelectedCreator]=useState<Creator|null>(null);\n const [battleAlerts,setBattleAlerts]=useState(true),[creatorAlerts,setCreatorAlerts]=useState(true),[productUpdates,setProductUpdates]=useState(false),[activityVisibility,setActivityVisibility]=useState(true);
+ const [followed,setFollowed]=useState<string[]>([]),[selectedCreator,setSelectedCreator]=useState<Creator|null>(null);
+ const [battleAlerts,setBattleAlerts]=useState(true),[creatorAlerts,setCreatorAlerts]=useState(true),[productUpdates,setProductUpdates]=useState(false),[activityVisibility,setActivityVisibility]=useState(true);
  const [profileName,setProfileName]=useState("Chidera O."),[profileHandle,setProfileHandle]=useState("chidera"),[profileBio,setProfileBio]=useState("Building moments, making moves. Here for good competition."),[profileCategory,setProfileCategory]=useState("Entertainment"),[profileLocation,setProfileLocation]=useState("Lagos, Nigeria"),[profilePublic,setProfilePublic]=useState(true);
  const toggleFollow=(name:string)=>setFollowed(v=>v.includes(name)?v.filter(x=>x!==name):[...v,name]);
  const toast=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(""),2600)};
@@ -41,7 +42,8 @@ export default function HomePage(){
    <div className="side-label">WORKSPACE</div><nav>{nav.map(({name,icon:Icon})=><button key={name} className={`nav-item ${tab===name?"active":""}`} onClick={()=>{setTab(name);setMobileOpen(false)}}><Icon size={18}/><span>{name}</span>{name==="Live battles"&&<i className="live-dot"/>}</button>)}</nav>
    <div className="side-label games-label">YOUR SPACE</div>
    <button className="nav-item" onClick={()=>setWallet(true)}><Wallet size={18}/><span>My wallet</span></button>
-   <button className={`nav-item ${tab==="Activity"?"active":""}`} onClick={()=>setTab("Activity")}><Activity size={18}/><span>Activity</span></button>\n   <button className={`nav-item ${tab==="Account"?"active":""}`} onClick={()=>{setTab("Account");setMobileOpen(false)}}><Settings2 size={18}/><span>Account</span></button>
+   <button className={`nav-item ${tab==="Activity"?"active":""}`} onClick={()=>setTab("Activity")}><Activity size={18}/><span>Activity</span></button>
+   <button className={`nav-item ${tab==="Account"?"active":""}`} onClick={()=>{setTab("Account");setMobileOpen(false)}}><Settings2 size={18}/><span>Account</span></button>
    <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><strong>Need a hand?</strong><p>Find your way around Setta.</p><button onClick={()=>toast("Help centre is coming soon.")}>Visit help centre <ChevronRight size={14}/></button></div><button className="profile-row" onClick={()=>setTab("Profile")}><div className="avatar avatar-user">CO</div><span><b>{profileName}</b><small>Demo account</small></span><Settings2 size={17} className="profile-settings"/></button></div>
   </aside>
   {mobileOpen&&<button className="mobile-scrim" aria-label="Close navigation" onClick={()=>setMobileOpen(false)}/>}

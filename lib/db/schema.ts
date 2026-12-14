@@ -100,3 +100,13 @@ export const adminSettings = pgTable("admin_settings", {
   value: text("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const userPreferences = pgTable("user_preferences", {
+  userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  battleInvites: boolean("battle_invites").notNull().default(true),
+  creatorActivity: boolean("creator_activity").notNull().default(true),
+  productUpdates: boolean("product_updates").notNull().default(false),
+  activityVisible: boolean("activity_visible").notNull().default(true),
+  creatorDiscoverable: boolean("creator_discoverable").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

@@ -1,10 +1,11 @@
+import { randomUUID } from "node:crypto";
 import {
   boolean, integer, pgTable, primaryKey, text, timestamp, uuid, varchar,
 } from "drizzle-orm/pg-core";
 
 // Auth.js adapter tables. Keep these names and columns aligned with @auth/neon-adapter.
 export const users = pgTable("users", {
-  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  id: text("id").primaryKey().$defaultFn(randomUUID),
   name: text("name"),
   email: text("email").unique(),
   emailVerified: timestamp("emailVerified", { mode: "date", withTimezone: true }),

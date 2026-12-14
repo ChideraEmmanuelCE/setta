@@ -14,7 +14,7 @@ A mobile-first social competition platform for creator battles and interactive m
 1. Install dependencies: `npm install`
 2. Copy `.env.example` to `.env.local`.
 3. Create a Neon PostgreSQL project and add its pooled connection string as `DATABASE_URL`.
-4. Generate an Auth.js secret and add it as `AUTH_SECRET`.
+4. Generate an Auth.js secret (for example, `openssl rand -base64 32`) and add it as `AUTH_SECRET`.
 5. Create a Google OAuth web application. Set its authorized redirect URI to `http://localhost:3000/api/auth/callback/google`, then add the client ID and secret as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
 6. Push the Drizzle schema to the Neon database: `npm run db:push`.
 7. Start the app: `npm run dev`.

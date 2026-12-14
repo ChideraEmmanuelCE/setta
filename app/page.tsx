@@ -52,6 +52,18 @@ export default function HomePage(){
   return ()=>window.clearTimeout(timer);
  },[authStatus,preferencesReady,battleAlerts,creatorAlerts,productUpdates,activityVisibility,profilePublic]);
  useEffect(()=>{
+  if(authStatus!=="authenticated")return;
+  fetch("/api/profile",{cache:"no-store"}).then(async response=>{
+   if(!response.ok)return;
+   const payload=await response.json();
+   if(!payload.profile)return;
+   const p=payload.profile;
+   setProfileName(p.displayName);setProfileHandle(p.username);setProfileBio(p.bio);
+   setProfileCategory(p.category);setProfileLocation(p.location||"");setProfilePublic(p.isPublic);
+   setCreator(p.displayName);
+  }).catch(()=>{});
+ },[authStatus]);
+ useEffect(()=>{
   let active=true;
   fetch("/api/battles",{cache:"no-store"}).then(async response=>{
    if(!response.ok)return;
@@ -97,7 +109,7 @@ export default function HomePage(){
   </aside>
   {mobileOpen&&<button className="mobile-scrim" aria-label="Close navigation" onClick={()=>setMobileOpen(false)}/>}
   <section className="main-area">
-   <header className="topbar"><button className="mobile-brand" onClick={()=>setMobileOpen(true)}><Menu size={21}/><b>setta<span>.</span></b></button><div className="breadcrumb">Workspace <span>/</span> <b>{tab}</b></div><div className="top-actions"><button className="icon-button search-button" onClick={()=>setTab("Live battles")}><Search size={18}/></button><button className="icon-button notification" onClick={()=>toast("You're all caught up.")}><Bell size={18}/></button><button className="wallet-pill" onClick={()=>setWallet(true)}><span className="token">S</span><b>{balance.toLocaleString()}</b><span className="wallet-add"><Plus size={14}/></span></button></div></header>
+   <header className="topbar"><button className="mobile-brand" onClick={()=>setMobileOpen(true)}><Menu size={21}/><b>setta<span>.</span></b></button><div className="breadcrumb">Workspace <span>/</span> <b>{tab}</b></div><div className="top-actions"><button className="icon-button search-button" onClick={()=>setTab("Live battles")}><Search size={18}/></button><button className="icon-button notification" onClick={async()=>{if(authStatus!=="authenticated"){toast("Sign in to view account notifications.");return}try{const response=await fetch("/api/notifications",{cache:"no-store"});const payload=await response.json();if(!response.ok){toast(payload.error||"Notifications are unavailable.");return}const items=payload.notifications||[];if(!items.length){toast("You're all caught up.");return}setActivity(items.map((n:{title:string;body:string})=>n.title+" · "+n.body));setTab("Activity")}catch{toast("Notifications are unavailable.")}}}><Bell size={18}/></button><button className="wallet-pill" onClick={()=>setWallet(true)}><span className="token">S</span><b>{balance.toLocaleString()}</b><span className="wallet-add"><Plus size={14}/></span></button></div></header>
    <div className="content">
     {maintenanceMode&&tab!=="Admin panel"&&<div className="maintenance-notice"><ShieldCheck size={15}/> Maintenance mode is enabled for this demo workspace.</div>}
     {tab==="Overview"&&<>

@@ -161,11 +161,11 @@ export async function POST(request: Request, { params }: Context) {
         for (const submission of submissions) {
           const correct = submission.selection === actual;
           const points = correct ? 10 : 0;
-          await tx.insert(battleRounds).values({ requestId: randomUUID(), battleId: battle.id, userId: submission.userId, game: action.game, selection: submission.selection, outcome: "Round " + round.roundNumber + ": " + resultNumber + " (" + actual + "). " + (correct ? "Correct call — 10 points." : "No points this round."), points });
+          await tx.insert(battleRounds).values({ requestId: randomUUID(), roundId: round.id, battleId: battle.id, userId: submission.userId, game: action.game, selection: submission.selection, outcome: "Round " + round.roundNumber + ": " + resultNumber + " (" + actual + "). " + (correct ? "Correct call — 10 points." : "No points this round."), points });
         }
         await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + round.roundNumber + " resolved: " + resultNumber + " (" + actual + ")." });
         const [mine] = await tx.select({ points: battleRounds.points, outcome: battleRounds.outcome }).from(battleRounds)
-          .where(and(eq(battleRounds.battleId, battle.id), eq(battleRounds.userId, session.user.id), gte(battleRounds.createdAt, resolvedAt))).limit(1);
+          .where(and(eq(battleRounds.roundId, round.id), eq(battleRounds.userId, session.user.id))).limit(1);
         return { waiting: false, roundNumber: round.roundNumber, resultNumber, actual, round: mine };
       }
       if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };

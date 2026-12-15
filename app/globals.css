@@ -639,3 +639,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .battle-room-round-row p{margin:0;color:#9eaa95;font-size:9px;line-height:1.5}
 .battle-room-round-row>strong{color:#c7f36b;font:700 9px 'Space Grotesk';white-space:nowrap;text-align:right}
 @media(max-width:520px){.battle-room-rounds{padding:14px}.battle-room-round-row{grid-template-columns:1fr auto;gap:5px 10px}.battle-room-round-row p{grid-column:1/-1;grid-row:2}.battle-room-round-row>strong{grid-column:2;grid-row:1}}
+
+.battle-history-list{display:grid;gap:12px}
+.battle-history-card{padding:18px;border:1px solid #2a3327;border-radius:9px;background:linear-gradient(120deg,#151b14,#111511)}
+.battle-history-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.battle-history-top h3{margin:6px 0 0;color:#eef3e9;font:600 17px 'Space Grotesk'}
+.battle-history-status{padding:6px 8px;border:1px solid #465638;border-radius:4px;color:#c7f36b;font-size:8px;font-weight:800;letter-spacing:1px}
+.battle-history-status.complete{border-color:#394337;color:#9eaa96}
+.battle-history-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+.battle-history-players>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border:1px solid #293228;border-radius:6px;background:#101510;color:#c8d2c0;font-size:10px}
+.battle-history-players>div.you{border-color:#627d45;background:#192317}
+.battle-history-players b{color:#c7f36b;font:700 13px 'Space Grotesk';white-space:nowrap}
+.battle-history-players small{color:#85927c;font-size:8px}
+.battle-history-bottom{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #293228;color:#85917d;font-size:8px;letter-spacing:.5px}
+.battle-history-bottom>span:nth-child(2){margin-left:auto}
+.battle-history-bottom b{color:#dce7d3}
+.battle-history-bottom a{display:inline-flex;align-items:center;gap:5px;color:#c7f36b;text-decoration:none;font-weight:700}
+@media(max-width:560px){.battle-history-card{padding:14px}.battle-history-players{grid-template-columns:1fr}.battle-history-bottom{gap:10px}.battle-history-bottom>span:nth-child(2){margin-left:0}}

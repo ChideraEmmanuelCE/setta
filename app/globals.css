@@ -668,3 +668,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .battle-room-role{display:flex;align-items:center;gap:6px}
 .battle-room-presence{width:6px;height:6px;border-radius:50%;background:#7b8674;box-shadow:0 0 0 3px #7b86741a}
 .battle-room-presence.online{background:#c7f36b;box-shadow:0 0 0 3px #c7f36b1a}
+
+
+.battle-room-connection{display:inline-flex;align-items:center;gap:7px;color:#a4b398;font:700 8px 'Space Grotesk';letter-spacing:.8px;white-space:nowrap}
+.battle-room-connection i{width:6px;height:6px;border-radius:50%;background:#7d8975}
+.battle-room-connection.connected i{background:#c7f36b;box-shadow:0 0 0 3px #c7f36b1a}
+.battle-room-connection.reconnecting i,.battle-room-connection.connecting i{background:#d9a64c;box-shadow:0 0 0 3px #d9a64c1a}
+.battle-room-connection.offline i{background:#e07868;box-shadow:0 0 0 3px #e078681a}
+@media(max-width:620px){.battle-room-connection{font-size:7px;letter-spacing:.4px}.battle-room-nav-label{display:none}}

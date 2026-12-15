@@ -33,6 +33,15 @@ For production, configure the same environment variables in the hosting provider
 - Authenticated notification reads, unread counts, mark-as-read actions, and persistent notification/privacy preferences.
 - Database tables for accounts, sessions, profiles, battles, participants, wallets, token ledger, follows, notifications, and admin settings.
 
+## Live battle scoring
+
+- Joined participants can play the battle's configured mini-game while the match is live.
+- Round outcomes are generated on the server, stored in `battle_rounds`, and reflected in a server-calculated scoreboard.
+- Round submissions use UUID idempotency keys and are limited to 20 per minute per participant.
+- The battle host controls match start/end; players cannot submit scores directly.
+- Run `npm run db:push` after pulling the latest schema to create `battle_rounds`.
+- This is server-recorded turn-based scoring. It does not provide video streaming, WebSocket transport, or real-money prizes.
+
 ## Mini-games\n\n- Even or Odd uses a server-generated number and awards non-transferable experience points for a correct call.\n- Lucky Spin selects a server-generated experience-point result.\n- Spin the Bottle selects a friendly social prompt.\n- Authenticated game results are saved to `game_plays`; requests are idempotent and limited to 10 rounds per minute per account.\n- Experience points are not wallet tokens, have no cash value, and cannot be transferred or withdrawn.\n\n## Live battle room\n\n- Open a saved battle room at `/battle/[inviteCode]/room` after joining.\n- Room state is persisted in PostgreSQL, the client refreshes room activity every three seconds, and the server automatically completes matches when their configured duration expires. The room shows a live countdown. This is polling, not WebSocket delivery.\n- Chat and reactions are available to joined participants while a battle is live. The host alone can start or end a match.\n- Run `npm run db:push` after pulling schema changes to create the `battle_events` table.\n- Server-authoritative game scoring, spectator access, live video, and WebSocket transport are not implemented yet.\n\n## Public landing page
 
 - The root route (`/`) is the public Setta marketing landing page.

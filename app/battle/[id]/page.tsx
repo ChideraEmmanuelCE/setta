@@ -70,7 +70,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
             <span><ShieldCheck size={15} /> {battle ? `Battle status: ${battle.status}` : "Setta invitation preview"}</span>
             {battle && <span><Users size={15} /> {battle.participantCount} / {battle.capacity} players joined</span>}
           </div>
-          {battle ? <button className="invite-cta" onClick={joinBattle} disabled={joining || battle.status !== "OPEN" || battle.participantCount >= battle.capacity}>{joining ? "Joining..." : battle.status !== "OPEN" ? "Battle unavailable" : battle.participantCount >= battle.capacity ? "Battle full" : authStatus === "authenticated" ? "Join battle" : "Sign in to join"} <ArrowUpRight size={17}/></button> : <Link href="/" className="invite-cta">Open Setta <ArrowUpRight size={17} /></Link>}
+          {battle ? <button className="invite-cta" onClick={joinBattle} disabled={joining || battle.status !== "OPEN" || battle.participantCount >= battle.capacity}>{joining ? "Joining..." : battle.status !== "OPEN" ? "Battle unavailable" : battle.participantCount >= battle.capacity ? "Battle full" : authStatus === "authenticated" ? "Join battle" : "Sign in to join"} <ArrowUpRight size={17}/></button> : <Link href="/workspace" className="invite-cta">Open Setta <ArrowUpRight size={17} /></Link>}
           {joinMessage && <p className="invite-note">{joinMessage}</p>}
           {!battle && <p className="invite-note">This link is a preview or the invitation has not been saved to the server.</p>}
           <p className="invite-note"><CheckCircle2 size={13} /> Joining is recorded on the server. Live match synchronization is still under development.</p>

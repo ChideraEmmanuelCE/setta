@@ -656,3 +656,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .battle-history-bottom b{color:#dce7d3}
 .battle-history-bottom a{display:inline-flex;align-items:center;gap:5px;color:#c7f36b;text-decoration:none;font-weight:700}
 @media(max-width:560px){.battle-history-card{padding:14px}.battle-history-players{grid-template-columns:1fr}.battle-history-bottom{gap:10px}.battle-history-bottom>span:nth-child(2){margin-left:0}}
+
+.battle-room-round-wait{margin-top:13px;padding:13px;border:1px solid #3a4b30;border-radius:6px;background:#172016}
+.battle-room-round-wait>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.battle-room-round-wait b{color:#c7f36b;font:700 9px 'Space Grotesk';letter-spacing:.8px}
+.battle-room-round-wait span{color:#a4b398;font-size:8px;letter-spacing:.5px}
+.battle-room-round-progress{height:4px;margin-top:11px;overflow:hidden;border-radius:4px;background:#303c2b}
+.battle-room-round-progress i{display:block;height:100%;border-radius:4px;background:#c7f36b;transition:width .25s ease}
+.battle-room-round-wait p{margin:9px 0 0;color:#8f9c85;font-size:9px;line-height:1.5}

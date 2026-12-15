@@ -43,7 +43,23 @@ For production, configure the same environment variables in the hosting provider
 - Run `npm run db:push` after pulling the latest schema to create `battle_rounds`.
 - This is server-recorded turn-based scoring. It does not provide video streaming, WebSocket transport, or real-money prizes.
 
-## Mini-games\n\n- Even or Odd uses a server-generated number and awards non-transferable experience points for a correct call.\n- Lucky Spin selects a server-generated experience-point result.\n- Spin the Bottle selects a friendly social prompt.\n- Authenticated game results are saved to `game_plays`; requests are idempotent and limited to 10 rounds per minute per account.\n- Experience points are not wallet tokens, have no cash value, and cannot be transferred or withdrawn.\n\n## Live battle room\n\n- Open a saved battle room at `/battle/[inviteCode]/room` after joining.\n- Room state is persisted in PostgreSQL, the client refreshes room activity every three seconds, and the server automatically completes matches when their configured duration expires. The room shows a live countdown. This is polling, not WebSocket delivery.\n- Chat and reactions are available to joined participants while a battle is live. The host alone can start or end a match.\n- Run `npm run db:push` after pulling schema changes to create the `battle_events` table.\n- Server-authoritative game scoring, spectator access, live video, and WebSocket transport are not implemented yet.\n\n## Public landing page
+## Mini-games
+
+- Even or Odd uses a server-generated number and awards non-transferable experience points for a correct call.
+- Lucky Spin selects a server-generated experience-point result.
+- Spin the Bottle selects a friendly social prompt.
+- Authenticated game results are saved to `game_plays`; requests are idempotent and limited to 10 rounds per minute per account.
+- Experience points are not wallet tokens, have no cash value, and cannot be transferred or withdrawn.
+
+## Live battle room
+
+- Open a saved battle room at `/battle/[inviteCode]/room` after joining.
+- Room state is persisted in PostgreSQL, the client refreshes room activity every three seconds, and the server automatically completes matches when their configured duration expires. The room shows a live countdown. This is polling, not WebSocket delivery.
+- Chat and reactions are available to joined participants while a battle is live. The host alone can start or end a match.
+- Run `npm run db:push` after pulling schema changes to create the `battle_events` and `battle_rounds` tables.
+- Spectator access, live video, and WebSocket transport are not implemented yet. Battle scoring is server-generated and persisted.
+
+## Public landing page
 
 - The root route (`/`) is the public Setta marketing landing page.
 - The signed-in product workspace is available at `/workspace`.

@@ -594,3 +594,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .game-history-row>strong{color:#c7f36b;font:700 11px 'Space Grotesk';text-align:right;white-space:nowrap}
 .game-play-modal .choice-row{margin-top:12px}
 @media(max-width:600px){.game-history-panel{padding:14px}.game-history-row{grid-template-columns:1fr auto;gap:6px 10px}.game-history-row p{grid-column:1/-1;grid-row:2}.game-history-row>strong{grid-column:2;grid-row:1}.game-history-row small{font-size:7px}}
+
+.game-stats-strip{margin:0 0 18px;padding:15px 18px;display:flex;align-items:center;gap:clamp(25px,6vw,80px);border:1px solid #30392b;border-radius:8px;background:linear-gradient(105deg,#172016,#121612)}
+.game-stats-strip>div{display:grid;gap:5px}.game-stats-strip small{color:#8d9b82;font-size:8px;font-weight:800;letter-spacing:1px}.game-stats-strip b{color:#edf2e7;font:600 20px 'Space Grotesk'}.game-stats-strip b i{color:#c7f36b;font-size:10px;font-style:normal}.game-stats-strip>span{margin-left:auto;color:#8f9b84;font-size:8px;letter-spacing:1px}
+@media(max-width:520px){.game-stats-strip{gap:20px;padding:13px}.game-stats-strip b{font-size:17px}.game-stats-strip>span{max-width:70px;text-align:right;line-height:1.5}}

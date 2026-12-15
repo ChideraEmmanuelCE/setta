@@ -136,12 +136,16 @@ export async function POST(request: Request, { params }: Context) {
     }
     if (action.action === "PLAY_ROUND") {
       if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };
+      if (action.game !== battle.game) return { error: "That game does not match this battle.", status: 400 as const };
       if (action.game === "Even or Odd") {
         if (!action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
         const [replayedSubmission] = await tx.select({ roundNumber: battleRoundSessions.roundNumber, status: battleRoundSessions.status, resultNumber: battleRoundSessions.resultNumber })
           .from(battleRoundSubmissions).innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
           .where(and(eq(battleRoundSubmissions.requestId, action.requestId), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
         if (replayedSubmission) return { waiting: replayedSubmission.status === "OPEN", replayed: true, roundNumber: replayedSubmission.roundNumber, resultNumber: replayedSubmission.resultNumber };
+        const [recentRounds] = await tx.select({ value: count() }).from(battleRounds)
+          .where(and(eq(battleRounds.battleId, battle.id), eq(battleRounds.userId, session.user.id), gte(battleRounds.createdAt, new Date(Date.now() - 60_000))));
+        if (recentRounds.value >= 20) return { error: "You have played several rounds. Take a short break.", status: 429 as const };
         const [prior] = await tx.select({ roundId: battleRoundSubmissions.roundId, selection: battleRoundSubmissions.selection })
           .from(battleRoundSubmissions).innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
           .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSubmissions.userId, session.user.id), eq(battleRoundSessions.status, "OPEN")))
@@ -175,8 +179,6 @@ export async function POST(request: Request, { params }: Context) {
           .where(and(eq(battleRounds.roundId, round.id), eq(battleRounds.userId, session.user.id))).limit(1);
         return { waiting: false, roundNumber: round.roundNumber, resultNumber, actual, round: mine };
       }
-      if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };
-      if (action.game !== battle.game) return { error: "That game does not match this battle.", status: 400 as const };
       if (action.game === "Even or Odd" && !action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
       const [existing] = await tx.select({ id: battleRounds.id, game: battleRounds.game, selection: battleRounds.selection, outcome: battleRounds.outcome, points: battleRounds.points, createdAt: battleRounds.createdAt })
         .from(battleRounds).where(and(eq(battleRounds.requestId, action.requestId), eq(battleRounds.userId, session.user.id))).limit(1);

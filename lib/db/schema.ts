@@ -64,6 +64,7 @@ export const battleParticipants = pgTable("battle_participants", {
   battleId: uuid("battle_id").notNull().references(() => battles.id, { onDelete: "cascade" }),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   side: varchar("side", { length: 8 }).notNull(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.battleId, t.userId] })]);
 

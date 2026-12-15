@@ -1,14 +1,16 @@
 "use client";
 
-import { FormEvent, use, useCallback, useEffect, useMemo, useState } from "react";
+import { type FormEvent, use, useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ArrowLeft, Check, CircleDot, Clock3, Flame, Heart, MessageCircle, Send, ShieldCheck, Swords, Users, Zap } from "lucide-react";
 
 type RoomEvent = { id:string; eventType:string; body:string; createdAt:string; userId:string|null; displayName:string|null };
 type RoomData = {
-  battle:{id:string;inviteCode:string;title:string;game:string;format:string;durationMinutes:number;status:string;hostId:string;startsAt:string|null;endsAt:string|null};
-  participants:{userId:string;side:string;joinedAt:string;displayName:string|null;username:string|null}[];
+  battle:{id:string;inviteCode:string;title:string;game:string;format:string;durationMinutes:number;status:string;startsAt:string|null;endsAt:string|null};
+  isHost:boolean;
+  isParticipant:boolean;
+  participants:{side:string;joinedAt:string;displayName:string|null;username:string|null;isHost:boolean}[];
   events:RoomEvent[];
 };
 
@@ -20,8 +22,8 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   const [notice,setNotice] = useState("");
   const [sending,setSending] = useState(false);
   const [loading,setLoading] = useState(true);
-  const isHost = !!session?.user?.id && room?.battle.hostId === session.user.id;
-  const isParticipant = !!session?.user?.id && !!room?.participants.some(p=>p.userId===session.user.id);
+  const isHost = !!session?.user?.id && !!room?.isHost;
+  const isParticipant = !!session?.user?.id && !!room?.isParticipant;
   const live = room?.battle.status === "LIVE";
 
   const refresh = useCallback(async (silent=false) => {
@@ -88,7 +90,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
               {room.battle.status==="OPEN"&&room.participants.length<2&&<small>At least two participants are needed.</small>}
             </div>}
           </div>
-          <div className="battle-room-participants"><div className="battle-room-section-head"><h2>Participants</h2><span>{room.participants.length} joined</span></div>{room.participants.map((p)=><div className="battle-room-person" key={p.userId}><span className="battle-room-person-avatar">{(p.displayName||"S").slice(0,1).toUpperCase()}</span><span><b>{p.displayName||"Setta player"}</b><small>@{p.username||"player"}</small></span><em>{p.userId===room.battle.hostId?"HOST":p.side==="A"?"TEAM A":"TEAM B"}</em></div>)}</div>
+          <div className="battle-room-participants"><div className="battle-room-section-head"><h2>Participants</h2><span>{room.participants.length} joined</span></div>{room.participants.map((p)=><div className="battle-room-person" key={p.username||p.joinedAt}><span className="battle-room-person-avatar">{(p.displayName||"S").slice(0,1).toUpperCase()}</span><span><b>{p.displayName||"Setta player"}</b><small>@{p.username||"player"}</small></span><em>{p.isHost?"HOST":p.side==="A"?"TEAM A":"TEAM B"}</em></div>)}</div>
         </section>
         <aside className="battle-room-chat">
           <div className="battle-room-chat-head"><span><MessageCircle size={16}/> Room activity</span><small>REFRESHES LIVE</small></div>

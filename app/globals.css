@@ -676,3 +676,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .battle-room-connection.reconnecting i,.battle-room-connection.connecting i{background:#d9a64c;box-shadow:0 0 0 3px #d9a64c1a}
 .battle-room-connection.offline i{background:#e07868;box-shadow:0 0 0 3px #e078681a}
 @media(max-width:620px){.battle-room-connection{font-size:7px;letter-spacing:.4px}.battle-room-nav-label{display:none}}
+
+
+.battle-room-match-summary{margin-top:18px;padding:20px;border:1px solid #526c3b;border-radius:9px;background:radial-gradient(ellipse at 90% 0%,#293d20 0%,#172016 55%,#131813 100%);box-shadow:0 14px 35px #0002}
+.battle-room-match-summary-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.battle-room-match-summary-top>span:last-child{color:#8e9c83;font-size:8px;font-weight:800;letter-spacing:1px}
+.battle-room-match-summary h2{margin:13px 0 5px;color:#edf4e6;font:600 clamp(20px,3vw,27px) 'Space Grotesk';letter-spacing:-.7px}
+.battle-room-match-summary p{margin:0;color:#a5b39b;font-size:10px;line-height:1.6}
+.battle-room-match-summary-score{display:flex;align-items:baseline;gap:9px;margin-top:15px;padding-top:13px;border-top:1px solid #ffffff18}
+.battle-room-match-summary-score strong{color:#c7f36b;font:700 28px 'Space Grotesk'}
+.battle-room-match-summary-score span,.battle-room-match-summary>small{color:#89977f;font-size:8px;font-weight:800;letter-spacing:1px}
+.battle-room-match-summary>small{display:block;margin-top:7px;font-weight:500;letter-spacing:.2px}
+@media(max-width:520px){.battle-room-match-summary{padding:15px}.battle-room-match-summary-top>span:last-child{font-size:7px}}

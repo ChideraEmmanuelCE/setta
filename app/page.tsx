@@ -28,7 +28,7 @@ export default function HomePage(){
  const [followed,setFollowed]=useState<string[]>([]),[selectedCreator,setSelectedCreator]=useState<Creator|null>(null);
  const [battleAlerts,setBattleAlerts]=useState(true),[creatorAlerts,setCreatorAlerts]=useState(true),[productUpdates,setProductUpdates]=useState(false),[activityVisibility,setActivityVisibility]=useState(true);
  const [profileName,setProfileName]=useState("Chidera O."),[profileHandle,setProfileHandle]=useState("chidera"),[profileBio,setProfileBio]=useState("Building moments, making moves. Here for good competition."),[profileCategory,setProfileCategory]=useState("Entertainment"),[profileLocation,setProfileLocation]=useState("Lagos, Nigeria"),[profilePublic,setProfilePublic]=useState(true);
- const [preferencesReady,setPreferencesReady]=useState(false);
+ const [preferencesReady,setPreferencesReady]=useState(false),[unreadCount,setUnreadCount]=useState(0);
  useEffect(()=>{
   if(authStatus!=="authenticated"){setPreferencesReady(false);return}
   let active=true;
@@ -51,6 +51,16 @@ export default function HomePage(){
   },450);
   return ()=>window.clearTimeout(timer);
  },[authStatus,preferencesReady,battleAlerts,creatorAlerts,productUpdates,activityVisibility,profilePublic]);
+ useEffect(()=>{
+  if(authStatus!=="authenticated"){setUnreadCount(0);return}
+  let active=true;
+  fetch("/api/notifications",{cache:"no-store"}).then(async response=>{
+   if(!response.ok)return;
+   const payload=await response.json();
+   if(active)setUnreadCount(Number(payload.unreadCount)||0);
+  }).catch(()=>{});
+  return ()=>{active=false};
+ },[authStatus]);
  useEffect(()=>{
   if(authStatus!=="authenticated")return;
   fetch("/api/profile",{cache:"no-store"}).then(async response=>{
@@ -109,7 +119,7 @@ export default function HomePage(){
   </aside>
   {mobileOpen&&<button className="mobile-scrim" aria-label="Close navigation" onClick={()=>setMobileOpen(false)}/>}
   <section className="main-area">
-   <header className="topbar"><button className="mobile-brand" onClick={()=>setMobileOpen(true)}><Menu size={21}/><b>setta<span>.</span></b></button><div className="breadcrumb">Workspace <span>/</span> <b>{tab}</b></div><div className="top-actions"><button className="icon-button search-button" onClick={()=>setTab("Live battles")}><Search size={18}/></button><button className="icon-button notification" onClick={async()=>{if(authStatus!=="authenticated"){toast("Sign in to view account notifications.");return}try{const response=await fetch("/api/notifications",{cache:"no-store"});const payload=await response.json();if(!response.ok){toast(payload.error||"Notifications are unavailable.");return}const items=payload.notifications||[];if(!items.length){toast("You're all caught up.");return}setActivity(items.map((n:{title:string;body:string})=>n.title+" · "+n.body));setTab("Activity")}catch{toast("Notifications are unavailable.")}}}><Bell size={18}/></button><button className="wallet-pill" onClick={()=>setWallet(true)}><span className="token">S</span><b>{balance.toLocaleString()}</b><span className="wallet-add"><Plus size={14}/></span></button></div></header>
+   <header className="topbar"><button className="mobile-brand" onClick={()=>setMobileOpen(true)}><Menu size={21}/><b>setta<span>.</span></b></button><div className="breadcrumb">Workspace <span>/</span> <b>{tab}</b></div><div className="top-actions"><button className="icon-button search-button" onClick={()=>setTab("Live battles")}><Search size={18}/></button><button className="icon-button notification" onClick={async()=>{if(authStatus!=="authenticated"){toast("Sign in to view account notifications.");return}try{const response=await fetch("/api/notifications",{cache:"no-store"});const payload=await response.json();if(!response.ok){toast(payload.error||"Notifications are unavailable.");return}const items=payload.notifications||[];setActivity(items.map((n:{title:string;body:string;readAt:string|null})=>(n.readAt?"":"NEW · ")+n.title+" · "+n.body));setTab("Activity");const marked=await fetch("/api/notifications",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({markAllRead:true})});if(marked.ok)setUnreadCount(0)}catch{toast("Notifications are unavailable.")}}}><Bell size={18}/>{unreadCount>0&&<span className="notification-count">{unreadCount>9?"9+":unreadCount}</span>}</button><button className="wallet-pill" onClick={()=>setWallet(true)}><span className="token">S</span><b>{balance.toLocaleString()}</b><span className="wallet-add"><Plus size={14}/></span></button></div></header>
    <div className="content">
     {maintenanceMode&&tab!=="Admin panel"&&<div className="maintenance-notice"><ShieldCheck size={15}/> Maintenance mode is enabled for this demo workspace.</div>}
     {tab==="Overview"&&<>

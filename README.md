@@ -27,12 +27,13 @@ For production, configure the same environment variables in the hosting provider
 - Neon connection pool and Drizzle schema.
 - Persistent user profiles with validated updates.
 - Battle creation, public listing, invite lookup, authenticated joining, participant-capacity checks, and host notifications.
+- Authenticated battle rooms with host-controlled start/end, persisted chat and reactions, participant-only access, and rate-limited room events.
 - Creator follow/unfollow endpoints.
 - Authenticated wallet and ledger reads.
 - Authenticated notification reads, unread counts, mark-as-read actions, and persistent notification/privacy preferences.
 - Database tables for accounts, sessions, profiles, battles, participants, wallets, token ledger, follows, notifications, and admin settings.
 
-## Public landing page
+## Live battle room\n\n- Open a saved battle room at `/battle/[inviteCode]/room` after joining.\n- Room state is persisted in PostgreSQL and the client refreshes room activity every three seconds. This is polling, not WebSocket delivery.\n- Chat and reactions are available to joined participants while a battle is live. The host alone can start or end a match.\n- Run `npm run db:push` after pulling schema changes to create the `battle_events` table.\n- Server-authoritative game scoring, spectator access, live video, and WebSocket transport are not implemented yet.\n\n## Public landing page
 
 - The root route (`/`) is the public Setta marketing landing page.
 - The signed-in product workspace is available at `/workspace`.

@@ -40,6 +40,7 @@ export async function GET(_request: Request, { params }: Context) {
       format: battles.format, durationMinutes: battles.durationMinutes, status: battles.status,
       hostId: battles.hostId, startsAt: battles.startsAt, endsAt: battles.endsAt,
     }).from(battles).where(eq(battles.id, battle.id)).limit(1);
+    if (!battle) return NextResponse.json({ error: "Battle room not found." }, { status: 404 });
   }
 
   const participants = await db.select({

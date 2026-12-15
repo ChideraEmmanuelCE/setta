@@ -13,7 +13,7 @@ type RoomData = {
   battle:{id:string;inviteCode:string;title:string;game:string;format:string;durationMinutes:number;status:string;startsAt:string|null;endsAt:string|null};
   isHost:boolean;
   isParticipant:boolean;
-  participants:{side:string;joinedAt:string;displayName:string|null;username:string|null;isHost:boolean}[];
+  participants:{side:string;joinedAt:string;displayName:string|null;username:string|null;isHost:boolean;presence:"ONLINE"|"AWAY"}[];
   events:RoomEvent[];
   scores:RoomScore[];
   rounds:RoomRound[];
@@ -48,6 +48,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
 
   useEffect(()=>{ refresh(); const timer=window.setInterval(()=>refresh(true),3000); return ()=>window.clearInterval(timer); },[refresh]);
   useEffect(()=>{setClockNow(Date.now());const timer=window.setInterval(()=>setClockNow(Date.now()),1000);return ()=>window.clearInterval(timer)},[]);
+  useEffect(()=>{if(!isParticipant)return;const heartbeat=()=>{if(document.visibilityState==="visible")void fetch(`/api/battles/${encodeURIComponent(id)}/room`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"HEARTBEAT"})}).catch(()=>{})};heartbeat();const timer=window.setInterval(heartbeat,15000);return ()=>window.clearInterval(timer)},[id,isParticipant]);
 
   const act = async (action:string,body?:string) => {
     setSending(true);setNotice("");
@@ -107,7 +108,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
               {room.battle.status==="OPEN"&&room.participants.length<2&&<small>At least two participants are needed.</small>}
             </div>}
           </div>
-          <div className="battle-room-participants"><div className="battle-room-section-head"><h2>Participants</h2><span>{room.participants.length} joined</span></div>{room.participants.map((p)=><div className="battle-room-person" key={p.username||p.joinedAt}><span className="battle-room-person-avatar">{(p.displayName||"S").slice(0,1).toUpperCase()}</span><span><b>{p.displayName||"Setta player"}</b><small>@{p.username||"player"}</small></span><em>{p.isHost?"HOST":"PLAYER"}</em></div>)}</div>
+          <div className="battle-room-participants"><div className="battle-room-section-head"><h2>Participants</h2><span>{room.participants.length} joined</span></div>{room.participants.map((p)=><div className="battle-room-person" key={p.username||p.joinedAt}><span className="battle-room-person-avatar">{(p.displayName||"S").slice(0,1).toUpperCase()}</span><span><b>{p.displayName||"Setta player"}</b><small>@{p.username||"player"}</small></span><em className="battle-room-role"><i className={`battle-room-presence ${p.presence==="ONLINE"?"online":""}`}/>{p.presence==="ONLINE"?"ONLINE":"AWAY"} · {p.isHost?"HOST":"PLAYER"}</em></div>)}</div>
         </section>
         <aside className="battle-room-chat">
           <div className="battle-room-chat-head"><span><MessageCircle size={16}/> Room activity</span><small>REFRESHES LIVE</small></div>

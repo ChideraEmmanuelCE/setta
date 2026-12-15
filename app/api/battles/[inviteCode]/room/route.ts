@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
-import { and, asc, count, desc, eq, gte } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, sum } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -66,9 +66,11 @@ export async function GET(_request: Request, { params }: Context) {
     displayName: profiles.displayName, username: profiles.username,
   }).from(battleRounds).leftJoin(profiles, eq(battleRounds.userId, profiles.userId))
     .where(eq(battleRounds.battleId, battle.id)).orderBy(desc(battleRounds.createdAt)).limit(40);
+  const totals = await db.select({ userId: battleRounds.userId, points: sum(battleRounds.points) })
+    .from(battleRounds).where(eq(battleRounds.battleId, battle.id)).groupBy(battleRounds.userId);
   const scores = participants.map((participant) => ({
     username: participant.username, displayName: participant.displayName,
-    points: rounds.filter((round) => round.username === participant.username).reduce((total, round) => total + round.points, 0),
+    points: Number(totals.find((total) => total.userId === participant.userId)?.points ?? 0),
   }));
 
   const events = await db.select({

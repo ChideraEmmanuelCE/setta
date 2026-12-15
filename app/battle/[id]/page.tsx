@@ -9,7 +9,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
   const { id } = use(params);
   const [copied, setCopied] = useState(false);
   const { status: authStatus } = useSession();
-  const [battle, setBattle] = useState<{title:string;game:string;format:string;status:string;durationMinutes:number;participantCount:number;capacity:number}|null>(null);
+  const [battle, setBattle] = useState<{title:string;game:string;format:string;status:string;durationMinutes:number;participantCount:number;capacity:number;isHost:boolean}|null>(null);
   const [joining, setJoining] = useState(false);
   const [joinMessage, setJoinMessage] = useState("");
 
@@ -29,10 +29,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
       const response = await fetch(`/api/battles/${encodeURIComponent(id)}`, { method: "POST" });
       const payload = await response.json();
       if (!response.ok) { setJoinMessage(payload.error || "Unable to join this battle."); return; }
-      setJoinMessage("You joined the battle. Live match activity is not active yet.");
-      const refreshed = await fetch(`/api/battles/${encodeURIComponent(id)}`, { cache: "no-store" });
-      const latest = await refreshed.json();
-      if (refreshed.ok && latest.battle) setBattle(latest.battle);
+      window.location.href = `/battle/${encodeURIComponent(id)}/room`;
     } catch { setJoinMessage("The battle service is unavailable. Try again."); }
     finally { setJoining(false); }
   };
@@ -70,10 +67,10 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
             <span><ShieldCheck size={15} /> {battle ? `Battle status: ${battle.status}` : "Setta invitation preview"}</span>
             {battle && <span><Users size={15} /> {battle.participantCount} / {battle.capacity} players joined</span>}
           </div>
-          {battle ? <button className="invite-cta" onClick={joinBattle} disabled={joining || battle.status !== "OPEN" || battle.participantCount >= battle.capacity}>{joining ? "Joining..." : battle.status !== "OPEN" ? "Battle unavailable" : battle.participantCount >= battle.capacity ? "Battle full" : authStatus === "authenticated" ? "Join battle" : "Sign in to join"} <ArrowUpRight size={17}/></button> : <Link href="/workspace" className="invite-cta">Open Setta <ArrowUpRight size={17} /></Link>}
+          {battle ? battle.isHost ? <Link href={`/battle/${encodeURIComponent(id)}/room`} className="invite-cta">Open battle room <ArrowUpRight size={17}/></Link> : <button className="invite-cta" onClick={joinBattle} disabled={joining || battle.status !== "OPEN" || battle.participantCount >= battle.capacity}>{joining ? "Joining..." : battle.status !== "OPEN" ? "Battle unavailable" : battle.participantCount >= battle.capacity ? "Battle full" : authStatus === "authenticated" ? "Join battle" : "Sign in to join"} <ArrowUpRight size={17}/></button> : <Link href="/workspace" className="invite-cta">Open Setta <ArrowUpRight size={17} /></Link>}
           {joinMessage && <p className="invite-note">{joinMessage}</p>}
           {!battle && <p className="invite-note">This link is a preview or the invitation has not been saved to the server.</p>}
-          <p className="invite-note"><CheckCircle2 size={13} /> Joining is recorded on the server. Live match synchronization is still under development.</p>
+          <p className="invite-note"><CheckCircle2 size={13} /> Joining is recorded on the server. Enter the room to follow match activity.</p>
         </div>
       </section>
       <footer className="invite-footer"><Link href="/"><ArrowLeft size={14} /> Back to Setta</Link><span>PLAY THE MOMENT. PLAY RESPONSIBLY.</span></footer>

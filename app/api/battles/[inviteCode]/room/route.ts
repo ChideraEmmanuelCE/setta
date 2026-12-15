@@ -150,12 +150,13 @@ export async function POST(request: Request, { params }: Context) {
     if (action.action === "PLAY_ROUND") {
       if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };
       if (action.game !== battle.game) return { error: "That game does not match this battle.", status: 400 as const };
-      if (action.game === "Even or Odd") {
-        if (!action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
-        const [replayedSubmission] = await tx.select({ roundNumber: battleRoundSessions.roundNumber, status: battleRoundSessions.status, resultNumber: battleRoundSessions.resultNumber })
+      if (true) {
+        if (action.game === "Even or Odd" && !action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
+        const submittedSelection = action.game === "Even or Odd" ? action.selection! : action.game === "Lucky Spin" ? "SPIN" : "PROMPT";
+        const [replayedSubmission] = await tx.select({ roundNumber: battleRoundSessions.roundNumber, status: battleRoundSessions.status, resultNumber: battleRoundSessions.resultNumber, resultText: battleRoundSessions.resultText })
           .from(battleRoundSubmissions).innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
           .where(and(eq(battleRoundSubmissions.requestId, action.requestId), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
-        if (replayedSubmission) return { waiting: replayedSubmission.status === "OPEN", replayed: true, cancelled: replayedSubmission.status === "CANCELLED", roundNumber: replayedSubmission.roundNumber, resultNumber: replayedSubmission.resultNumber };
+        if (replayedSubmission) return { waiting: replayedSubmission.status === "OPEN", replayed: true, cancelled: replayedSubmission.status === "CANCELLED", roundNumber: replayedSubmission.roundNumber, resultNumber: replayedSubmission.resultNumber, outcome: replayedSubmission.resultText };
         const [recentRounds] = await tx.select({ value: count() }).from(battleRounds)
           .where(and(eq(battleRounds.battleId, battle.id), eq(battleRounds.userId, session.user.id), gte(battleRounds.createdAt, new Date(Date.now() - 60_000))));
         if (recentRounds.value >= 20) return { error: "You have played several rounds. Take a short break.", status: 429 as const };
@@ -180,25 +181,43 @@ export async function POST(request: Request, { params }: Context) {
           const [last] = await tx.select({ value: count() }).from(battleRoundSessions).where(eq(battleRoundSessions.battleId, battle.id));
           [round] = await tx.insert(battleRoundSessions).values({ battleId: battle.id, roundNumber: last.value + 1, game: action.game }).returning();
         }
-        await tx.insert(battleRoundSubmissions).values({ roundId: round.id, userId: session.user.id, requestId: action.requestId, selection: action.selection });
+        await tx.insert(battleRoundSubmissions).values({ roundId: round.id, userId: session.user.id, requestId: action.requestId, selection: submittedSelection });
         const [submitted] = await tx.select({ value: count() }).from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const [total] = await tx.select({ value: count() }).from(battleParticipants).where(eq(battleParticipants.battleId, battle.id));
         if (submitted.value < total.value) return { waiting: true, roundNumber: round.roundNumber, submittedCount: submitted.value, participantCount: total.value };
-        const resultNumber = randomInt(1, 101);
-        const actual = resultNumber % 2 === 0 ? "EVEN" : "ODD";
+        const resultNumber = action.game === "Even or Odd" ? randomInt(1, 101) : null;
+        const actual = resultNumber === null ? "" : resultNumber % 2 === 0 ? "EVEN" : "ODD";
+        let sharedOutcome = "";
+        let sharedPoints = 0;
+        if (action.game === "Even or Odd") {
+          sharedOutcome = "The shared number is " + resultNumber + " (" + actual + ").";
+        } else if (action.game === "Lucky Spin") {
+          const options = [{ label: "No points", points: 0 }, { label: "5 points", points: 5 }, { label: "10 points", points: 10 }, { label: "15 points", points: 15 }, { label: "25 points", points: 25 }];
+          const result = options[randomInt(0, options.length)];
+          sharedPoints = result.points;
+          sharedOutcome = "The shared wheel landed on " + result.label + ".";
+        } else {
+          const prompts = ["Give another player a genuine compliment.", "Name a song that matches your mood.", "Share a small win from this week.", "Describe your dream weekend.", "Show your best sports commentator introduction."];
+          sharedOutcome = prompts[randomInt(0, prompts.length)];
+        }
         const submissions = await tx.select({ userId: battleRoundSubmissions.userId, selection: battleRoundSubmissions.selection })
           .from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const resolvedAt = new Date();
-        await tx.update(battleRoundSessions).set({ resultNumber, status: "RESOLVED", resolvedAt }).where(eq(battleRoundSessions.id, round.id));
+        await tx.update(battleRoundSessions).set({ resultNumber, resultText: sharedOutcome, status: "RESOLVED", resolvedAt }).where(eq(battleRoundSessions.id, round.id));
         for (const submission of submissions) {
-          const correct = submission.selection === actual;
-          const points = correct ? 10 : 0;
-          await tx.insert(battleRounds).values({ requestId: randomUUID(), roundId: round.id, battleId: battle.id, userId: submission.userId, game: action.game, selection: submission.selection, outcome: "Round " + round.roundNumber + ": " + resultNumber + " (" + actual + "). " + (correct ? "Correct call — 10 points." : "No points this round."), points });
+          const correct = action.game === "Even or Odd" && submission.selection === actual;
+          const points = action.game === "Even or Odd" ? (correct ? 10 : 0) : sharedPoints;
+          const outcome = action.game === "Even or Odd"
+            ? "Round " + round.roundNumber + ": " + resultNumber + " (" + actual + "). " + (correct ? "Correct call — 10 points." : "No points this round.")
+            : action.game === "Lucky Spin"
+              ? "Round " + round.roundNumber + ": " + sharedOutcome
+              : "Round " + round.roundNumber + ": " + sharedOutcome;
+          await tx.insert(battleRounds).values({ requestId: randomUUID(), roundId: round.id, battleId: battle.id, userId: submission.userId, game: action.game, selection: submission.selection, outcome, points });
         }
-        await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + round.roundNumber + " resolved: " + resultNumber + " (" + actual + ")." });
+        await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + round.roundNumber + " resolved: " + sharedOutcome });
         const [mine] = await tx.select({ points: battleRounds.points, outcome: battleRounds.outcome }).from(battleRounds)
           .where(and(eq(battleRounds.roundId, round.id), eq(battleRounds.userId, session.user.id))).limit(1);
-        return { waiting: false, roundNumber: round.roundNumber, resultNumber, actual, round: mine };
+        return { waiting: false, roundNumber: round.roundNumber, resultNumber, actual, outcome: sharedOutcome, round: mine };
       }
       const [existing] = await tx.select({ id: battleRounds.id, game: battleRounds.game, selection: battleRounds.selection, outcome: battleRounds.outcome, points: battleRounds.points, createdAt: battleRounds.createdAt })
         .from(battleRounds).where(and(eq(battleRounds.requestId, action.requestId), eq(battleRounds.userId, session.user.id))).limit(1);

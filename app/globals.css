@@ -379,3 +379,26 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .account-session-note{display:flex;align-items:flex-start;gap:9px;margin-top:14px;color:#929e8a;font-size:9px;line-height:1.6}
 .account-session-note svg{flex-shrink:0;color:#c7f36b}
 @media(max-width:760px){.account-grid{grid-template-columns:1fr}.account-card-wide{grid-column:auto}.account-card{padding:16px}.account-identity{padding:15px}.account-setting-row,.account-toggle-row{gap:10px}.account-status,.account-muted{font-size:7px}}
+
+
+/* Notification unread indicator */
+.top-actions .notification { position: relative; }
+.notification-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #101510;
+  border-radius: 999px;
+  background: #c7f36b;
+  color: #17200f;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}

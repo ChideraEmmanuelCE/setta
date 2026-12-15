@@ -111,3 +111,13 @@ export const userPreferences = pgTable("user_preferences", {
   creatorDiscoverable: boolean("creator_discoverable").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+
+export const battleEvents = pgTable("battle_events", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  battleId: uuid("battle_id").notNull().references(() => battles.id, { onDelete: "cascade" }),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  eventType: varchar("event_type", { length: 16 }).notNull(),
+  body: varchar("body", { length: 240 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

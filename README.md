@@ -32,6 +32,11 @@ For production, configure the same environment variables in the hosting provider
 - Authenticated notification reads, unread counts, mark-as-read actions, and persistent notification/privacy preferences.
 - Database tables for accounts, sessions, profiles, battles, participants, wallets, token ledger, follows, notifications, and admin settings.
 
+## Mobile app distribution
+
+- The workspace includes App Store and Google Play download badges. They remain visibly marked as coming soon until official listing URLs are configured.
+- Set `NEXT_PUBLIC_APP_STORE_URL` and `NEXT_PUBLIC_GOOGLE_PLAY_URL` to the approved public listing URLs only after each app is published. Do not point these at generic store homepages or unpublished listing drafts.
+
 ## Important product boundaries
 
 - The workspace now loads persisted open battles and wallet balances for configured accounts, and authenticated battle creation, invitation lookup/joining, profile saves, and preference sync use the API. Some discovery samples, live score displays, leaderboards, mini-game rounds, and admin controls remain demo-only.

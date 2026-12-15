@@ -1,10 +1,10 @@
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { and, asc, count, desc, eq, gte, sum } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { battleEvents, battleParticipants, battleRounds, battles, profiles } from "@/lib/db/schema";
+import { battleEvents, battleParticipants, battleRoundSessions, battleRoundSubmissions, battleRounds, battles, profiles } from "@/lib/db/schema";
 
 type Context = { params: Promise<{ inviteCode: string }> };
 
@@ -60,6 +60,21 @@ export async function GET(_request: Request, { params }: Context) {
     return NextResponse.json({ error: "Only joined participants can view this room." }, { status: 403 });
   }
 
+  const [activeRound] = await db.select({
+    id: battleRoundSessions.id, roundNumber: battleRoundSessions.roundNumber,
+    game: battleRoundSessions.game, status: battleRoundSessions.status,
+    createdAt: battleRoundSessions.createdAt,
+  }).from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
+    .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
+  let roundState = null;
+  if (activeRound) {
+    const [submitted] = await db.select({ value: count() }).from(battleRoundSubmissions)
+      .where(eq(battleRoundSubmissions.roundId, activeRound.id));
+    const [mine] = await db.select({ selection: battleRoundSubmissions.selection }).from(battleRoundSubmissions)
+      .where(and(eq(battleRoundSubmissions.roundId, activeRound.id), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
+    roundState = { ...activeRound, submittedCount: submitted.value, participantCount: participants.length, hasSubmitted: !!mine };
+  }
+
   const rounds = await db.select({
     id: battleRounds.id, game: battleRounds.game, selection: battleRounds.selection,
     outcome: battleRounds.outcome, points: battleRounds.points, createdAt: battleRounds.createdAt,
@@ -84,7 +99,7 @@ export async function GET(_request: Request, { params }: Context) {
 
   const { hostId, ...publicBattle } = battle;
   const safeParticipants = participants.map(({ userId, ...participant }) => ({ ...participant, isHost: userId === hostId }));
-  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.reverse(), events: events.reverse() });
+  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.reverse(), activeRound: roundState, events: events.reverse() });
 }
 
 export async function POST(request: Request, { params }: Context) {
@@ -113,6 +128,42 @@ export async function POST(request: Request, { params }: Context) {
 
     const action = parsed.data;
     if (action.action === "PLAY_ROUND") {
+      if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };
+      if (action.game === "Even or Odd") {
+        if (!action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
+        const [prior] = await tx.select({ roundId: battleRoundSubmissions.roundId, selection: battleRoundSubmissions.selection })
+          .from(battleRoundSubmissions).innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
+          .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSubmissions.userId, session.user.id), eq(battleRoundSessions.status, "OPEN")))
+          .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
+        if (prior) return { waiting: true, alreadySubmitted: true, roundNumber: (await tx.select({ roundNumber: battleRoundSessions.roundNumber }).from(battleRoundSessions).where(eq(battleRoundSessions.id, prior.roundId)).limit(1))[0]?.roundNumber };
+        const [openRound] = await tx.select().from(battleRoundSessions)
+          .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
+          .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
+        let round = openRound;
+        if (!round) {
+          const [last] = await tx.select({ value: count() }).from(battleRoundSessions).where(eq(battleRoundSessions.battleId, battle.id));
+          [round] = await tx.insert(battleRoundSessions).values({ battleId: battle.id, roundNumber: last.value + 1, game: action.game }).returning();
+        }
+        await tx.insert(battleRoundSubmissions).values({ roundId: round.id, userId: session.user.id, selection: action.selection });
+        const [submitted] = await tx.select({ value: count() }).from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
+        const [total] = await tx.select({ value: count() }).from(battleParticipants).where(eq(battleParticipants.battleId, battle.id));
+        if (submitted.value < total.value) return { waiting: true, roundNumber: round.roundNumber, submittedCount: submitted.value, participantCount: total.value };
+        const resultNumber = randomInt(1, 101);
+        const actual = resultNumber % 2 === 0 ? "EVEN" : "ODD";
+        const submissions = await tx.select({ userId: battleRoundSubmissions.userId, selection: battleRoundSubmissions.selection })
+          .from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
+        const resolvedAt = new Date();
+        await tx.update(battleRoundSessions).set({ resultNumber, status: "RESOLVED", resolvedAt }).where(eq(battleRoundSessions.id, round.id));
+        for (const submission of submissions) {
+          const correct = submission.selection === actual;
+          const points = correct ? 10 : 0;
+          await tx.insert(battleRounds).values({ requestId: randomUUID(), battleId: battle.id, userId: submission.userId, game: action.game, selection: submission.selection, outcome: "Round " + round.roundNumber + ": " + resultNumber + " (" + actual + "). " + (correct ? "Correct call — 10 points." : "No points this round."), points });
+        }
+        await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + round.roundNumber + " resolved: " + resultNumber + " (" + actual + ")." });
+        const [mine] = await tx.select({ points: battleRounds.points, outcome: battleRounds.outcome }).from(battleRounds)
+          .where(and(eq(battleRounds.battleId, battle.id), eq(battleRounds.userId, session.user.id), gte(battleRounds.createdAt, resolvedAt))).limit(1);
+        return { waiting: false, roundNumber: round.roundNumber, resultNumber, actual, round: mine };
+      }
       if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };
       if (action.game !== battle.game) return { error: "That game does not match this battle.", status: 400 as const };
       if (action.game === "Even or Odd" && !action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };

@@ -11,6 +11,7 @@ type Context = { params: Promise<{ inviteCode: string }> };
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("START") }),
   z.object({ action: z.literal("END") }),
+  z.object({ action: z.literal("HEARTBEAT") }),
   z.object({ action: z.literal("CHAT"), body: z.string().trim().min(1).max(240) }),
   z.object({ action: z.literal("REACTION"), body: z.enum(["CLAP", "FIRE", "HEART", "GG"]) }),
   z.object({ action: z.literal("PLAY_ROUND"), game: z.enum(["Even or Odd", "Lucky Spin", "Spin the Bottle"]), selection: z.enum(["EVEN", "ODD"]).optional(), requestId: z.string().uuid() }),
@@ -48,6 +49,7 @@ export async function GET(_request: Request, { params }: Context) {
   const participants = await db.select({
     userId: battleParticipants.userId,
     side: battleParticipants.side,
+    lastSeenAt: battleParticipants.lastSeenAt,
     joinedAt: battleParticipants.joinedAt,
     displayName: profiles.displayName,
     username: profiles.username,
@@ -98,7 +100,7 @@ export async function GET(_request: Request, { params }: Context) {
     .orderBy(desc(battleEvents.createdAt)).limit(60);
 
   const { hostId, ...publicBattle } = battle;
-  const safeParticipants = participants.map(({ userId, ...participant }) => ({ ...participant, isHost: userId === hostId }));
+  const safeParticipants = participants.map(({ userId, lastSeenAt, ...participant }) => ({ ...participant, isHost: userId === hostId, presence: Date.now() - lastSeenAt.getTime() < 45_000 ? "ONLINE" : "AWAY" }));
   return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.reverse(), activeRound: roundState, events: events.reverse() });
 }
 
@@ -127,6 +129,11 @@ export async function POST(request: Request, { params }: Context) {
     if (!participant) return { error: "Only joined participants can use this room.", status: 403 as const };
 
     const action = parsed.data;
+    if (action.action === "HEARTBEAT") {
+      await tx.update(battleParticipants).set({ lastSeenAt: new Date() })
+        .where(and(eq(battleParticipants.battleId, battle.id), eq(battleParticipants.userId, session.user.id)));
+      return { ok: true };
+    }
     if (action.action === "PLAY_ROUND") {
       if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };
       if (action.game === "Even or Odd") {

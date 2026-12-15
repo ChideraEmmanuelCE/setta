@@ -83,14 +83,16 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
         void poll();
       }
     };
+    const goOffline=()=>setConnectionState("OFFLINE");
     void poll();
     window.addEventListener("online",wake);
-    window.addEventListener("offline",()=>setConnectionState("OFFLINE"));
+    window.addEventListener("offline",goOffline);
     document.addEventListener("visibilitychange",wake);
     return ()=>{
       active=false;
       if(timer!==undefined)window.clearTimeout(timer);
       window.removeEventListener("online",wake);
+      window.removeEventListener("offline",goOffline);
       document.removeEventListener("visibilitychange",wake);
     };
   },[refresh]);

@@ -43,7 +43,7 @@ export async function GET(_request: Request, { params }: Context) {
 
   const events = await db.select({
     id: battleEvents.id, eventType: battleEvents.eventType, body: battleEvents.body,
-    createdAt: battleEvents.createdAt, userId: battleEvents.userId,
+    createdAt: battleEvents.createdAt,
     displayName: profiles.displayName,
   }).from(battleEvents)
     .leftJoin(profiles, eq(battleEvents.userId, profiles.userId))

@@ -100,6 +100,12 @@ export async function POST(request: Request, { params }: Context) {
     const [battle] = await tx.select().from(battles)
       .where(eq(battles.inviteCode, inviteCode.toUpperCase())).for("update").limit(1);
     if (!battle) return { error: "Battle room not found.", status: 404 as const };
+    if (battle.status === "LIVE" && battle.startsAt && Date.now() >= battle.startsAt.getTime() + battle.durationMinutes * 60_000) {
+      const endedAt = new Date();
+      await tx.update(battles).set({ status: "COMPLETED", endsAt: endedAt }).where(eq(battles.id, battle.id));
+      await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "The scheduled battle duration ended. The match is complete." });
+      return { error: "This battle has reached its time limit.", status: 409 as const };
+    }
 
     const [participant] = await tx.select().from(battleParticipants)
       .where(and(eq(battleParticipants.battleId, battle.id), eq(battleParticipants.userId, session.user.id))).limit(1);

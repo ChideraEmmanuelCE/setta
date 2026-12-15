@@ -142,6 +142,7 @@ export const battleRoundSessions = pgTable("battle_round_sessions", {
   roundNumber: integer("round_number").notNull(),
   game: varchar("game", { length: 32 }).notNull(),
   resultNumber: integer("result_number"),
+  resultText: varchar("result_text", { length: 240 }),
   status: varchar("status", { length: 16 }).notNull().default("OPEN"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),

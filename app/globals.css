@@ -570,3 +570,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 .room-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
 @media(max-width:420px){.room-link{grid-column:1/-1}}
+
+.leader-name{min-width:0;flex-wrap:wrap}.leader-name small{flex-basis:100%;margin-left:39px;margin-top:-5px;color:#83907b;font-size:8px;font-weight:500}
+.leader-empty{padding:28px 20px;color:#94a18c;font-size:10px;line-height:1.6;text-align:center}

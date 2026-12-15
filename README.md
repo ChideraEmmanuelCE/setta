@@ -26,16 +26,16 @@ For production, configure the same environment variables in the hosting provider
 - Auth.js route handlers and Google OAuth sign-in.
 - Neon connection pool and Drizzle schema.
 - Persistent user profiles with validated updates.
-- Battle creation, public listing, invite lookup, and authenticated joining.
+- Battle creation, public listing, invite lookup, authenticated joining, participant-capacity checks, and host notifications.
 - Creator follow/unfollow endpoints.
 - Authenticated wallet and ledger reads.
-- Authenticated notification reads and persistent notification/privacy preferences.
+- Authenticated notification reads, unread counts, mark-as-read actions, and persistent notification/privacy preferences.
 - Database tables for accounts, sessions, profiles, battles, participants, wallets, token ledger, follows, notifications, and admin settings.
 
 ## Important product boundaries
 
 - The workspace now loads persisted open battles and wallet balances for configured accounts, and authenticated battle creation, invitation lookup/joining, profile saves, and preference sync use the API. Some discovery samples, live score displays, leaderboards, mini-game rounds, and admin controls remain demo-only.
-- Wallet balances are read-only from the client. There is intentionally no client endpoint to mint tokens, change balances, deposit, withdraw, or settle prizes.
+- Wallet balances and recent ledger entries are read-only from the client. There is intentionally no client endpoint to mint tokens, change balances, deposit, withdraw, or settle prizes.
 - No real-money wagering, prize payouts, deposits, or withdrawals are enabled.
 - Battle scores and game outcomes must be settled by trusted server logic, not browser state.
 - Before enabling payments or prize-based competition in Nigeria or any other market, confirm legal classification, licensing, age controls, KYC/AML requirements, and payment-provider approval.

@@ -17,6 +17,7 @@ const actionSchema = z.discriminatedUnion("action", [
 export async function GET(_request: Request, { params }: Context) {
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in to enter this battle room." }, { status: 401 });
   const { inviteCode } = await params;
   const [battle] = await db.select({
     id: battles.id, inviteCode: battles.inviteCode, title: battles.title, game: battles.game,
@@ -35,6 +36,10 @@ export async function GET(_request: Request, { params }: Context) {
     .leftJoin(profiles, eq(battleParticipants.userId, profiles.userId))
     .where(eq(battleParticipants.battleId, battle.id))
     .orderBy(asc(battleParticipants.joinedAt));
+
+  if (!participants.some((participant) => participant.userId === session.user.id)) {
+    return NextResponse.json({ error: "Only joined participants can view this room." }, { status: 403 });
+  }
 
   const events = await db.select({
     id: battleEvents.id, eventType: battleEvents.eventType, body: battleEvents.body,

@@ -36,14 +36,14 @@ For production, configure the same environment variables in the hosting provider
 ## Live battle scoring
 
 - Joined participants can play the battle's configured mini-game while the match is live.
-- Even or Odd is synchronized: every joined participant submits one hidden pick for the same round; the server reveals a shared random result only after all participants submit.
+- Even or Odd is synchronized: every joined participant submits one hidden pick for the same round; the server reveals a shared random result only after all participants submit. Lucky Spin and Spin the Bottle also use synchronized sessions: everyone joins the same round, then the server reveals one shared wheel result or one shared social prompt. Lucky Spin awards the same non-cash points to every participant in that round; Spin the Bottle awards no points.
 - Incomplete rounds expire after 30 seconds; expired picks are cancelled and do not award points.
 - Round sessions and per-player submissions are stored in `battle_round_sessions` and `battle_round_submissions`; resolved player scores are stored in `battle_rounds` and reflected in a server-calculated scoreboard.
 - Round submissions use UUID idempotency keys and are limited to 20 per minute per participant.
 - The workspace Battle history view lists the signed-in user's recent matches, participants, and saved scores.
 - Participant presence uses authenticated 15-second heartbeats and a 45-second online window; room updates still use polling rather than WebSockets. The room client prevents overlapping refreshes, pauses polling while the tab is hidden or the device is offline, retries with capped backoff after failures, and refreshes immediately when connectivity or tab visibility returns. A connection indicator shows connected, reconnecting, and offline states.
 - The battle host controls match start/end; players cannot submit scores directly.
-- Run `npm run db:push` after pulling the latest schema to create `battle_round_sessions`, `battle_round_submissions`, `battle_rounds`, and the participant `last_seen_at` column.
+- Run `npm run db:push` after pulling the latest schema to create `battle_round_sessions` (including its shared `result_text` outcome), `battle_round_submissions`, `battle_rounds`, and the participant `last_seen_at` column.
 - This is server-recorded turn-based scoring. It does not provide video streaming, WebSocket transport, or real-money prizes.
 
 ## Mini-games

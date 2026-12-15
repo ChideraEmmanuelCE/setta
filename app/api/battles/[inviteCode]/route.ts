@@ -8,9 +8,11 @@ type Context = { params: Promise<{ inviteCode: string }> };
 
 export async function GET(_request: Request, { params }: Context) {
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+  const session = await auth();
   const { inviteCode } = await params;
   const [battle] = await db.select({
     id: battles.id,
+    hostId: battles.hostId,
     inviteCode: battles.inviteCode,
     title: battles.title,
     game: battles.game,
@@ -26,7 +28,7 @@ export async function GET(_request: Request, { params }: Context) {
     .groupBy(battles.id)
     .limit(1);
   if (!battle) return NextResponse.json({ error: "Invitation not found." }, { status: 404 });
-  return NextResponse.json({ battle });
+  return NextResponse.json({ battle: { ...battle, isHost: session?.user?.id === battle.hostId } });
 }
 
 export async function POST(_request: Request, { params }: Context) {

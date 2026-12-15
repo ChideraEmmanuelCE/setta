@@ -567,3 +567,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @keyframes room-pulse{50%{box-shadow:0 0 0 7px #c7f36b10}}
 @media(max-width:850px){.battle-room-grid{grid-template-columns:1fr}.battle-room-chat{min-height:490px}.battle-room-feed{min-height:260px;max-height:360px}}
 @media(max-width:560px){.battle-room-shell{padding:0 14px 30px}.battle-room-nav{height:60px}.battle-room-nav-label{display:none}.battle-room-heading{margin:34px auto 20px;align-items:flex-start;flex-direction:column}.battle-room-heading h1{font-size:38px}.battle-room-stage{padding:17px 13px}.battle-room-versus{min-height:190px;gap:14px}.battle-room-side{min-width:0;max-width:42%}.battle-room-avatar{width:61px;height:61px}.battle-room-side b{max-width:125px;font-size:10px}.battle-room-stage-top{font-size:7px}.battle-room-stage-footer{font-size:8px}.battle-room-controls{align-items:flex-start;flex-direction:column;padding:18px}.battle-room-control-actions{justify-items:start}.battle-room-chat{min-height:450px}}
+
+.room-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+@media(max-width:420px){.room-link{grid-column:1/-1}}

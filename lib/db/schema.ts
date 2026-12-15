@@ -149,6 +149,7 @@ export const battleRoundSessions = pgTable("battle_round_sessions", {
 export const battleRoundSubmissions = pgTable("battle_round_submissions", {
   roundId: uuid("round_id").notNull().references(() => battleRoundSessions.id, { onDelete: "cascade" }),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  requestId: varchar("request_id", { length: 36 }).notNull().unique(),
   selection: varchar("selection", { length: 24 }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.roundId, t.userId] })]);

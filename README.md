@@ -40,8 +40,9 @@ For production, configure the same environment variables in the hosting provider
 - Round sessions and per-player submissions are stored in `battle_round_sessions` and `battle_round_submissions`; resolved player scores are stored in `battle_rounds` and reflected in a server-calculated scoreboard.
 - Round submissions use UUID idempotency keys and are limited to 20 per minute per participant.
 - The workspace Battle history view lists the signed-in user's recent matches, participants, and saved scores.
+- Participant presence uses authenticated 15-second heartbeats and a 45-second online window; room updates still use polling rather than WebSockets.
 - The battle host controls match start/end; players cannot submit scores directly.
-- Run `npm run db:push` after pulling the latest schema to create `battle_round_sessions`, `battle_round_submissions`, and `battle_rounds`.
+- Run `npm run db:push` after pulling the latest schema to create `battle_round_sessions`, `battle_round_submissions`, `battle_rounds`, and the participant `last_seen_at` column.
 - This is server-recorded turn-based scoring. It does not provide video streaming, WebSocket transport, or real-money prizes.
 
 ## Mini-games

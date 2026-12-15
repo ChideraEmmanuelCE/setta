@@ -115,9 +115,22 @@ export async function GET(_request: Request, { params }: Context) {
     .from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
 
+  const highestScore = Math.max(0, ...scores.map((score) => score.points));
+  const leaders = highestScore > 0 ? scores.filter((score) => score.points === highestScore) : [];
+  const [resolvedRoundCount] = await db.select({ value: count() }).from(battleRoundSessions)
+    .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")));
+  const matchSummary = battle.status === "COMPLETED" ? {
+    winnerNames: leaders.map((leader) => leader.displayName || leader.username || "Setta player"),
+    winningScore: highestScore,
+    isTie: leaders.length > 1,
+    hasWinner: leaders.length > 0,
+    roundsPlayed: resolvedRoundCount.value,
+    endedAt: battle.endsAt,
+  } : null;
+
   const { hostId, ...publicBattle } = battle;
   const safeParticipants = participants.map(({ userId, lastSeenAt, ...participant }) => ({ ...participant, isHost: userId === hostId, presence: Date.now() - lastSeenAt.getTime() < 45_000 ? "ONLINE" : "AWAY" }));
-  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.reverse(), activeRound: roundState, latestResolvedRound: latestResolvedRound ?? null, events: events.reverse() });
+  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.reverse(), activeRound: roundState, latestResolvedRound: latestResolvedRound ?? null, matchSummary, events: events.reverse() });
 }
 
 export async function POST(request: Request, { params }: Context) {

@@ -611,3 +611,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .social-bottle i{position:absolute;left:12px;top:0;width:9px;height:6px;border-radius:2px;background:#dbe8ca}
 .social-bottle.is-spinning{animation:bottle-spin 1.5s cubic-bezier(.2,.75,.15,1) both}
 @keyframes bottle-spin{from{transform:rotate(45deg)}to{transform:rotate(1125deg)}}
+
+.lucky-wheel.has-result{transform:rotate(1260deg)}
+.social-bottle.has-result{transform:rotate(1125deg)}

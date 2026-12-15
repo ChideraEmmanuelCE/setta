@@ -19,12 +19,28 @@ export async function GET(_request: Request, { params }: Context) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to enter this battle room." }, { status: 401 });
   const { inviteCode } = await params;
-  const [battle] = await db.select({
+  let [battle] = await db.select({
     id: battles.id, inviteCode: battles.inviteCode, title: battles.title, game: battles.game,
     format: battles.format, durationMinutes: battles.durationMinutes, status: battles.status,
     hostId: battles.hostId, startsAt: battles.startsAt, endsAt: battles.endsAt,
   }).from(battles).where(eq(battles.inviteCode, inviteCode.toUpperCase())).limit(1);
   if (!battle) return NextResponse.json({ error: "Battle room not found." }, { status: 404 });
+
+  if (battle.status === "LIVE" && battle.startsAt && Date.now() >= battle.startsAt.getTime() + battle.durationMinutes * 60_000) {
+    await db.transaction(async (tx) => {
+      const [current] = await tx.select().from(battles).where(eq(battles.id, battle.id)).for("update").limit(1);
+      if (current?.status === "LIVE" && current.startsAt && Date.now() >= current.startsAt.getTime() + current.durationMinutes * 60_000) {
+        const endedAt = new Date();
+        await tx.update(battles).set({ status: "COMPLETED", endsAt: endedAt }).where(eq(battles.id, current.id));
+        await tx.insert(battleEvents).values({ battleId: current.id, userId: null, eventType: "SYSTEM", body: "The scheduled battle duration ended. The match is complete." });
+      }
+    });
+    [battle] = await db.select({
+      id: battles.id, inviteCode: battles.inviteCode, title: battles.title, game: battles.game,
+      format: battles.format, durationMinutes: battles.durationMinutes, status: battles.status,
+      hostId: battles.hostId, startsAt: battles.startsAt, endsAt: battles.endsAt,
+    }).from(battles).where(eq(battles.id, battle.id)).limit(1);
+  }
 
   const participants = await db.select({
     userId: battleParticipants.userId,

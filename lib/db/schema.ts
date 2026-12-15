@@ -133,3 +133,16 @@ export const gamePlays = pgTable("game_plays", {
   points: integer("points").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+
+export const battleRounds = pgTable("battle_rounds", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  requestId: varchar("request_id", { length: 36 }).notNull().unique(),
+  battleId: uuid("battle_id").notNull().references(() => battles.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  game: varchar("game", { length: 32 }).notNull(),
+  selection: varchar("selection", { length: 24 }),
+  outcome: varchar("outcome", { length: 240 }).notNull(),
+  points: integer("points").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

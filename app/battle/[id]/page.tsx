@@ -9,7 +9,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
   const { id } = use(params);
   const [copied, setCopied] = useState(false);
   const { status: authStatus } = useSession();
-  const [battle, setBattle] = useState<{title:string;game:string;format:string;status:string;durationMinutes:number}|null>(null);
+  const [battle, setBattle] = useState<{title:string;game:string;format:string;status:string;durationMinutes:number;participantCount:number;capacity:number}|null>(null);
   const [joining, setJoining] = useState(false);
   const [joinMessage, setJoinMessage] = useState("");
 
@@ -30,6 +30,9 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
       const payload = await response.json();
       if (!response.ok) { setJoinMessage(payload.error || "Unable to join this battle."); return; }
       setJoinMessage("You joined the battle. Live match activity is not active yet.");
+      const refreshed = await fetch(`/api/battles/${encodeURIComponent(id)}`, { cache: "no-store" });
+      const latest = await refreshed.json();
+      if (refreshed.ok && latest.battle) setBattle(latest.battle);
     } catch { setJoinMessage("The battle service is unavailable. Try again."); }
     finally { setJoining(false); }
   };
@@ -65,8 +68,9 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
           <div className="invite-facts">
             <span><Users size={15} /> Creator versus creator</span>
             <span><ShieldCheck size={15} /> {battle ? `Battle status: ${battle.status}` : "Setta invitation preview"}</span>
+            {battle && <span><Users size={15} /> {battle.participantCount} / {battle.capacity} players joined</span>}
           </div>
-          {battle ? <button className="invite-cta" onClick={joinBattle} disabled={joining}>{joining ? "Joining..." : authStatus === "authenticated" ? "Join battle" : "Sign in to join"} <ArrowUpRight size={17}/></button> : <Link href="/" className="invite-cta">Open Setta <ArrowUpRight size={17} /></Link>}
+          {battle ? <button className="invite-cta" onClick={joinBattle} disabled={joining || battle.status !== "OPEN" || battle.participantCount >= battle.capacity}>{joining ? "Joining..." : battle.status !== "OPEN" ? "Battle unavailable" : battle.participantCount >= battle.capacity ? "Battle full" : authStatus === "authenticated" ? "Join battle" : "Sign in to join"} <ArrowUpRight size={17}/></button> : <Link href="/" className="invite-cta">Open Setta <ArrowUpRight size={17} /></Link>}
           {joinMessage && <p className="invite-note">{joinMessage}</p>}
           {!battle && <p className="invite-note">This link is a preview or the invitation has not been saved to the server.</p>}
           <p className="invite-note"><CheckCircle2 size={13} /> Joining is recorded on the server. Live match synchronization is still under development.</p>

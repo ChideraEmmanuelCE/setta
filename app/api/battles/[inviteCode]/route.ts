@@ -19,6 +19,7 @@ export async function GET(_request: Request, { params }: Context) {
     status: battles.status,
     createdAt: battles.createdAt,
     participantCount: sql<number>`count(${battleParticipants.userId})::int`,
+    capacity: sql<number>`case when ${battles.format} = '2 vs 2' then 4 when ${battles.format} = 'Open challenge' then 20 else 2 end`,
   }).from(battles)
     .leftJoin(battleParticipants, eq(battles.id, battleParticipants.battleId))
     .where(eq(battles.inviteCode, inviteCode.toUpperCase()))

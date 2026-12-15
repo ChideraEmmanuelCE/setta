@@ -32,6 +32,12 @@ For production, configure the same environment variables in the hosting provider
 - Authenticated notification reads, unread counts, mark-as-read actions, and persistent notification/privacy preferences.
 - Database tables for accounts, sessions, profiles, battles, participants, wallets, token ledger, follows, notifications, and admin settings.
 
+## Public landing page
+
+- The root route (`/`) is the public Setta marketing landing page.
+- The signed-in product workspace is available at `/workspace`.
+- Account sign-in returns users to `/workspace` after successful authentication.
+
 ## Mobile app distribution
 
 - The workspace includes App Store and Google Play download badges. They remain visibly marked as coming soon until official listing URLs are configured.

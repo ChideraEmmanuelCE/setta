@@ -22,6 +22,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   const [notice,setNotice] = useState("");
   const [sending,setSending] = useState(false);
   const [loading,setLoading] = useState(true);
+  const [clockNow,setClockNow] = useState(0);
   const isHost = !!session?.user?.id && !!room?.isHost;
   const isParticipant = !!session?.user?.id && !!room?.isParticipant;
   const live = room?.battle.status === "LIVE";
@@ -37,6 +38,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   },[id]);
 
   useEffect(()=>{ refresh(); const timer=window.setInterval(()=>refresh(true),3000); return ()=>window.clearInterval(timer); },[refresh]);
+  useEffect(()=>{setClockNow(Date.now());const timer=window.setInterval(()=>setClockNow(Date.now()),1000);return ()=>window.clearInterval(timer)},[]);
 
   const act = async (action:string,body?:string) => {
     setSending(true);setNotice("");
@@ -55,6 +57,8 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
 
   const sendMessage=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();if(message.trim())void act("CHAT",message.trim());};
   const startedAt=room?.battle.startsAt?new Date(room.battle.startsAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Not started";
+  const remainingSeconds=room?.battle.startsAt&&clockNow?Math.max(0,Math.ceil((new Date(room.battle.startsAt).getTime()+room.battle.durationMinutes*60_000-clockNow)/1000)):null;
+  const remainingTime=remainingSeconds===null?"--:--":`${String(Math.floor(remainingSeconds/60)).padStart(2,"0")}:${String(remainingSeconds%60).padStart(2,"0")}`;
   const latestEvents=useMemo(()=>room?.events??[],[room?.events]);
 
   if(authStatus==="unauthenticated") return <main className="battle-room-shell"><div className="battle-room-gate"><span className="battle-room-mark">S</span><p className="battle-room-kicker">SETTA BATTLE ROOM</p><h1>Sign in to enter the room.</h1><p>Battle chat and controls are available to joined participants only.</p><Link href="/sign-in" className="battle-room-primary">Sign in to continue</Link></div></main>;
@@ -80,7 +84,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
               <div className="battle-room-side"><div className="battle-room-avatar opponent">{(room.participants[1]?.displayName||"").slice(0,1).toUpperCase()||"?"}</div><b>{room.participants[1]?.displayName||"Waiting for player"}</b><small>CHALLENGER</small></div>
             </div>
             <div className="battle-room-stage-state"><CircleDot size={14}/>{live?"The match is live. Stay in the room for updates.":room.battle.status==="COMPLETED"?"This match has ended.": "The room is open and waiting for the host to start."}</div>
-            <div className="battle-room-stage-footer"><span><Users size={13}/>{room.participants.length} participants</span><span><Clock3 size={13}/>Started: {startedAt}</span></div>
+            <div className="battle-room-stage-footer"><span><Users size={13}/>{room.participants.length} participants</span><span><Clock3 size={13}/>{live?`Time left: ${remainingTime}`:`Started: ${startedAt}`}</span></div>
           </div>
           <div className="battle-room-controls">
             <div><p className="battle-room-kicker">MATCH CONTROL</p><h2>{isHost?"Manage this battle":"Battle controls"}</h2><p>{isHost?"Start the match when everyone is ready, or end it when the session is complete.":"The host controls the match lifecycle."}</p></div>

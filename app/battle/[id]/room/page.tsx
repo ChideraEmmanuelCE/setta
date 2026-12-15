@@ -1,0 +1,109 @@
+"use client";
+
+import { FormEvent, use, useCallback, useEffect, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
+import { ArrowLeft, Check, CircleDot, Clock3, Flame, Heart, MessageCircle, Send, ShieldCheck, Swords, Users, Zap } from "lucide-react";
+
+type RoomEvent = { id:string; eventType:string; body:string; createdAt:string; userId:string|null; displayName:string|null };
+type RoomData = {
+  battle:{id:string;inviteCode:string;title:string;game:string;format:string;durationMinutes:number;status:string;hostId:string;startsAt:string|null;endsAt:string|null};
+  participants:{userId:string;side:string;joinedAt:string;displayName:string|null;username:string|null}[];
+  events:RoomEvent[];
+};
+
+export default function BattleRoomPage({ params }: { params:Promise<{id:string}> }) {
+  const { id } = use(params);
+  const { data:session, status:authStatus } = useSession();
+  const [room,setRoom] = useState<RoomData|null>(null);
+  const [message,setMessage] = useState("");
+  const [notice,setNotice] = useState("");
+  const [sending,setSending] = useState(false);
+  const [loading,setLoading] = useState(true);
+  const isHost = !!session?.user?.id && room?.battle.hostId === session.user.id;
+  const isParticipant = !!session?.user?.id && !!room?.participants.some(p=>p.userId===session.user.id);
+  const live = room?.battle.status === "LIVE";
+
+  const refresh = useCallback(async (silent=false) => {
+    try {
+      const response = await fetch(`/api/battles/${encodeURIComponent(id)}/room`,{cache:"no-store"});
+      const payload = await response.json();
+      if (!response.ok) { if(!silent)setNotice(payload.error||"Unable to load this room."); return; }
+      setRoom(payload);
+    } catch { if(!silent)setNotice("The room service is unavailable."); }
+    finally { setLoading(false); }
+  },[id]);
+
+  useEffect(()=>{ refresh(); const timer=window.setInterval(()=>refresh(true),3000); return ()=>window.clearInterval(timer); },[refresh]);
+
+  const act = async (action:string,body?:string) => {
+    setSending(true);setNotice("");
+    try {
+      const response=await fetch(`/api/battles/${encodeURIComponent(id)}/room`,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(body===undefined?{action}:{action,body})
+      });
+      const payload=await response.json();
+      if(!response.ok){setNotice(payload.error||"That action could not be completed.");return;}
+      if(action==="CHAT")setMessage("");
+      await refresh(true);
+    } catch { setNotice("The room service is unavailable. Try again."); }
+    finally { setSending(false); }
+  };
+
+  const sendMessage=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();if(message.trim())void act("CHAT",message.trim());};
+  const startedAt=room?.battle.startsAt?new Date(room.battle.startsAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Not started";
+  const latestEvents=useMemo(()=>room?.events??[],[room?.events]);
+
+  if(authStatus==="unauthenticated") return <main className="battle-room-shell"><div className="battle-room-gate"><span className="battle-room-mark">S</span><p className="battle-room-kicker">SETTA BATTLE ROOM</p><h1>Sign in to enter the room.</h1><p>Battle chat and controls are available to joined participants only.</p><Link href="/sign-in" className="battle-room-primary">Sign in to continue</Link></div></main>;
+
+  return <main className="battle-room-shell">
+    <header className="battle-room-nav">
+      <Link href="/workspace" className="battle-room-brand"><span className="battle-room-mark">S</span> setta<span>.</span></Link>
+      <span className="battle-room-nav-label">BATTLE ROOM / {id}</span>
+      <Link href={`/battle/${id}`} className="battle-room-back"><ArrowLeft size={14}/> Invitation</Link>
+    </header>
+    {loading&&!room?<div className="battle-room-loading">Connecting to battle room…</div>:!room?<div className="battle-room-gate"><h1>Room unavailable</h1><p>{notice||"This battle could not be found."}</p><Link href="/workspace" className="battle-room-primary">Return to Setta</Link></div>:<>
+      <section className="battle-room-heading">
+        <div><p className="battle-room-kicker"><span/> LIVE MATCH ENVIRONMENT</p><h1>{room.battle.title}</h1><p>{room.battle.game} <i/> {room.battle.format} <i/> {room.battle.durationMinutes} minutes</p></div>
+        <div className={`battle-room-status ${live?"is-live":room.battle.status==="COMPLETED"?"is-complete":""}`}><span/>{room.battle.status}</div>
+      </section>
+      <div className="battle-room-grid">
+        <section className="battle-room-main">
+          <div className="battle-room-stage">
+            <div className="battle-room-stage-top"><span><Swords size={14}/> MATCH FLOOR</span><span><ShieldCheck size={13}/> SERVER-RECORDED ROOM</span></div>
+            <div className="battle-room-versus">
+              <div className="battle-room-side"><div className="battle-room-avatar">{(room.participants[0]?.displayName||"H").slice(0,1).toUpperCase()}</div><b>{room.participants[0]?.displayName||"Host"}</b><small>TEAM A</small></div>
+              <div className="battle-room-vs">VS</div>
+              <div className="battle-room-side"><div className="battle-room-avatar opponent">{(room.participants[1]?.displayName||"").slice(0,1).toUpperCase()||"?"}</div><b>{room.participants[1]?.displayName||"Waiting for player"}</b><small>TEAM B</small></div>
+            </div>
+            <div className="battle-room-stage-state"><CircleDot size={14}/>{live?"The match is live. Stay in the room for updates.":room.battle.status==="COMPLETED"?"This match has ended.": "The room is open and waiting for the host to start."}</div>
+            <div className="battle-room-stage-footer"><span><Users size={13}/>{room.participants.length} participants</span><span><Clock3 size={13}/>Started: {startedAt}</span></div>
+          </div>
+          <div className="battle-room-controls">
+            <div><p className="battle-room-kicker">MATCH CONTROL</p><h2>{isHost?"Manage this battle":"Battle controls"}</h2><p>{isHost?"Start the match when everyone is ready, or end it when the session is complete.":"The host controls the match lifecycle."}</p></div>
+            {isHost&&<div className="battle-room-control-actions">
+              {room.battle.status==="OPEN"&&<button className="battle-room-primary" onClick={()=>void act("START")} disabled={sending||room.participants.length<2}>{sending?"Please wait":"Start battle"}</button>}
+              {live&&<button className="battle-room-danger" onClick={()=>void act("END")} disabled={sending}>{sending?"Please wait":"End battle"}</button>}
+              {room.battle.status==="OPEN"&&room.participants.length<2&&<small>At least two participants are needed.</small>}
+            </div>}
+          </div>
+          <div className="battle-room-participants"><div className="battle-room-section-head"><h2>Participants</h2><span>{room.participants.length} joined</span></div>{room.participants.map((p)=><div className="battle-room-person" key={p.userId}><span className="battle-room-person-avatar">{(p.displayName||"S").slice(0,1).toUpperCase()}</span><span><b>{p.displayName||"Setta player"}</b><small>@{p.username||"player"}</small></span><em>{p.userId===room.battle.hostId?"HOST":p.side==="A"?"TEAM A":"TEAM B"}</em></div>)}</div>
+        </section>
+        <aside className="battle-room-chat">
+          <div className="battle-room-chat-head"><span><MessageCircle size={16}/> Room activity</span><small>REFRESHES LIVE</small></div>
+          <div className="battle-room-feed">
+            {latestEvents.length===0?<div className="battle-room-empty">Room updates will appear here when the match begins.</div>:latestEvents.map(event=><div className={`battle-room-event ${event.eventType==="SYSTEM"?"system":""}`} key={event.id}>
+              {event.eventType==="SYSTEM"?<p>{event.body}</p>:<><div><b>{event.displayName||"Setta player"}</b><time>{new Date(event.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</time></div>{event.eventType==="REACTION"?<p className="battle-room-reaction">{event.body==="CLAP"?"👏":event.body==="FIRE"?"Fire":event.body==="HEART"?"Heart":"GG"}</p>:<p>{event.body}</p>}</>}
+            </div>)}
+          </div>
+          <div className="battle-room-reactions"><button onClick={()=>void act("REACTION","CLAP")} disabled={!live||!isParticipant||sending} aria-label="Clap"><Check size={15}/></button><button onClick={()=>void act("REACTION","FIRE")} disabled={!live||!isParticipant||sending} aria-label="Fire"><Flame size={15}/></button><button onClick={()=>void act("REACTION","HEART")} disabled={!live||!isParticipant||sending} aria-label="Heart"><Heart size={15}/></button><button onClick={()=>void act("REACTION","GG")} disabled={!live||!isParticipant||sending} aria-label="Good game"><Zap size={15}/></button></div>
+          <form className="battle-room-composer" onSubmit={sendMessage}><input value={message} onChange={e=>setMessage(e.target.value)} placeholder={live?"Send a message…":"Chat opens when the match is live"} maxLength={240} disabled={!live||!isParticipant||sending}/><button type="submit" disabled={!live||!isParticipant||sending||!message.trim()} aria-label="Send message"><Send size={16}/></button></form>
+          {notice&&<p className="battle-room-notice">{notice}</p>}
+          <p className="battle-room-chat-note">Be respectful. Messages are limited to 12 per minute per participant.</p>
+        </aside>
+      </div>
+      <p className="battle-room-disclaimer">Live room foundation: room state, chat and reactions are persisted on the server. Game scoring, streaming video and real-time WebSocket delivery are not enabled yet.</p>
+    </>}
+  </main>;
+}

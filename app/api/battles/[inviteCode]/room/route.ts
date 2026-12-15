@@ -200,7 +200,6 @@ export async function POST(request: Request, { params }: Context) {
           .where(and(eq(battleRounds.roundId, round.id), eq(battleRounds.userId, session.user.id))).limit(1);
         return { waiting: false, roundNumber: round.roundNumber, resultNumber, actual, round: mine };
       }
-      if (action.game === "Even or Odd" && !action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
       const [existing] = await tx.select({ id: battleRounds.id, game: battleRounds.game, selection: battleRounds.selection, outcome: battleRounds.outcome, points: battleRounds.points, createdAt: battleRounds.createdAt })
         .from(battleRounds).where(and(eq(battleRounds.requestId, action.requestId), eq(battleRounds.userId, session.user.id))).limit(1);
       if (existing) return { round: existing, replayed: true };
@@ -210,14 +209,7 @@ export async function POST(request: Request, { params }: Context) {
       let selection: string | null = null;
       let outcome = "";
       let points = 0;
-      if (action.game === "Even or Odd") {
-        selection = action.selection!;
-        const number = randomInt(1, 101);
-        const actual = number % 2 === 0 ? "EVEN" : "ODD";
-        const correct = actual === selection;
-        points = correct ? 10 : 0;
-        outcome = "The number was " + number + " (" + actual + "). " + (correct ? "Correct call — 10 points." : "No points this round.");
-      } else if (action.game === "Lucky Spin") {
+      if (action.game === "Lucky Spin") {
         const options = [{ label: "No points", points: 0 }, { label: "5 points", points: 5 }, { label: "10 points", points: 10 }, { label: "15 points", points: 15 }, { label: "25 points", points: 25 }];
         const result = options[randomInt(0, options.length)];
         points = result.points;

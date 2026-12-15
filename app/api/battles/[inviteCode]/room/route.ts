@@ -219,30 +219,6 @@ export async function POST(request: Request, { params }: Context) {
           .where(and(eq(battleRounds.roundId, round.id), eq(battleRounds.userId, session.user.id))).limit(1);
         return { waiting: false, roundNumber: round.roundNumber, resultNumber, actual, outcome: sharedOutcome, round: mine };
       }
-      const [existing] = await tx.select({ id: battleRounds.id, game: battleRounds.game, selection: battleRounds.selection, outcome: battleRounds.outcome, points: battleRounds.points, createdAt: battleRounds.createdAt })
-        .from(battleRounds).where(and(eq(battleRounds.requestId, action.requestId), eq(battleRounds.userId, session.user.id))).limit(1);
-      if (existing) return { round: existing, replayed: true };
-      const [recentRounds] = await tx.select({ value: count() }).from(battleRounds)
-        .where(and(eq(battleRounds.battleId, battle.id), eq(battleRounds.userId, session.user.id), gte(battleRounds.createdAt, new Date(Date.now() - 60_000))));
-      if (recentRounds.value >= 20) return { error: "You have played several rounds. Take a short break.", status: 429 as const };
-      let selection: string | null = null;
-      let outcome = "";
-      let points = 0;
-      if (action.game === "Lucky Spin") {
-        const options = [{ label: "No points", points: 0 }, { label: "5 points", points: 5 }, { label: "10 points", points: 10 }, { label: "15 points", points: 15 }, { label: "25 points", points: 25 }];
-        const result = options[randomInt(0, options.length)];
-        points = result.points;
-        outcome = "The wheel landed on " + result.label + ".";
-      } else {
-        const prompts = ["Give another player a genuine compliment.", "Name a song that matches your mood.", "Share a small win from this week.", "Describe your dream weekend.", "Show your best sports commentator introduction."];
-        outcome = prompts[randomInt(0, prompts.length)];
-      }
-      const [created] = await tx.insert(battleRounds).values({ requestId: action.requestId, battleId: battle.id, userId: session.user.id, game: action.game, selection, outcome, points })
-        .onConflictDoNothing().returning({ id: battleRounds.id, game: battleRounds.game, selection: battleRounds.selection, outcome: battleRounds.outcome, points: battleRounds.points, createdAt: battleRounds.createdAt });
-      if (created) return { round: created, replayed: false };
-      const [replay] = await tx.select({ id: battleRounds.id, game: battleRounds.game, selection: battleRounds.selection, outcome: battleRounds.outcome, points: battleRounds.points, createdAt: battleRounds.createdAt }).from(battleRounds)
-        .where(and(eq(battleRounds.requestId, action.requestId), eq(battleRounds.userId, session.user.id))).limit(1);
-      return { round: replay, replayed: true };
     }
     if (action.action === "START") {
       if (battle.hostId !== session.user.id) return { error: "Only the host can start this battle.", status: 403 as const };

@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, use, useCallback, useEffect, useMemo, useState } from "react";
+import { type FormEvent, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ArrowLeft, Check, CircleDot, Clock3, Flame, Heart, MessageCircle, Send, ShieldCheck, Swords, Users, Zap } from "lucide-react";
@@ -32,23 +32,86 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   const [gameChoice,setGameChoice] = useState<"EVEN"|"ODD">("EVEN");
   const [gamePlaying,setGamePlaying] = useState(false);
   const [gameResult,setGameResult] = useState<RoomRound|null>(null);
+  const [connectionState,setConnectionState] = useState<"CONNECTING"|"CONNECTED"|"RECONNECTING"|"OFFLINE">("CONNECTING");
+  const pollInFlight = useRef(false);
   const isHost = !!session?.user?.id && !!room?.isHost;
   const isParticipant = !!session?.user?.id && !!room?.isParticipant;
   const live = room?.battle.status === "LIVE";
 
   const refresh = useCallback(async (silent=false) => {
+    if (pollInFlight.current) return false;
+    pollInFlight.current = true;
     try {
       const response = await fetch(`/api/battles/${encodeURIComponent(id)}/room`,{cache:"no-store"});
       const payload = await response.json();
-      if (!response.ok) { if(!silent)setNotice(payload.error||"Unable to load this room."); return; }
+      if (!response.ok) {
+        setConnectionState("RECONNECTING");
+        if(!silent)setNotice(payload.error||"Unable to load this room.");
+        return false;
+      }
       setRoom(payload);
-    } catch { if(!silent)setNotice("The room service is unavailable."); }
-    finally { setLoading(false); }
+      setConnectionState("CONNECTED");
+      return true;
+    } catch {
+      setConnectionState(typeof navigator !== "undefined" && !navigator.onLine ? "OFFLINE" : "RECONNECTING");
+      if(!silent)setNotice("The room service is unavailable. Reconnecting…");
+      return false;
+    } finally {
+      pollInFlight.current = false;
+      setLoading(false);
+    }
   },[id]);
 
-  useEffect(()=>{ refresh(); const timer=window.setInterval(()=>refresh(true),3000); return ()=>window.clearInterval(timer); },[refresh]);
+  useEffect(()=>{
+    let active=true;
+    let timer: number|undefined;
+    let failures=0;
+    const poll=async()=>{
+      if(!active)return;
+      if(document.visibilityState!=="visible"||!navigator.onLine){
+        if(!navigator.onLine)setConnectionState("OFFLINE");
+        timer=window.setTimeout(poll,5000);
+        return;
+      }
+      const ok=await refresh(true);
+      failures=ok?0:Math.min(failures+1,4);
+      if(active)timer=window.setTimeout(poll,ok?3000:Math.min(30000,3000*(2**failures)));
+    };
+    const wake=()=>{
+      if(document.visibilityState==="visible"&&navigator.onLine){
+        if(timer!==undefined)window.clearTimeout(timer);
+        void poll();
+      }
+    };
+    void poll();
+    window.addEventListener("online",wake);
+    window.addEventListener("offline",()=>setConnectionState("OFFLINE"));
+    document.addEventListener("visibilitychange",wake);
+    return ()=>{
+      active=false;
+      if(timer!==undefined)window.clearTimeout(timer);
+      window.removeEventListener("online",wake);
+      document.removeEventListener("visibilitychange",wake);
+    };
+  },[refresh]);
   useEffect(()=>{setClockNow(Date.now());const timer=window.setInterval(()=>setClockNow(Date.now()),1000);return ()=>window.clearInterval(timer)},[]);
-  useEffect(()=>{if(!isParticipant)return;const heartbeat=()=>{if(document.visibilityState==="visible")void fetch(`/api/battles/${encodeURIComponent(id)}/room`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"HEARTBEAT"})}).catch(()=>{})};heartbeat();const timer=window.setInterval(heartbeat,15000);return ()=>window.clearInterval(timer)},[id,isParticipant]);
+  useEffect(()=>{
+    if(!isParticipant)return;
+    const heartbeat=()=>{
+      if(document.visibilityState==="visible"&&navigator.onLine){
+        void fetch(`/api/battles/${encodeURIComponent(id)}/room`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"HEARTBEAT"})}).catch(()=>{});
+      }
+    };
+    heartbeat();
+    const timer=window.setInterval(heartbeat,15000);
+    document.addEventListener("visibilitychange",heartbeat);
+    window.addEventListener("online",heartbeat);
+    return ()=>{
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange",heartbeat);
+      window.removeEventListener("online",heartbeat);
+    };
+  },[id,isParticipant]);
 
   const act = async (action:string,body?:string) => {
     setSending(true);setNotice("");
@@ -78,6 +141,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
     <header className="battle-room-nav">
       <Link href="/workspace" className="battle-room-brand"><span className="battle-room-mark">S</span> setta<span>.</span></Link>
       <span className="battle-room-nav-label">BATTLE ROOM / {id}</span>
+      <span className={`battle-room-connection ${connectionState.toLowerCase()}`}><i/>{connectionState==="CONNECTED"?"CONNECTED":connectionState==="CONNECTING"?"CONNECTING":connectionState==="OFFLINE"?"OFFLINE":"RECONNECTING"}</span>
       <Link href={`/battle/${id}`} className="battle-room-back"><ArrowLeft size={14}/> Invitation</Link>
     </header>
     {loading&&!room?<div className="battle-room-loading">Connecting to battle room…</div>:!room?<div className="battle-room-gate"><h1>Room unavailable</h1><p>{notice||"This battle could not be found."}</p><Link href="/workspace" className="battle-room-primary">Return to Setta</Link></div>:<>

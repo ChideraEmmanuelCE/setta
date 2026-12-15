@@ -614,3 +614,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 .lucky-wheel.has-result{transform:rotate(1260deg)}
 .social-bottle.has-result{transform:rotate(1125deg)}
+
+.battle-room-game,.battle-room-scoreboard{margin-top:18px;padding:20px;border:1px solid #293329;border-radius:9px;background:#131813}
+.battle-room-game>p{margin:9px 0 15px;color:#8e9b86;font-size:10px;line-height:1.6}
+.battle-room-game-choice{display:flex;gap:9px;margin:14px 0}
+.battle-room-game-choice button{flex:1;min-height:42px;border:1px solid #35432f;border-radius:6px;background:#171e15;color:#cbd6c1;font:700 11px 'Space Grotesk';cursor:pointer}
+.battle-room-game-choice button.selected{border-color:#c7f36b;background:#24321c;color:#d9f89b}
+.battle-room-game-choice button:disabled{opacity:.45;cursor:not-allowed}
+.battle-room-game-note{padding:13px;border:1px solid #2d3929;border-radius:6px;background:#192117;color:#a8b89c;font-size:10px}
+.battle-room-play{margin-top:14px;width:100%;justify-content:center}
+.battle-room-round-result{margin-top:12px;padding:14px;border:1px solid #4b6338;border-radius:6px;background:#1a2616;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.battle-room-round-result b{color:#e5eddd;font-size:10px;line-height:1.6}
+.battle-room-round-result strong{color:#c7f36b;font:700 12px 'Space Grotesk';white-space:nowrap}
+.battle-room-score-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-top:1px solid #283126;color:#d9e2d2;font-size:11px}
+.battle-room-score-row b{color:#c7f36b;font:700 15px 'Space Grotesk'}
+.battle-room-score-row small{color:#87947d;font-size:8px}

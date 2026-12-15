@@ -150,7 +150,7 @@ export async function POST(request: Request, { params }: Context) {
     if (action.action === "PLAY_ROUND") {
       if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };
       if (action.game !== battle.game) return { error: "That game does not match this battle.", status: 400 as const };
-      if (true) {
+      if (action.game === "Even or Odd" || action.game === "Lucky Spin" || action.game === "Spin the Bottle") {
         if (action.game === "Even or Odd" && !action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
         const submittedSelection = action.game === "Even or Odd" ? action.selection! : action.game === "Lucky Spin" ? "SPIN" : "PROMPT";
         const [replayedSubmission] = await tx.select({ roundNumber: battleRoundSessions.roundNumber, status: battleRoundSessions.status, resultNumber: battleRoundSessions.resultNumber, resultText: battleRoundSessions.resultText })

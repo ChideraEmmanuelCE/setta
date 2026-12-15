@@ -38,6 +38,7 @@ For production, configure the same environment variables in the hosting provider
 - Joined participants can play the battle's configured mini-game while the match is live.
 - Round outcomes are generated on the server, stored in `battle_rounds`, and reflected in a server-calculated scoreboard.
 - Round submissions use UUID idempotency keys and are limited to 20 per minute per participant.
+- The workspace Battle history view lists the signed-in user's recent matches, participants, and saved scores.
 - The battle host controls match start/end; players cannot submit scores directly.
 - Run `npm run db:push` after pulling the latest schema to create `battle_rounds`.
 - This is server-recorded turn-based scoring. It does not provide video streaming, WebSocket transport, or real-money prizes.

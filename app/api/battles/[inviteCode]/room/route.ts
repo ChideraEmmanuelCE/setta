@@ -16,6 +16,7 @@ const actionSchema = z.discriminatedUnion("action", [
 
 export async function GET(_request: Request, { params }: Context) {
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+  const session = await auth();
   const { inviteCode } = await params;
   const [battle] = await db.select({
     id: battles.id, inviteCode: battles.inviteCode, title: battles.title, game: battles.game,
@@ -44,7 +45,9 @@ export async function GET(_request: Request, { params }: Context) {
     .where(eq(battleEvents.battleId, battle.id))
     .orderBy(desc(battleEvents.createdAt)).limit(60);
 
-  return NextResponse.json({ battle, participants, events: events.reverse() });
+  const { hostId, ...publicBattle } = battle;
+  const safeParticipants = participants.map(({ userId, ...participant }) => ({ ...participant, isHost: userId === hostId }));
+  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, events: events.reverse() });
 }
 
 export async function POST(request: Request, { params }: Context) {

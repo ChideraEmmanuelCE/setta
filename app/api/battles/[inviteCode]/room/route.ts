@@ -155,10 +155,18 @@ export async function POST(request: Request, { params }: Context) {
         const [replayedSubmission] = await tx.select({ roundNumber: battleRoundSessions.roundNumber, status: battleRoundSessions.status, resultNumber: battleRoundSessions.resultNumber })
           .from(battleRoundSubmissions).innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
           .where(and(eq(battleRoundSubmissions.requestId, action.requestId), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
-        if (replayedSubmission) return { waiting: replayedSubmission.status === "OPEN", replayed: true, roundNumber: replayedSubmission.roundNumber, resultNumber: replayedSubmission.resultNumber };
+        if (replayedSubmission) return { waiting: replayedSubmission.status === "OPEN", replayed: true, cancelled: replayedSubmission.status === "CANCELLED", roundNumber: replayedSubmission.roundNumber, resultNumber: replayedSubmission.resultNumber };
         const [recentRounds] = await tx.select({ value: count() }).from(battleRounds)
           .where(and(eq(battleRounds.battleId, battle.id), eq(battleRounds.userId, session.user.id), gte(battleRounds.createdAt, new Date(Date.now() - 60_000))));
         if (recentRounds.value >= 20) return { error: "You have played several rounds. Take a short break.", status: 429 as const };
+        const [staleRound] = await tx.select().from(battleRoundSessions)
+          .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
+          .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
+        if (staleRound && Date.now() - staleRound.createdAt.getTime() > 30_000) {
+          const expiredAt = new Date();
+          await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: expiredAt }).where(eq(battleRoundSessions.id, staleRound.id));
+          await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + staleRound.roundNumber + " expired because not every player submitted in time." });
+        }
         const [prior] = await tx.select({ roundId: battleRoundSubmissions.roundId, selection: battleRoundSubmissions.selection })
           .from(battleRoundSubmissions).innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
           .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSubmissions.userId, session.user.id), eq(battleRoundSessions.status, "OPEN")))

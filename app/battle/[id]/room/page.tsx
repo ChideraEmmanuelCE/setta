@@ -6,12 +6,16 @@ import Link from "next/link";
 import { ArrowLeft, Check, CircleDot, Clock3, Flame, Heart, MessageCircle, Send, ShieldCheck, Swords, Users, Zap } from "lucide-react";
 
 type RoomEvent = { id:string; eventType:string; body:string; createdAt:string; displayName:string|null };
+type RoomRound = { id:string; game:string; selection:string|null; outcome:string; points:number; createdAt:string; displayName:string|null; username:string|null };
+type RoomScore = { username:string|null; displayName:string|null; points:number };
 type RoomData = {
   battle:{id:string;inviteCode:string;title:string;game:string;format:string;durationMinutes:number;status:string;startsAt:string|null;endsAt:string|null};
   isHost:boolean;
   isParticipant:boolean;
   participants:{side:string;joinedAt:string;displayName:string|null;username:string|null;isHost:boolean}[];
   events:RoomEvent[];
+  scores:RoomScore[];
+  rounds:RoomRound[];
 };
 
 export default function BattleRoomPage({ params }: { params:Promise<{id:string}> }) {
@@ -23,6 +27,9 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   const [sending,setSending] = useState(false);
   const [loading,setLoading] = useState(true);
   const [clockNow,setClockNow] = useState(0);
+  const [gameChoice,setGameChoice] = useState<"EVEN"|"ODD">("EVEN");
+  const [gamePlaying,setGamePlaying] = useState(false);
+  const [gameResult,setGameResult] = useState<RoomRound|null>(null);
   const isHost = !!session?.user?.id && !!room?.isHost;
   const isParticipant = !!session?.user?.id && !!room?.isParticipant;
   const live = room?.battle.status === "LIVE";
@@ -56,6 +63,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   };
 
   const sendMessage=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();if(message.trim())void act("CHAT",message.trim());};
+  const playBattleRound=async()=>{if(!room||!live||!isParticipant||gamePlaying)return;setGamePlaying(true);setNotice("");setGameResult(null);try{const response=await fetch(`/api/battles/${encodeURIComponent(id)}/room`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"PLAY_ROUND",game:room.battle.game,...(room.battle.game==="Even or Odd"?{selection:gameChoice}:{}),requestId:crypto.randomUUID()})});const payload=await response.json();if(!response.ok){setNotice(payload.error||"Could not record this round.");return}setGameResult(payload.round);await refresh(true)}catch{setNotice("The game service is unavailable. Try again.")}finally{setGamePlaying(false)}};
   const startedAt=room?.battle.startsAt?new Date(room.battle.startsAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Not started";
   const remainingSeconds=room?.battle.startsAt&&clockNow?Math.max(0,Math.ceil((new Date(room.battle.startsAt).getTime()+room.battle.durationMinutes*60_000-clockNow)/1000)):null;
   const remainingTime=remainingSeconds===null?"--:--":`${String(Math.floor(remainingSeconds/60)).padStart(2,"0")}:${String(remainingSeconds%60).padStart(2,"0")}`;
@@ -86,6 +94,8 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
             <div className="battle-room-stage-state"><CircleDot size={14}/>{live?"The match is live. Stay in the room for updates.":room.battle.status==="COMPLETED"?"This match has ended.": "The room is open and waiting for the host to start."}</div>
             <div className="battle-room-stage-footer"><span><Users size={13}/>{room.participants.length} participants</span><span><Clock3 size={13}/>{live?`Time left: ${remainingTime}`:`Started: ${startedAt}`}</span></div>
           </div>
+          <section className="battle-room-game"><div className="battle-room-section-head"><h2>Play this round</h2><span>{room.battle.game}</span></div><p>Each result is generated and recorded by Setta. Scores cannot be edited from the client.</p>{room.battle.game==="Even or Odd"&&<div className="battle-room-game-choice"><button className={gameChoice==="EVEN"?"selected":""} onClick={()=>setGameChoice("EVEN")} disabled={!live||!isParticipant||gamePlaying}>EVEN</button><button className={gameChoice==="ODD"?"selected":""} onClick={()=>setGameChoice("ODD")} disabled={!live||!isParticipant||gamePlaying}>ODD</button></div>}{room.battle.game==="Lucky Spin"&&<div className="battle-room-game-note">Spin for a server-selected experience-point result.</div>}{room.battle.game==="Spin the Bottle"&&<div className="battle-room-game-note">Get a friendly prompt selected for the room.</div>}<button className="battle-room-primary battle-room-play" onClick={()=>void playBattleRound()} disabled={!live||!isParticipant||gamePlaying}>{gamePlaying?"Resolving round…":"Play round"}</button>{gameResult&&<div className="battle-room-round-result"><b>{gameResult.outcome}</b><strong>+{gameResult.points} PTS</strong></div>}</section>
+          <section className="battle-room-scoreboard"><div className="battle-room-section-head"><h2>Live scoreboard</h2><span>SERVER VERIFIED</span></div>{room.scores.map((score,index)=><div className="battle-room-score-row" key={score.username||index}><span>{score.displayName||"Setta player"}</span><b>{score.points} <small>PTS</small></b></div>)}</section>
           <div className="battle-room-controls">
             <div><p className="battle-room-kicker">MATCH CONTROL</p><h2>{isHost?"Manage this battle":"Battle controls"}</h2><p>{isHost?"Start the match when everyone is ready, or end it when the session is complete.":"The host controls the match lifecycle."}</p></div>
             {isHost&&<div className="battle-room-control-actions">
@@ -109,7 +119,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
           <p className="battle-room-chat-note">Be respectful. Messages are limited to 12 per minute per participant.</p>
         </aside>
       </div>
-      <p className="battle-room-disclaimer">Live room foundation: room state, chat and reactions are persisted on the server. Game scoring, streaming video and real-time WebSocket delivery are not enabled yet.</p>
+      <p className="battle-room-disclaimer">Battle rounds and scores are generated and persisted on the server. Room updates currently use polling; streaming video and WebSocket delivery are not enabled.</p>
     </>}
   </main>;
 }

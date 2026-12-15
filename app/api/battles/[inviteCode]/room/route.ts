@@ -63,12 +63,23 @@ export async function GET(_request: Request, { params }: Context) {
     return NextResponse.json({ error: "Only joined participants can view this room." }, { status: 403 });
   }
 
-  const [activeRound] = await db.select({
+  let [activeRound] = await db.select({
     id: battleRoundSessions.id, roundNumber: battleRoundSessions.roundNumber,
     game: battleRoundSessions.game, status: battleRoundSessions.status,
     createdAt: battleRoundSessions.createdAt,
   }).from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
+  if (activeRound && Date.now() - activeRound.createdAt.getTime() > 30_000) {
+    await db.transaction(async (tx) => {
+      const [current] = await tx.select().from(battleRoundSessions).where(eq(battleRoundSessions.id, activeRound!.id)).for("update").limit(1);
+      if (current?.status === "OPEN" && Date.now() - current.createdAt.getTime() > 30_000) {
+        const expiredAt = new Date();
+        await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: expiredAt }).where(eq(battleRoundSessions.id, current.id));
+        await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + current.roundNumber + " expired because not every player submitted in time." });
+      }
+    });
+    activeRound = undefined;
+  }
   let roundState = null;
   if (activeRound) {
     const [submitted] = await db.select({ value: count() }).from(battleRoundSubmissions)

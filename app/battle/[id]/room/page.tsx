@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Check, CircleDot, Clock3, Flame, Heart, MessageCircle, Send, ShieldCheck, Swords, Users, Zap } from "lucide-react";
 
 type RoomEvent = { id:string; eventType:string; body:string; createdAt:string; displayName:string|null };
-type RoomRound = { id:string; game:string; selection:string|null; outcome:string; points:number; createdAt:string; displayName:string|null; username:string|null };
+type RoomRound = { id:string; game:string; selection:string|null; outcome:string; points:number; createdAt:string; displayName?:string|null; username?:string|null };
 type RoomScore = { username:string|null; displayName:string|null; points:number };
 type RoomData = {
   battle:{id:string;inviteCode:string;title:string;game:string;format:string;durationMinutes:number;status:string;startsAt:string|null;endsAt:string|null};

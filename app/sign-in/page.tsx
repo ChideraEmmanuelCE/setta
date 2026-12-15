@@ -5,7 +5,7 @@ import { ShieldCheck } from "lucide-react";
 
 export default async function SignInPage() {
   const session = await auth();
-  if (session?.user) redirect("/");
+  if (session?.user) redirect("/workspace");
   const googleReady = Boolean(process.env.DATABASE_URL && process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
 
   return (
@@ -21,7 +21,7 @@ export default async function SignInPage() {
           <h1>Good to have<br/><em>you here.</em></h1>
           <p className="invite-description">Sign in to keep your creator profile, battles, and account activity connected across devices.</p>
           {googleReady ? (
-            <form action={async () => { "use server"; await signIn("google", { redirectTo: "/" }); }}>
+            <form action={async () => { "use server"; await signIn("google", { redirectTo: "/workspace" }); }}>
               <button className="invite-cta" type="submit">Continue with Google</button>
             </form>
           ) : (

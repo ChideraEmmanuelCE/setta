@@ -19,6 +19,7 @@ type RoomData = {
   scores:RoomScore[];
   rounds:RoomRound[];
   activeRound:ActiveRound|null;
+  latestResolvedRound:ResolvedRound|null;
 };
 
 export default function BattleRoomPage({ params }: { params:Promise<{id:string}> }) {

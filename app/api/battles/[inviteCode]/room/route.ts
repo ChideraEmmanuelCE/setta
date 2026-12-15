@@ -111,9 +111,13 @@ export async function GET(_request: Request, { params }: Context) {
     .where(eq(battleEvents.battleId, battle.id))
     .orderBy(desc(battleEvents.createdAt)).limit(60);
 
+  const [latestResolvedRound] = await db.select({ roundNumber: battleRoundSessions.roundNumber, game: battleRoundSessions.game, resultText: battleRoundSessions.resultText, resolvedAt: battleRoundSessions.resolvedAt })
+    .from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")))
+    .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
+
   const { hostId, ...publicBattle } = battle;
   const safeParticipants = participants.map(({ userId, lastSeenAt, ...participant }) => ({ ...participant, isHost: userId === hostId, presence: Date.now() - lastSeenAt.getTime() < 45_000 ? "ONLINE" : "AWAY" }));
-  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.reverse(), activeRound: roundState, events: events.reverse() });
+  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.reverse(), activeRound: roundState, latestResolvedRound: latestResolvedRound ?? null, events: events.reverse() });
 }
 
 export async function POST(request: Request, { params }: Context) {

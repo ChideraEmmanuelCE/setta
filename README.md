@@ -28,7 +28,7 @@ For production, configure the same environment variables in the hosting provider
 - Persistent user profiles with validated updates.
 - Battle creation, public listing, invite lookup, authenticated joining, participant-capacity checks, and host notifications.
 - Authenticated battle rooms with host-controlled start/end, persisted chat and reactions, participant-only access, and rate-limited room events.
-- Creator follow/unfollow endpoints.
+- Creator follow/unfollow endpoints and a public creator leaderboard ranked by live follower counts.
 - Authenticated wallet and ledger reads.
 - Authenticated notification reads, unread counts, mark-as-read actions, and persistent notification/privacy preferences.
 - Database tables for accounts, sessions, profiles, battles, participants, wallets, token ledger, follows, notifications, and admin settings.

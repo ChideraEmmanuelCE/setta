@@ -664,3 +664,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .battle-room-round-progress{height:4px;margin-top:11px;overflow:hidden;border-radius:4px;background:#303c2b}
 .battle-room-round-progress i{display:block;height:100%;border-radius:4px;background:#c7f36b;transition:width .25s ease}
 .battle-room-round-wait p{margin:9px 0 0;color:#8f9c85;font-size:9px;line-height:1.5}
+
+.battle-room-role{display:flex;align-items:center;gap:6px}
+.battle-room-presence{width:6px;height:6px;border-radius:50%;background:#7b8674;box-shadow:0 0 0 3px #7b86741a}
+.battle-room-presence.online{background:#c7f36b;box-shadow:0 0 0 3px #c7f36b1a}

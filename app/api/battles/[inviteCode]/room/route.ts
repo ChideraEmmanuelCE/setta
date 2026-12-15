@@ -36,6 +36,7 @@ export async function GET(_request: Request, { params }: Context) {
         const endedAt = new Date();
         await tx.update(battles).set({ status: "COMPLETED", endsAt: endedAt }).where(eq(battles.id, current.id));
         await tx.insert(battleEvents).values({ battleId: current.id, userId: null, eventType: "SYSTEM", body: "The scheduled battle duration ended. The match is complete." });
+        await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: endedAt }).where(and(eq(battleRoundSessions.battleId, current.id), eq(battleRoundSessions.status, "OPEN")));
       }
     });
     [battle] = await db.select({
@@ -121,6 +122,7 @@ export async function POST(request: Request, { params }: Context) {
       const endedAt = new Date();
       await tx.update(battles).set({ status: "COMPLETED", endsAt: endedAt }).where(eq(battles.id, battle.id));
       await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "The scheduled battle duration ended. The match is complete." });
+      await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: endedAt }).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")));
       return { error: "This battle has reached its time limit.", status: 409 as const };
     }
 
@@ -225,7 +227,9 @@ export async function POST(request: Request, { params }: Context) {
     if (action.action === "END") {
       if (battle.hostId !== session.user.id) return { error: "Only the host can end this battle.", status: 403 as const };
       if (battle.status !== "LIVE") return { error: "This battle is not live.", status: 409 as const };
-      await tx.update(battles).set({ status: "COMPLETED", endsAt: new Date() }).where(eq(battles.id, battle.id));
+      const endedAt = new Date();
+      await tx.update(battles).set({ status: "COMPLETED", endsAt: endedAt }).where(eq(battles.id, battle.id));
+      await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: endedAt }).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")));
       await tx.insert(battleEvents).values({ battleId: battle.id, userId: session.user.id, eventType: "SYSTEM", body: "The host ended the battle." });
       return { ok: true };
     }

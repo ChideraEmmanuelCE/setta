@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ArrowLeft, Check, CircleDot, Clock3, Flame, Heart, MessageCircle, Send, ShieldCheck, Swords, Users, Zap } from "lucide-react";
 
-type RoomEvent = { id:string; eventType:string; body:string; createdAt:string; userId:string|null; displayName:string|null };
+type RoomEvent = { id:string; eventType:string; body:string; createdAt:string; displayName:string|null };
 type RoomData = {
   battle:{id:string;inviteCode:string;title:string;game:string;format:string;durationMinutes:number;status:string;startsAt:string|null;endsAt:string|null};
   isHost:boolean;
@@ -75,9 +75,9 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
           <div className="battle-room-stage">
             <div className="battle-room-stage-top"><span><Swords size={14}/> MATCH FLOOR</span><span><ShieldCheck size={13}/> SERVER-RECORDED ROOM</span></div>
             <div className="battle-room-versus">
-              <div className="battle-room-side"><div className="battle-room-avatar">{(room.participants[0]?.displayName||"H").slice(0,1).toUpperCase()}</div><b>{room.participants[0]?.displayName||"Host"}</b><small>TEAM A</small></div>
+              <div className="battle-room-side"><div className="battle-room-avatar">{(room.participants[0]?.displayName||"H").slice(0,1).toUpperCase()}</div><b>{room.participants[0]?.displayName||"Host"}</b><small>HOST</small></div>
               <div className="battle-room-vs">VS</div>
-              <div className="battle-room-side"><div className="battle-room-avatar opponent">{(room.participants[1]?.displayName||"").slice(0,1).toUpperCase()||"?"}</div><b>{room.participants[1]?.displayName||"Waiting for player"}</b><small>TEAM B</small></div>
+              <div className="battle-room-side"><div className="battle-room-avatar opponent">{(room.participants[1]?.displayName||"").slice(0,1).toUpperCase()||"?"}</div><b>{room.participants[1]?.displayName||"Waiting for player"}</b><small>CHALLENGER</small></div>
             </div>
             <div className="battle-room-stage-state"><CircleDot size={14}/>{live?"The match is live. Stay in the room for updates.":room.battle.status==="COMPLETED"?"This match has ended.": "The room is open and waiting for the host to start."}</div>
             <div className="battle-room-stage-footer"><span><Users size={13}/>{room.participants.length} participants</span><span><Clock3 size={13}/>Started: {startedAt}</span></div>
@@ -90,7 +90,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
               {room.battle.status==="OPEN"&&room.participants.length<2&&<small>At least two participants are needed.</small>}
             </div>}
           </div>
-          <div className="battle-room-participants"><div className="battle-room-section-head"><h2>Participants</h2><span>{room.participants.length} joined</span></div>{room.participants.map((p)=><div className="battle-room-person" key={p.username||p.joinedAt}><span className="battle-room-person-avatar">{(p.displayName||"S").slice(0,1).toUpperCase()}</span><span><b>{p.displayName||"Setta player"}</b><small>@{p.username||"player"}</small></span><em>{p.isHost?"HOST":p.side==="A"?"TEAM A":"TEAM B"}</em></div>)}</div>
+          <div className="battle-room-participants"><div className="battle-room-section-head"><h2>Participants</h2><span>{room.participants.length} joined</span></div>{room.participants.map((p)=><div className="battle-room-person" key={p.username||p.joinedAt}><span className="battle-room-person-avatar">{(p.displayName||"S").slice(0,1).toUpperCase()}</span><span><b>{p.displayName||"Setta player"}</b><small>@{p.username||"player"}</small></span><em>{p.isHost?"HOST":"PLAYER"}</em></div>)}</div>
         </section>
         <aside className="battle-room-chat">
           <div className="battle-room-chat-head"><span><MessageCircle size={16}/> Room activity</span><small>REFRESHES LIVE</small></div>

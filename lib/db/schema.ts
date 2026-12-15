@@ -156,6 +156,7 @@ export const battleRoundSubmissions = pgTable("battle_round_submissions", {
 
 export const battleRounds = pgTable("battle_rounds", {
   id: uuid("id").defaultRandom().primaryKey(),
+  roundId: uuid("round_id").references(() => battleRoundSessions.id, { onDelete: "set null" }),
   requestId: varchar("request_id", { length: 36 }).notNull().unique(),
   battleId: uuid("battle_id").notNull().references(() => battles.id, { onDelete: "cascade" }),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

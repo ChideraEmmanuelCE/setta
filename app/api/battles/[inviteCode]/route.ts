@@ -28,7 +28,8 @@ export async function GET(_request: Request, { params }: Context) {
     .groupBy(battles.id)
     .limit(1);
   if (!battle) return NextResponse.json({ error: "Invitation not found." }, { status: 404 });
-  return NextResponse.json({ battle: { ...battle, isHost: session?.user?.id === battle.hostId } });
+  const { hostId, ...publicBattle } = battle;
+  return NextResponse.json({ battle: { ...publicBattle, isHost: session?.user?.id === hostId } });
 }
 
 export async function POST(_request: Request, { params }: Context) {

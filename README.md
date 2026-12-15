@@ -37,6 +37,7 @@ For production, configure the same environment variables in the hosting provider
 
 - Joined participants can play the battle's configured mini-game while the match is live.
 - Even or Odd is synchronized: every joined participant submits one hidden pick for the same round; the server reveals a shared random result only after all participants submit.
+- Incomplete rounds expire after 30 seconds; expired picks are cancelled and do not award points.
 - Round sessions and per-player submissions are stored in `battle_round_sessions` and `battle_round_submissions`; resolved player scores are stored in `battle_rounds` and reflected in a server-calculated scoreboard.
 - Round submissions use UUID idempotency keys and are limited to 20 per minute per participant.
 - The workspace Battle history view lists the signed-in user's recent matches, participants, and saved scores.

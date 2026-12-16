@@ -209,7 +209,7 @@ export default function CreatorStudioPage() {
             <p className="studio-draft-note">Only followers with creator activity notifications enabled are included. Delivery is in-app; push and email delivery are not configured.</p>
           </section>
           <section className="studio-panel">
-            <div className="studio-panel-heading"><div><span>WHAT'S WORKING</span><h2>Top games</h2><p>Based on your saved game activity.</p></div><BarChart3 size={17}/></div>
+            <div className="studio-panel-heading"><div><span>WHAT&apos;S WORKING</span><h2>Top games</h2><p>Based on your saved game activity.</p></div><BarChart3 size={17}/></div>
             {data?.topGames.length ? <div className="studio-top-games">{data.topGames.map((game,index)=><div key={game.game}><span className="studio-game-rank">0{index+1}</span><div><strong>{game.game}</strong><small>{game.plays.toLocaleString()} plays · {game.xp.toLocaleString()} XP</small></div><div className="studio-game-bar"><i style={{width:`${Math.max(8,game.plays/Math.max(...data.topGames.map(item=>item.plays))*100)}%`}}/></div></div>)}</div> : <div className="studio-empty">Your most-played games will appear here as you play.</div>}
           </section>
           <section className="studio-panel">

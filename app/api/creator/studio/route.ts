@@ -20,7 +20,7 @@ export async function GET() {
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
   const followerDay = sql<string>`to_char(date_trunc('day', ${follows.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`;
-  const [profile, followerTotal, newFollowers7d, newFollowers30d, followerTrendRows, battleTotal, completedTotal, gameTotals, topGames, recentPlays] = await Promise.all([
+  const [profile, followerTotal, newFollowers7d, newFollowers30d, followerTrendRows, battleTotal, completedTotal, gameTotals, topGames, recentPlays, recentBattles] = await Promise.all([
     db.select({
       username: profiles.username,
       displayName: profiles.displayName,
@@ -58,6 +58,15 @@ export async function GET() {
       createdAt: gamePlays.createdAt,
     }).from(gamePlays).where(eq(gamePlays.userId, userId))
       .orderBy(desc(gamePlays.createdAt)).limit(8),
+    db.select({
+      inviteCode: battles.inviteCode,
+      title: battles.title,
+      game: battles.game,
+      endedAt: battles.endsAt,
+    }).from(battleParticipants)
+      .innerJoin(battles, eq(battles.id, battleParticipants.battleId))
+      .where(and(eq(battleParticipants.userId, userId), eq(battles.status, "COMPLETED")))
+      .orderBy(desc(battles.endsAt)).limit(5),
   ]);
 
   return NextResponse.json({
@@ -81,5 +90,6 @@ export async function GET() {
     },
     topGames: topGames.map((row) => ({ game: row.game, plays: row.plays, xp: Number(row.xp) })),
     recentPlays,
+    recentBattles,
   }, { headers: { "Cache-Control": "private, no-store" } });
 }

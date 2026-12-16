@@ -15,7 +15,10 @@ export default function CommunityPage(){
   const {data:session,status}=useSession();
   const [posts,setPosts]=useState<FeedPost[]>([]);
   const [body,setBody]=useState("");
-  const [loading,setLoading]=useState(true);\n  const [nextCursor,setNextCursor]=useState<string|null>(null);\n  const [hasMore,setHasMore]=useState(false);\n  const [loadingMore,setLoadingMore]=useState(false);
+  const [loading,setLoading]=useState(true);
+  const [nextCursor,setNextCursor]=useState<string|null>(null);
+  const [hasMore,setHasMore]=useState(false);
+  const [loadingMore,setLoadingMore]=useState(false);
   const [sending,setSending]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");

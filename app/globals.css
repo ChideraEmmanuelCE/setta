@@ -1358,3 +1358,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .account-reset-button:disabled,.account-save-button:disabled{opacity:.38;cursor:not-allowed}
 .account-save-button:not(:disabled):hover{background:#d7ff80}
 @media(max-width:600px){.account-preferences-save{align-items:stretch;flex-direction:column;padding:13px}.account-save-actions{width:100%}.account-save-actions button{flex:1}}
+
+
+.account-sessions-card{grid-column:1/-1}
+.account-session-description{margin:0 0 15px;color:#929d89;font-size:11px;line-height:1.65}
+.account-session-list{border:1px solid #30392b;border-radius:9px;overflow:hidden}
+.account-session-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #293024}
+.account-session-row:last-child{border-bottom:0}
+.account-session-device{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:8px;background:#26321f;color:#c7f36b}
+.account-session-row>div{flex:1;min-width:0}
+.account-session-row b{display:block;color:#e7ecdf;font-size:11px}
+.account-session-row small{display:block;margin-top:4px;color:#8c9784;font-size:9px;line-height:1.5}
+.account-session-current,.account-session-other{font-size:8px;font-weight:800;letter-spacing:.7px}
+.account-session-current{color:#c7f36b}
+.account-session-other{color:#9ca68f}
+.account-session-empty,.account-session-error{padding:13px;border:1px dashed #3a4533;border-radius:8px;color:#9ba691;font-size:10px;line-height:1.6}
+.account-session-error{border-color:#69483e;color:#e7a18f}
+.account-session-actions{display:flex;justify-content:flex-end;margin-top:13px}
+.account-revoke-button{padding:9px 12px;border:1px solid #69483e;border-radius:7px;background:#211713;color:#e6a28f;font-size:10px;font-weight:750}
+.account-revoke-button:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:600px){.account-session-row{gap:9px;padding:11px}.account-session-row small{font-size:8px}.account-session-actions{justify-content:stretch}.account-revoke-button{width:100%}}

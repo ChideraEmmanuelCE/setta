@@ -1305,3 +1305,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .messages-presence.online::before{background:#91d66c;box-shadow:0 0 0 3px #91d66c1c}
 .messages-presence.typing{color:#c7f36b!important}
 .messages-presence.typing::before{background:#c7f36b;box-shadow:0 0 0 3px #c7f36b1c}
+
+
+.messages-inbox-tools{padding:0 16px 13px;border-bottom:1px solid #20251f}
+.messages-search{height:38px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #30382b;border-radius:8px;background:#191e18;color:#899582}
+.messages-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f4f5ef;font:inherit;font-size:11px}
+.messages-search input::placeholder{color:#788273}
+.messages-search button{padding:0 2px;background:transparent;color:#aeb8a4;font-size:19px;line-height:1}
+.messages-filter-tabs{display:flex;gap:7px;margin-top:10px}
+.messages-filter-tabs button{display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:#899385;font-size:10px;font-weight:700}
+.messages-filter-tabs button.selected{border-color:#3b4930;background:#20291b;color:#dce8d0}
+.messages-filter-tabs button span{color:#aab59e;font-size:9px}
+.messages-filter-empty{padding:23px 14px}
+.messages-filter-empty strong{font-size:11px}
+@media(max-width:760px){.messages-inbox-tools{padding:0 13px 11px}.messages-search{height:35px}.messages-filter-tabs{margin-top:7px}}

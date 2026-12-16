@@ -108,12 +108,12 @@ export default function LandingPage() {
           </section>
 
           <section className="section-block">
-            <div className="section-heading"><div><div className="eyebrow">FAST. SOCIAL. FUN.</div><h2>Quick games</h2></div><button onClick={openApp}>Game library <span>→</span></button></div>
+            <div className="section-heading"><div><div className="eyebrow">FAST. SOCIAL. FUN.</div><h2>Quick games</h2></div><button onClick={openApp}>Game library <ArrowRight size={15} aria-hidden="true"/></button></div>
             <div className="game-grid">{games.map(g=><button className="game-card" key={g.name} onClick={openApp}><div className="game-art" style={{backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.74),transparent 72%),url('"+g.art+"')"}}><span>{g.category}</span></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Play in app <ArrowUpRight size={14} aria-hidden="true"/></span></div></button>)}</div>
           </section>
 
           <section className="section-block battle-section">
-            <div className="section-heading"><div><div className="eyebrow">COMMUNITY COMPETITION</div><h2>Creator battles</h2></div><button onClick={openApp}>See battles <span>→</span></button></div>
+            <div className="section-heading"><div><div className="eyebrow">COMMUNITY COMPETITION</div><h2>Creator battles</h2></div><button onClick={openApp}>See battles <ArrowRight size={15} aria-hidden="true"/></button></div>
             <div className="battle-feature">
               <div className="battle-photo" style={{backgroundImage:"url('https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1000&q=85')"}}/>
               <div className="battle-content"><span className="battle-label">COMMUNITY MATCHUP</span><h3>Bring your people.<br/>Back your side.</h3><p>Create a battle, invite your community and compete together.</p><button onClick={openApp}>Start a battle <ArrowUpRight size={15} aria-hidden="true"/></button></div>
@@ -122,7 +122,7 @@ export default function LandingPage() {
           </section>
 
           <section className="section-block creators-section">
-            <div className="section-heading"><div><div className="eyebrow">THE PEOPLE SETTING THE PACE</div><h2>Creators to watch</h2></div><button onClick={openApp}>Leaderboard <span>→</span></button></div>
+            <div className="section-heading"><div><div className="eyebrow">THE PEOPLE SETTING THE PACE</div><h2>Creators to watch</h2></div><button onClick={openApp}>Leaderboard <ArrowRight size={15} aria-hidden="true"/></button></div>
             <div className="creator-grid">{creators.map((c)=><button className="creator-card" key={c.handle} onClick={openApp}><img src={c.image} alt={c.name}/><div className="creator-details"><b>{c.name}</b><small>{c.handle}</small><span><img className="creator-flag" src={c.flag} alt={c.country+" flag"}/>{c.country} · {c.xp}</span></div><strong>SETTA</strong></button>)}</div>
           </section>
           <footer className="page-footer"><Link href="/" className="brand"><span className="brand-symbol">S</span><span>setta</span></Link><span>SPORTS. GAMES. COMMUNITY.</span><div><button onClick={openApp}>About</button><button onClick={openApp}>Help</button><button onClick={openApp}>Guidelines</button></div><small>© 2026 Setta</small></footer>

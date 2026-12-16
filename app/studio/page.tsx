@@ -11,6 +11,7 @@ type StudioPayload = {
   performance: { battlesJoined:number;completedBattles:number;gamesPlayed:number;xpEarned:number };
   topGames: {game:string;plays:number;xp:number}[];
   recentPlays: {id:string;game:string;outcome:string;points:number;createdAt:string}[];
+  recentBattles: {inviteCode:string;title:string;game:string;endedAt:string|null}[];
 };
 
 const categories = ["Entertainment","Music","Gaming","Comedy","Lifestyle","Sports","Culture","Other"];
@@ -117,6 +118,7 @@ export default function CreatorStudioPage() {
             <div className="studio-panel-heading"><div><span>RECENT ACTIVITY</span><h2>Latest game plays</h2></div><ShieldCheck size={17}/></div>
             {data?.recentPlays.length ? <div className="studio-recent-list">{data.recentPlays.map(play=><div key={play.id}><span><strong>{play.game}</strong><small>{play.outcome} · {new Date(play.createdAt).toLocaleDateString()}</small></span><b>+{play.points} XP</b></div>)}</div> : <div className="studio-empty">No saved game plays yet. Your activity will appear here.</div>}
           </section>
+          <section className="studio-panel"><div className="studio-panel-heading"><div><span>COMPETITION HISTORY</span><h2>Recent battles</h2></div><Swords size={17}/></div>{data?.recentBattles.length ? <div className="studio-recent-list">{data.recentBattles.map(battle=><div key={battle.inviteCode}><span><strong>{battle.title}</strong><small>{battle.game} · {battle.endedAt?new Date(battle.endedAt).toLocaleDateString():"Completed"}</small></span><Link href={"/match/"+encodeURIComponent(battle.inviteCode)} aria-label={"View "+battle.title+" result"}><ArrowUpRight size={15}/></Link></div>)}</div> : <div className="studio-empty">Completed battles will appear here after your first match.</div>}</section>
           <div className="studio-guidance"><ShieldCheck size={16}/><p>Audience totals are aggregate counts. Game XP is non-cash progression and is separate from wallet tokens and creator earnings.</p></div>
         </div>
       </div>

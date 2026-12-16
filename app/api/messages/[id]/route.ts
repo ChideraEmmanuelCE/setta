@@ -27,7 +27,7 @@ export async function GET(_request: Request, context: Context) {
     .where(and(eq(directMessages.conversationId, id), eq(directMessages.senderId, result.otherId), sql`${directMessages.readAt} IS NULL`));
   const [profile] = await db.select({ username: profiles.username, displayName: profiles.displayName, isPublic: profiles.isPublic })
     .from(profiles).where(eq(profiles.userId, result.otherId)).limit(1);
-  return NextResponse.json({ conversation: { id, blocked: result.blocked, creator: { username: profile?.isPublic ? profile.username : null, displayName: profile?.isPublic ? profile.displayName : "Setta player" } }, messages: rows.reverse().map((m) => ({ id: m.id, body: m.body, createdAt: m.createdAt, mine: m.senderId === session.user!.id, readAt: m.readAt })) }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ conversation: { id, blocked: result.blocked, creator: { username: profile?.isPublic ? profile.username : null, displayName: profile?.isPublic ? profile.displayName : "Setta player" } }, messages: rows.reverse().map((m) => ({ id: m.id, body: m.isHidden ? "This message was removed by Setta moderation." : m.body, hidden: m.isHidden, createdAt: m.createdAt, mine: m.senderId === session.user!.id, readAt: m.readAt })) }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request, context: Context) {

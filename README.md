@@ -209,3 +209,12 @@ For production, configure the same environment variables in the hosting provider
 - Feed, comment, and reaction APIs require authentication. Comment/reaction access is checked against the post owner's current public-profile, activity-visibility, and follow status. Private profiles and hidden activity are excluded from feed and comment identity results.
 - This is a text-first feed. Photo/video uploads, public search, push delivery, and public web indexing are not enabled.
 - Run `npm run db:push` after pulling the schema to create `creator_posts`, `creator_post_reactions`, and `creator_post_comments`.
+
+
+### Community safety reports
+
+- Signed-in users can report another creator's update for spam, harassment, hateful/abusive content, impersonation, or another concern. Reports can include up to 240 characters of context.
+- A user can submit one report per post and is limited to five new reports per hour. Self-reporting is blocked.
+- Reports are stored privately in `creator_post_reports` with an initial `OPEN` status; report details are never included in public feed responses.
+- This adds report intake only. A secured moderator review queue, moderator roles, decisions, and enforcement actions are not yet enabled; reports must not be represented as already reviewed.
+- Run `npm run db:push` after pulling the schema to create `creator_post_reports`.

@@ -15,11 +15,11 @@ export async function GET() {
   const conversations = [];
   for (const row of rows) {
     const otherId = row.participantOneId === userId ? row.participantTwoId : row.participantOneId;
-    await db.update(directMessages).set({ deliveredAt: new Date() })
-      .where(and(eq(directMessages.conversationId, row.id), eq(directMessages.senderId, otherId), isNull(directMessages.deliveredAt)));
     const blocked = await db.select({ blockerId: userBlocks.blockerId }).from(userBlocks)
       .where(or(and(eq(userBlocks.blockerId, userId), eq(userBlocks.blockedId, otherId)), and(eq(userBlocks.blockerId, otherId), eq(userBlocks.blockedId, userId)))).limit(1);
     if (blocked.length) continue;
+    await db.update(directMessages).set({ deliveredAt: new Date() })
+      .where(and(eq(directMessages.conversationId, row.id), eq(directMessages.senderId, otherId), isNull(directMessages.deliveredAt)));
     const [profile] = await db.select({ username: profiles.username, displayName: profiles.displayName, isPublic: profiles.isPublic })
       .from(profiles).where(eq(profiles.userId, otherId)).limit(1);
     const [last] = await db.select().from(directMessages).where(eq(directMessages.conversationId, row.id))

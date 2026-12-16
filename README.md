@@ -165,3 +165,12 @@ For production, configure the same environment variables in the hosting provider
 - Public profile visibility is controlled by the saved creator profile. Private dashboard metrics are never exposed by the studio endpoint; follower identities are not returned.
 - Performance figures are based on persisted follows, battle participation, and game-play records. XP remains non-cash game progression.
 - Studio insights include a seven-day daily follower-acquisition trend, top games, recent game plays, and links to the creator's latest completed public match results.
+
+
+## Creator Studio content drafts
+
+- The authenticated `/api/creator/drafts` endpoint supports private draft creation, listing, editing, and deletion.
+- Drafts are scoped to the signed-in creator and are never returned through public creator profile or match endpoints.
+- Draft titles are limited to 80 characters and body content to 2,000 characters. Only records with `DRAFT` status can be edited or deleted through this API.
+- The Creator Studio includes a responsive draft composer and saved-draft list. Drafts are private working material; public publishing, media uploads, and a public creator content feed are not enabled.
+- Run `npm run db:push` after pulling the latest schema to create the `creator_drafts` table.

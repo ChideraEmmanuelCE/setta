@@ -15,8 +15,9 @@ export async function GET() {
 
   const userId = session.user.id;
   const now = new Date();
-  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const sevenDaysAgo = new Date(now);
   sevenDaysAgo.setUTCHours(0, 0, 0, 0);
+  sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 6);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
   const followerDay = sql<string>`to_char(date_trunc('day', ${follows.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`;

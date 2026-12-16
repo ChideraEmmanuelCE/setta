@@ -25,9 +25,9 @@ const games = [
 ];
 
 const creators = [
-  { name: "Amara Okoye", handle: "@amara.oko", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80", country: "NG", xp: "2,840 XP" },
-  { name: "Daniel James", handle: "@danjames", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80", country: "GB", xp: "2,510 XP" },
-  { name: "Zara Mensah", handle: "@zaram", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=160&q=80", country: "GH", xp: "2,260 XP" },
+  { name: "Amara Okoye", handle: "@amara.oko", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80", country: "NG", flag: flags.nigeria, xp: "2,840 XP" },
+  { name: "Daniel James", handle: "@danjames", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80", country: "GB", flag: flags.uk, xp: "2,510 XP" },
+  { name: "Zara Mensah", handle: "@zaram", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=160&q=80", country: "GH", flag: flags.ghana, xp: "2,260 XP" },
 ];
 
 export default function LandingPage() {
@@ -120,7 +120,7 @@ export default function LandingPage() {
 
           <section className="section-block creators-section">
             <div className="section-heading"><div><div className="eyebrow">THE PEOPLE SETTING THE PACE</div><h2>Creators to watch</h2></div><button onClick={openApp}>Leaderboard <span>→</span></button></div>
-            <div className="creator-grid">{creators.map((c,i)=><button className="creator-card" key={c.handle} onClick={openApp}><img src={c.image} alt={c.name}/><div className="creator-details"><b>{c.name}</b><small>{c.handle}</small><span>{c.country} · {c.xp}</span></div><strong>0{i+1}</strong></button>)}</div>
+            <div className="creator-grid">{creators.map((c)=><button className="creator-card" key={c.handle} onClick={openApp}><img src={c.image} alt={c.name}/><div className="creator-details"><b>{c.name}</b><small>{c.handle}</small><span><img className="creator-flag" src={c.flag} alt={c.country+" flag"}/>{c.country} · {c.xp}</span></div><strong>SETTA</strong></button>)}</div>
           </section>
           <footer className="page-footer"><Link href="/" className="brand"><span className="brand-symbol">S</span><span>setta</span></Link><span>SPORTS. GAMES. COMMUNITY.</span><div><button onClick={openApp}>About</button><button onClick={openApp}>Help</button><button onClick={openApp}>Guidelines</button></div><small>© 2026 Setta</small></footer>
         </section>

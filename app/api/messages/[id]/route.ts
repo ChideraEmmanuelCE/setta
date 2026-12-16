@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { and, asc, desc, eq, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, or, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { directConversations, directMessages, profiles, userBlocks } from "@/lib/db/schema";
+import { directConversations, directMessages, notifications, profiles, userBlocks } from "@/lib/db/schema";
 
 type Context = { params: Promise<{ id: string }> };
 async function access(id: string, userId: string) {
@@ -43,11 +43,10 @@ export async function POST(request: Request, context: Context) {
   if (!body || body.length > 2000) return NextResponse.json({ error: "Message must be between 1 and 2,000 characters." }, { status: 400 });
   const since = new Date(Date.now() - 60_000);
   const recent = await db.select({ id: directMessages.id }).from(directMessages)
-    .where(and(eq(directMessages.senderId, session.user.id), sql`${directMessages.createdAt} >= ${since}`)).limit(20);
+    .where(and(eq(directMessages.senderId, session.user.id), gte(directMessages.createdAt, since))).limit(20);
   if (recent.length >= 20) return NextResponse.json({ error: "Message limit reached. Try again in a minute." }, { status: 429 });
   const [saved] = await db.insert(directMessages).values({ conversationId: id, senderId: session.user.id, body }).returning();
   await db.update(directConversations).set({ updatedAt: new Date() }).where(eq(directConversations.id, id));
-  const [preferences] = await db.select().from(profiles).where(eq(profiles.userId, result.otherId)).limit(1);
-  await db.insert((await import("@/lib/db/schema")).notifications).values({ userId: result.otherId, type: "DIRECT_MESSAGE", title: "New message", body: "You have a new Setta message." });
+  await db.insert(notifications).values({ userId: result.otherId, type: "DIRECT_MESSAGE", title: "New message", body: "You have a new Setta message." });
   return NextResponse.json({ message: { id: saved.id, body: saved.body, createdAt: saved.createdAt, mine: true } }, { status: 201 });
 }

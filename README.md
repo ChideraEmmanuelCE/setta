@@ -245,5 +245,6 @@ For production, configure the same environment variables in the hosting provider
 - Users can report another participant's message for spam, harassment, hate or abusive content, impersonation, threats, or another concern. Duplicate reports are prevented per message and reporter; each account may submit up to five message reports per hour.
 - Moderators use `/moderation/messages`, protected by the server-side `SETTA_ADMIN_EMAILS` allowlist. They can dismiss a report or hide the reported message.
 - Hidden messages remain in storage for audit purposes but are returned to participants as a moderation notice. Moderator decisions are written to `admin_audit_logs` transactionally with report status updates.
-- Sent messages show a read receipt once the recipient opens the conversation. This uses persisted read timestamps; inbox delivery is still periodic polling, not WebSocket real-time delivery.
-- Run `npm run db:push` after pulling the latest schema to add the message hidden flag and `direct_message_reports` table.
+- Message status progresses from Sent to Delivered when the recipient's inbox loads, then Read when they open the conversation. Delivery and read timestamps are persisted in PostgreSQL.
+- Inbox and thread updates still use periodic polling; this is not WebSocket or push-based real-time delivery. A managed realtime transport remains a separate infrastructure step.
+- Run `npm run db:push` after pulling the latest schema to add `delivered_at`, the message hidden flag, and `direct_message_reports` table.

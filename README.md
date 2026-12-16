@@ -154,3 +154,12 @@ For production, configure the same environment variables in the hosting provider
 - The review endpoint cannot mark entries as paid and does not initiate transfers. Payouts and payout requests remain disabled.
 - Admin review decisions are recorded in `admin_audit_logs`; actor identity, action, target record, reason, and timestamp are retained. The existing local demo controls are still not server-authoritative.
 - Run `npm run db:push` after pulling schema changes to create `admin_audit_logs`.
+
+
+## Creator Studio
+
+- Signed-in creators can open the private dashboard at `/studio` or from the workspace sidebar.
+- `GET /api/creator/studio` returns the current user's profile, aggregate follower counts, new followers over the last 7 and 30 days, battle totals, game XP totals, top games, and recent saved game plays.
+- The dashboard updates creator profile details through the authenticated `PUT /api/profile` endpoint. Username conflicts return HTTP 409 with a clear message.
+- Public profile visibility is controlled by the saved creator profile. Private dashboard metrics are never exposed by the studio endpoint; follower identities are not returned.
+- Performance figures are based on persisted follows, battle participation, and game-play records. XP remains non-cash game progression.

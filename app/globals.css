@@ -1345,3 +1345,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .notification-empty strong{color:#e6ecdf;font-size:13px}
 .notification-empty p{margin:0;color:#879181;line-height:1.6}
 @media(max-width:600px){.notification-centre-head{padding:12px;align-items:flex-start;flex-direction:column}.notification-item{padding:14px 12px;gap:9px}.notification-item>button{font-size:8px;padding:6px}.notification-item-icon{width:30px;height:30px}}
+
+
+.account-preferences-save{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:15px 17px;border:1px solid #303a2a;border-radius:10px;background:#141a12}
+.account-save-status{color:#929d89;font-size:11px}
+.account-save-status.success{color:#c8e995}
+.account-save-status.error{color:#f0a18e}
+.account-save-actions{display:flex;align-items:center;gap:8px}
+.account-reset-button,.account-save-button{padding:9px 13px;border-radius:7px;font-size:10px;font-weight:750;transition:background .18s,border-color .18s,opacity .18s}
+.account-reset-button{border:1px solid #394232;background:transparent;color:#aeb9a3}
+.account-save-button{border:1px solid #c7f36b;background:#c7f36b;color:#17200f}
+.account-reset-button:disabled,.account-save-button:disabled{opacity:.38;cursor:not-allowed}
+.account-save-button:not(:disabled):hover{background:#d7ff80}
+@media(max-width:600px){.account-preferences-save{align-items:stretch;flex-direction:column;padding:13px}.account-save-actions{width:100%}.account-save-actions button{flex:1}}

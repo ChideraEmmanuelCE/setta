@@ -184,3 +184,11 @@ For production, configure the same environment variables in the hosting provider
 - The announcement record and recipient notifications are written in one database transaction. The creator sees a private history with the recipient count.
 - This is in-app notification delivery only; push and email delivery are not configured. Announcements do not create public feed posts.
 - Run `npm run db:push` after pulling the latest schema to create the `creator_announcements` table.
+
+
+## Creator discovery
+
+- The workspace creator rail is backed by the public creator directory rather than seeded sample profiles.
+- `GET /api/creators/discover` searches public creator display names, usernames, and bios, supports category filtering, and returns follower counts with a bounded page size.
+- Follow state is resolved for the signed-in viewer and the response is private/no-store to prevent personalized data from entering shared caches.
+- Follow and unfollow actions use the existing authenticated creator follow endpoint. Private profiles are excluded from discovery results and category filters.

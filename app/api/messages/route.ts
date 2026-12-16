@@ -53,7 +53,8 @@ export async function POST(request: Request) {
   let [conversation] = await db.select().from(directConversations)
     .where(and(eq(directConversations.participantOneId, one), eq(directConversations.participantTwoId, two))).limit(1);
   if (!conversation) {
-    [conversation] = await db.insert(directConversations).values({ participantOneId: one, participantTwoId: two }).returning();
+    const [created] = await db.insert(directConversations).values({ participantOneId: one, participantTwoId: two }).onConflictDoNothing().returning();
+    conversation = created ?? (await db.select().from(directConversations).where(and(eq(directConversations.participantOneId, one), eq(directConversations.participantTwoId, two))).limit(1))[0];
   }
   const [saved] = await db.insert(directMessages).values({ conversationId: conversation.id, senderId: userId, body: message }).returning();
   await db.update(directConversations).set({ updatedAt: new Date() }).where(eq(directConversations.id, conversation.id));

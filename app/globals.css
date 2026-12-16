@@ -178,3 +178,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .fixture-more button{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:var(--accent);font-size:9px;font-weight:800}
 .sports-disclaimer{margin:9px 0 0;color:var(--muted);font-size:8px;line-height:1.6}
 @media(max-width:760px){.sport-category-grid{grid-template-columns:repeat(5,112px);overflow-x:auto;padding-bottom:5px;scroll-snap-type:x mandatory}.sport-category{height:84px;scroll-snap-align:start}.sport-category-copy{inset:auto 7px 7px;grid-template-columns:15px 1fr;column-gap:5px}.sport-category-copy b{font-size:9px}.sport-board-heading h3{font-size:19px}.sport-board-heading p{max-width:250px;font-size:8px}.preview-count{font-size:7px;padding:5px}.fixture-card{min-height:112px}.fixture-markets{gap:3px}.fixture-markets span{padding:3px 4px;font-size:6px}}
+
+/* Expanded sports lobby app prompt */
+.sport-app-prompt{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:12px;padding:17px 18px;border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--surface2)}
+.sport-app-prompt h4{margin:5px 0 4px;font:800 19px/.95 'Barlow Condensed';text-transform:uppercase}
+.sport-app-prompt p{max-width:440px;margin:0;color:var(--muted);font-size:9px;line-height:1.6}
+.sport-app-prompt button{height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 13px;border:0;border-radius:3px;background:var(--accent);color:#fff;font-size:9px;font-weight:800}
+.sport-app-prompt button:hover{background:var(--accent2)}
+@media(max-width:520px){.sport-app-prompt{align-items:flex-start;flex-direction:column;gap:11px;padding:14px}.sport-app-prompt h4{font-size:18px}.sport-app-prompt button{width:100%}}

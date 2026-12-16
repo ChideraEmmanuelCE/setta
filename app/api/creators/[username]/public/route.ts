@@ -101,6 +101,7 @@ export async function GET(_request: Request, { params }: Context) {
       ties,
       winRate: decidedMatches ? Math.round((wins / decidedMatches) * 100) : null,
       recentMatches,
+      progression,
     },
   }, { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=120" } });
 }

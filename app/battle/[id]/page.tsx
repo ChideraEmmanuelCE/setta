@@ -55,7 +55,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
         <div className="invite-orbit invite-orbit-b" />
         <div className="invite-content">
           <div className="invite-icon"><Swords size={25} /></div>
-          <div className="invite-kicker"><span /> YOU'VE BEEN CHALLENGED</div>
+          <div className="invite-kicker"><span /> YOU&apos;VE BEEN CHALLENGED</div>
           <h1>{battle ? <>{battle.title}<br/><em>is calling.</em></> : <>Your next<br /><em>showdown</em> starts here.</>}</h1>
           <p className="invite-description">{battle ? `${battle.game} · ${battle.format} · ${battle.durationMinutes} minutes. Join this open creator challenge from your Setta account.` : "A Setta creator has shared a battle invitation with you. Open the workspace to explore the community and prepare to join."}</p>
           <div className="invite-detail">

@@ -17,6 +17,7 @@ type CreatorProfile = {
   ties: number;
   winRate: number | null;
   recentMatches: { inviteCode: string; title: string; game: string; endedAt: string; outcome: string }[];
+  progression: { totalXp: number; roundsPlayed: number; bestRound: number; level: number; levelProgress: number; xpToNextLevel: number; achievements: { id: string; title: string; description: string; requirement: string; unlocked: boolean }[] };
 };
 
 export default function PublicCreatorPage({ params }: { params: Promise<{ username: string }> }) {
@@ -122,6 +123,12 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
           <div><span><Trophy size={13}/> WINS</span><strong>{creator.wins.toLocaleString()}</strong></div>
           <div><span>WIN RATE</span><strong>{creator.winRate === null ? "—" : `${creator.winRate}%`}</strong></div>
         </section>
+        <section className="public-creator-progression">
+          <div className="public-creator-section-head"><div><span>GAME PROGRESSION</span><h2>Level {creator.progression.level}</h2></div><strong>{creator.progression.totalXp.toLocaleString()} XP</strong></div>
+          <div className="creator-xp-track"><i style={{ width: `${creator.progression.levelProgress}%` }}/></div>
+          <div className="creator-xp-meta"><span>{creator.progression.levelProgress} / 100 XP to next level</span><span>{creator.progression.roundsPlayed.toLocaleString()} rounds played</span></div>
+          <div className="creator-achievement-grid">{creator.progression.achievements.map((achievement) => <div className={achievement.unlocked ? "creator-achievement unlocked" : "creator-achievement"} key={achievement.id}><span>{achievement.unlocked ? "UNLOCKED" : "LOCKED"}</span><strong>{achievement.title}</strong><small>{achievement.description}</small></div>)}</div>
+        </section>
         <section className="public-creator-record">
           <div className="public-creator-section-head"><div><span>RECENT ACTIVITY</span><h2>Match record</h2></div><small>{creator.ties} TIES</small></div>
           {creator.recentMatches.length ? creator.recentMatches.map((match) => <div className="public-creator-match" key={match.inviteCode}>
@@ -129,7 +136,7 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
             <span className={match.outcome === "WON" ? "won" : match.outcome === "TIED" ? "tied" : ""}>{match.outcome}</span>
           </div>) : <p className="public-creator-no-matches">No completed matches yet. The record will appear here after this creator finishes a battle.</p>}
         </section>
-        <p className="public-creator-note">Profile statistics are calculated from saved Setta activity. Only information marked public is shown.</p>
+        <p className="public-creator-note">Profile statistics and game progression are calculated from saved Setta activity. XP and achievements are non-cash game progress, not wallet tokens or creator earnings.</p>
       </>}
     </section>
     <footer className="public-creator-footer"><Link href="/workspace"><ArrowLeft size={13}/> Back to Setta</Link><span>PLAY THE MOMENT. PLAY RESPONSIBLY.</span></footer>

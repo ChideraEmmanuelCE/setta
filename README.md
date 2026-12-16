@@ -91,3 +91,11 @@ For production, configure the same environment variables in the hosting provider
 
 
 - Completed entries in Battle history now open the public shareable result page; open and live entries continue to link to their battle room.
+
+
+## Public creator profiles
+
+- Public creator profiles are available at `/creator/[username]` and can be shared from the profile page.
+- The public profile API returns only profiles explicitly marked public; private or missing profiles return not found.
+- Follower totals come from the follows table. Match counts, wins, ties, and win rate are derived from completed battles and persisted round scores. A win rate is withheld until there is a decided match.
+- The profile includes a small recent-match record. It does not expose email addresses, account IDs, room chat, or private profile data.

@@ -900,3 +900,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .payout-readiness-panel button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:760px){.earnings-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.earnings-status-banner{align-items:flex-start;padding:12px}.earnings-status-pill{font-size:6px}.earnings-ledger-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.earnings-ledger-row>strong{grid-column:2;grid-row:1}.earnings-ledger-row>span{grid-column:1;grid-row:2;width:max-content}.payout-readiness-panel{align-items:flex-start;flex-direction:column}.earnings-summary-grid article{padding:12px}.earnings-summary-grid article>strong{font-size:17px}}
+
+
+/* Server-authorized creator earnings review */
+.admin-review-section{margin:0 0 17px;padding:18px;border:1px solid #34412f;border-radius:8px;background:#141a13}
+.admin-review-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:15px}
+.admin-review-heading .admin-overline{color:#a0b18f}
+.admin-review-heading h3{margin:6px 0;color:#e7eee1;font:600 17px 'Space Grotesk'}
+.admin-review-heading p{margin:0;color:#89967f;font-size:9px;line-height:1.6}
+.admin-review-empty{padding:23px 12px;border:1px dashed #35412f;border-radius:6px;color:#89967f;font-size:10px;line-height:1.7;text-align:center}
+.admin-review-empty code{color:#c7f36b}
+.admin-review-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.85fr);gap:18px;padding:15px 0;border-top:1px solid #30392b}
+.admin-review-entry{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.admin-review-entry>strong{color:#e7eee1;font-size:12px}
+.admin-review-entry>small{color:#89967f;font-size:8px;text-transform:capitalize}
+.admin-review-entry>b{margin-top:3px;color:#c7f36b;font:600 17px 'Space Grotesk'}
+.admin-review-entry>p{margin:0;color:#a2ad99;font-size:9px;line-height:1.5}
+.admin-review-entry>time{color:#75816d;font-size:8px}
+.admin-review-actions{display:flex;flex-direction:column;justify-content:center;gap:9px}
+.admin-review-actions input{width:100%;min-height:36px;padding:9px 10px;border:1px solid #384432;border-radius:5px;background:#0f140f;color:#e7eee1;font:inherit;font-size:9px;outline:none}
+.admin-review-actions input:focus{border-color:#9ebd68}
+.admin-review-actions>div{display:flex;flex-wrap:wrap;gap:7px}
+.admin-review-actions button{min-height:32px;padding:7px 10px;border:1px solid #495b3b;border-radius:5px;background:#202b1b;color:#c7f36b;font-size:8px;font-weight:800;cursor:pointer}
+.admin-review-actions .admin-review-hold{border-color:#625333;background:#292316;color:#d7b76f}
+.admin-review-actions button:disabled{opacity:.45;cursor:wait}
+@media(max-width:640px){.admin-review-section{padding:14px}.admin-review-row{grid-template-columns:1fr;gap:12px}.admin-review-actions>div button{flex:1}}

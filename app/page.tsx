@@ -9,6 +9,11 @@ const flags = {
   uk: "https://flagcdn.com/w80/gb.png",
   ghana: "https://flagcdn.com/w80/gh.png",
   usa: "https://flagcdn.com/w80/us.png",
+  southAfrica: "https://flagcdn.com/w80/za.png", brazil: "https://flagcdn.com/w80/br.png", argentina: "https://flagcdn.com/w80/ar.png",
+  france: "https://flagcdn.com/w80/fr.png", germany: "https://flagcdn.com/w80/de.png", spain: "https://flagcdn.com/w80/es.png", portugal: "https://flagcdn.com/w80/pt.png",
+  japan: "https://flagcdn.com/w80/jp.png", korea: "https://flagcdn.com/w80/kr.png", canada: "https://flagcdn.com/w80/ca.png",
+  senegal: "https://flagcdn.com/w80/sn.png", morocco: "https://flagcdn.com/w80/ma.png", italy: "https://flagcdn.com/w80/it.png", netherlands: "https://flagcdn.com/w80/nl.png",
+  australia: "https://flagcdn.com/w80/au.png", newZealand: "https://flagcdn.com/w80/nz.png",
 };
 
 const sportCategories = [
@@ -22,7 +27,7 @@ const sportCategories = [
 {name:"Volleyball",key:"VOLLEYBALL",image:"https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=700&q=85",Icon:Volleyball,markets:["Match winner","Set winner","Total sets","Set handicap","Total points","1st set winner","Correct score","Race to 15","Race to 25","Straight sets"]},
 {name:"Table Tennis",key:"TABLE TENNIS",image:"https://images.unsplash.com/photo-1611251135345-18c56206b863?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Game winner","Total games","Game handicap","1st game winner","Correct score","Race to 5","Race to 11","Straight games","Total points"]},
 {name:"Baseball",key:"BASEBALL",image:"https://images.unsplash.com/photo-1508344928928-7165b0d6c4c5?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Run line","Total runs","1st 5 innings","Team total","First team to score","Winning margin","Total home runs","Extra innings yes/no","Correct score"]}];
-const matchupPool=[["Nigeria","United Kingdom",flags.nigeria,flags.uk],["Ghana","South Africa",flags.ghana,flags.usa],["Brazil","Argentina",flags.usa,flags.nigeria],["France","Germany",flags.uk,flags.ghana],["Spain","Portugal",flags.uk,flags.usa],["Japan","South Korea",flags.usa,flags.uk],["Canada","United States",flags.uk,flags.usa],["Senegal","Morocco",flags.ghana,flags.nigeria],["Italy","Netherlands",flags.uk,flags.ghana],["Australia","New Zealand",flags.usa,flags.uk]];
+const matchupPool=[["Nigeria","United Kingdom",flags.nigeria,flags.uk],["Ghana","South Africa",flags.ghana,flags.southAfrica],["Brazil","Argentina",flags.brazil,flags.argentina],["France","Germany",flags.france,flags.germany],["Spain","Portugal",flags.spain,flags.portugal],["Japan","South Korea",flags.japan,flags.korea],["Canada","United States",flags.canada,flags.usa],["Senegal","Morocco",flags.senegal,flags.morocco],["Italy","Netherlands",flags.italy,flags.netherlands],["Australia","New Zealand",flags.australia,flags.newZealand]];
 const fixtures=sportCategories.flatMap(sport=>matchupPool.map((pair,index)=>({league:"SETTA "+sport.key+" SERIES",sport:sport.key,time:index<3?"FEATURED CHALLENGE":"COMMUNITY PREVIEW",home:pair[0],away:pair[1],homeFlag:pair[2],awayFlag:pair[3],score:"VS",label:"Community challenge preview",people:"Open challenge",image:sport.image,markets:sport.markets,id:sport.key+"-"+index})));
 
 const games = [

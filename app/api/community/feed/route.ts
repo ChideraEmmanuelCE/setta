@@ -1,16 +1,22 @@
 import { NextResponse } from "next/server";
-import { and, count, desc, eq, gte, inArray, isNull, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull, lt, or } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { creatorPostReactions, creatorPosts, follows, profiles, userPreferences } from "@/lib/db/schema";
+import { creatorPostComments, creatorPostReactions, creatorPosts, follows, profiles, userPreferences } from "@/lib/db/schema";
 
 const postSchema = z.object({ body: z.string().trim().min(1).max(500) });
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to view your community feed." }, { status: 401 });
   if (!db) return NextResponse.json({ error: "Community feed is unavailable." }, { status: 503 });
+
+  const params = new URL(request.url).searchParams;
+  const cursorParts = (params.get("before") || "").split("|");
+  const cursorDate = cursorParts.length === 2 ? new Date(cursorParts[0]) : null;
+  const cursorId = cursorParts[1];
+  const validCursor = cursorDate && !Number.isNaN(cursorDate.getTime()) && /^[0-9a-f-]{36}$/i.test(cursorId || "") ? cursorDate : null;
 
   const followed = await db.select({ userId: follows.creatorId }).from(follows)
     .innerJoin(profiles, eq(profiles.userId, follows.creatorId))
@@ -33,20 +39,28 @@ export async function GET() {
       inArray(creatorPosts.authorId, authorIds),
       eq(profiles.isPublic, true),
       or(eq(userPreferences.activityVisible, true), isNull(userPreferences.userId)),
+      validCursor ? or(lt(creatorPosts.createdAt, validCursor), and(eq(creatorPosts.createdAt, validCursor), lt(creatorPosts.id, cursorId!))) : undefined,
     ))
     .groupBy(creatorPosts.id, profiles.userId)
-    .orderBy(desc(creatorPosts.createdAt)).limit(40) : [];
+    .orderBy(desc(creatorPosts.createdAt), desc(creatorPosts.id)).limit(41) : [];
+  const hasMore = posts.length > 40;
+  const pagePosts = posts.slice(0, 40);
 
-  const postIds = posts.map((post) => post.id);
-  const viewerReactions = postIds.length ? await db.select({ postId: creatorPostReactions.postId })
-    .from(creatorPostReactions).where(and(
-      eq(creatorPostReactions.userId, session.user.id),
-      inArray(creatorPostReactions.postId, postIds),
-    )) : [];
+  const postIds = pagePosts.map((post) => post.id);
+  const [commentCounts, viewerReactions] = postIds.length ? await Promise.all([
+    db.select({ postId: creatorPostComments.postId, value: count() }).from(creatorPostComments)
+      .where(inArray(creatorPostComments.postId, postIds)).groupBy(creatorPostComments.postId),
+    db.select({ postId: creatorPostReactions.postId }).from(creatorPostReactions).where(and(
+      eq(creatorPostReactions.userId, session.user.id), inArray(creatorPostReactions.postId, postIds),
+    )),
+  ]) : [[], []];
   const reacted = new Set(viewerReactions.map((item) => item.postId));
+  const commentCountByPost = new Map(commentCounts.map((item) => [item.postId, item.value]));
 
   return NextResponse.json({
-    posts: posts.map((post) => ({ ...post, reactionCount: Number(post.reactionCount), isReacted: reacted.has(post.id) })),
+    posts: pagePosts.map((post) => ({ ...post, reactionCount: Number(post.reactionCount), commentCount: commentCountByPost.get(post.id) ?? 0, isReacted: reacted.has(post.id) })),
+    hasMore,
+    nextCursor: hasMore && pagePosts.length ? `${pagePosts[pagePosts.length - 1].createdAt.toISOString()}|${pagePosts[pagePosts.length - 1].id}` : null,
   }, { headers: { "Cache-Control": "private, no-store" } });
 }
 

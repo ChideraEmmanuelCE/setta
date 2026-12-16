@@ -1,0 +1,97 @@
+import { NextResponse } from "next/server";
+import { count, desc, eq, inArray, sum } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { battleParticipants, battleRounds, battles, follows, profiles } from "@/lib/db/schema";
+
+type Context = { params: Promise<{ username: string }> };
+
+export async function GET(_request: Request, { params }: Context) {
+  if (!db) return NextResponse.json({ error: "Creator profiles are temporarily unavailable." }, { status: 503 });
+  const { username } = await params;
+  const [profile] = await db.select({
+    userId: profiles.userId,
+    username: profiles.username,
+    displayName: profiles.displayName,
+    bio: profiles.bio,
+    category: profiles.category,
+    location: profiles.location,
+    createdAt: profiles.createdAt,
+  }).from(profiles).where(eq(profiles.username, username.toLowerCase())).limit(1);
+
+  if (!profile) return NextResponse.json({ error: "Creator not found." }, { status: 404 });
+  const [visibility] = await db.select({ isPublic: profiles.isPublic }).from(profiles).where(eq(profiles.userId, profile.userId)).limit(1);
+  if (!visibility?.isPublic) return NextResponse.json({ error: "This creator profile is private." }, { status: 404 });
+
+  const [followerRow] = await db.select({ value: count() }).from(follows).where(eq(follows.creatorId, profile.userId));
+  const completed = await db.select({
+    id: battles.id,
+    inviteCode: battles.inviteCode,
+    title: battles.title,
+    game: battles.game,
+    endedAt: battles.endsAt,
+  }).from(battleParticipants)
+    .innerJoin(battles, eq(battles.id, battleParticipants.battleId))
+    .where(eq(battleParticipants.userId, profile.userId))
+    .orderBy(desc(battles.endsAt))
+    .limit(100);
+
+  const completedBattles = completed.filter((battle) => battle.endedAt !== null);
+  const battleIds = completedBattles.map((battle) => battle.id);
+  const scoreRows = battleIds.length ? await db.select({
+    battleId: battleRounds.battleId,
+    userId: battleRounds.userId,
+    points: sum(battleRounds.points),
+  }).from(battleRounds).where(inArray(battleRounds.battleId, battleIds))
+    .groupBy(battleRounds.battleId, battleRounds.userId) : [];
+
+  let wins = 0;
+  let ties = 0;
+  const recentMatches = completedBattles.slice(0, 5).map((battle) => {
+    const scores = scoreRows.filter((row) => row.battleId === battle.id)
+      .map((row) => ({ userId: row.userId, points: Number(row.points ?? 0) }));
+    const highest = Math.max(0, ...scores.map((row) => row.points));
+    const leaders = highest > 0 ? scores.filter((row) => row.points === highest) : [];
+    const isWinner = leaders.some((row) => row.userId === profile.userId);
+    const isTie = leaders.length > 1 && isWinner;
+    if (isWinner && !isTie) wins += 1;
+    if (isTie) ties += 1;
+    return {
+      inviteCode: battle.inviteCode,
+      title: battle.title,
+      game: battle.game,
+      endedAt: battle.endedAt,
+      outcome: !leaders.length ? "NO SCORE" : isTie ? "TIED" : isWinner ? "WON" : "PLAYED",
+    };
+  });
+
+  // Calculate the full record from the same persisted score rows, not just the recent preview.
+  const outcomes = completedBattles.map((battle) => {
+    const scores = scoreRows.filter((row) => row.battleId === battle.id)
+      .map((row) => ({ userId: row.userId, points: Number(row.points ?? 0) }));
+    const highest = Math.max(0, ...scores.map((row) => row.points));
+    const leaders = highest > 0 ? scores.filter((row) => row.points === highest) : [];
+    return leaders.some((row) => row.userId === profile.userId)
+      ? leaders.length > 1 ? "TIED" : "WON"
+      : "PLAYED";
+  });
+  wins = outcomes.filter((outcome) => outcome === "WON").length;
+  ties = outcomes.filter((outcome) => outcome === "TIED").length;
+  const decidedMatches = outcomes.filter((outcome) => outcome === "WON" || outcome === "PLAYED").length;
+
+  return NextResponse.json({
+    creator: {
+      username: profile.username,
+      displayName: profile.displayName,
+      bio: profile.bio,
+      category: profile.category,
+      location: profile.location,
+      joinedAt: profile.createdAt,
+      followerCount: followerRow.value,
+      battlesPlayed: completedBattles.length,
+      wins,
+      ties,
+      winRate: decidedMatches ? Math.round((wins / decidedMatches) * 100) : null,
+      recentMatches,
+    },
+  }, { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=120" } });
+}

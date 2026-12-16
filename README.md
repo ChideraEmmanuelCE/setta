@@ -192,3 +192,6 @@ For production, configure the same environment variables in the hosting provider
 - `GET /api/creators/discover` searches public creator display names, usernames, and bios, supports category filtering, and returns follower counts with a bounded page size.
 - Follow state is resolved for the signed-in viewer and the response is private/no-store to prevent personalized data from entering shared caches.
 - Follow and unfollow actions use the existing authenticated creator follow endpoint. Private profiles are excluded from discovery results and category filters.
+
+
+- Public creator profiles include a related-creators section sourced from the same public directory, filtered to the profile's category and excluding the profile being viewed. Recommendations link to public profiles and use current follower totals; if the category has no other public creators, the page shows an honest empty state.

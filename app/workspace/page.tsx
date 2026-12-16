@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { Activity, ArrowDownLeft, ArrowUpRight, Bell, Check, CheckCircle2, ChevronRight, CircleHelp, Clock3, Copy, Gamepad2, Home, History, MapPin, Menu, Plus, Search, Settings2, ShieldCheck, Swords, Trophy, UserPlus, Users, Wallet, X, Zap, ChartNoAxesCombined } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowUpRight, Bell, Check, CheckCircle2, ChevronRight, CircleHelp, Clock3, Copy, Gamepad2, Home, History, MapPin, Menu, Plus, Search, Settings2, ShieldCheck, Swords, Trophy, UserPlus, Users, Wallet, X, Zap, BarChart3 } from "lucide-react";
 
 type Creator = {name:string;handle:string;tag:string;followers:string;initials:string;tone:string;category:string;bio:string;recent:string[]};
 const creators:Creator[] = [
@@ -153,7 +153,7 @@ export default function HomePage(){
  },[authStatus]);
  const toggleFollow=(name:string)=>setFollowed(v=>v.includes(name)?v.filter(x=>x!==name):[...v,name]);
  const toast=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(""),2600)};
- const nav=[{name:"Overview",icon:Home},{name:"Analytics",icon:ChartNoAxesCombined},{name:"Live battles",icon:Swords},{name:"Battle history",icon:History},{name:"Mini-games",icon:Gamepad2},{name:"Leaderboard",icon:Trophy},{name:"Admin panel",icon:Settings2}];
+ const nav=[{name:"Overview",icon:Home},{name:"Analytics",icon:BarChart3},{name:"Live battles",icon:Swords},{name:"Battle history",icon:History},{name:"Mini-games",icon:Gamepad2},{name:"Leaderboard",icon:Trophy},{name:"Admin panel",icon:Settings2}];
  const visibleBattles=useMemo(()=>battles.filter(b=>(filter==="All"||b.status===filter.toUpperCase())&&(b.title+" "+b.a+" "+b.b).toLowerCase().includes(search.toLowerCase())),[battles,filter,search]);
  const openCreate=()=>{if(!battleAccess){toast("New battle drafts are disabled in the admin controls.");return}setTitle("");setInvite("");setBattleGame("Even or Odd");setBattleFormat("1 vs 1");setModal("create")};
  const createBattle=async()=>{if(!title.trim()){toast("Add a title for your battle first.");return}let id="ST-"+Math.floor(2100+Math.random()*7000);let link="";let battle:Battle={id,title:title.trim(),a:creator.trim()||"You",b:"Waiting for opponent",status:"UPCOMING",category:battleGame.toUpperCase(),format:battleFormat,viewers:0,scoreA:0,scoreB:0,duration,invite:""};if(authStatus==="authenticated"){try{const response=await fetch("/api/battles",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:title.trim(),game:battleGame,format:battleFormat,durationMinutes:parseInt(duration,10)})});const payload=await response.json();if(!response.ok){toast(payload.error||"Could not create battle.");return}id=payload.battle.inviteCode;battle={...battle,id,duration:payload.battle.durationMinutes+" minutes"};}catch{toast("Battle service is unavailable. Try again.");return}}else{toast("Preview battle created locally. Sign in to save it to Setta.");}link=window.location.origin+"/battle/"+id;battle.invite=link;setBattles(v=>[battle,...v]);setInvite(link);setActivity(v=>[`You created “${title.trim()}” (${id}).`,...v]);setTab("Live battles");setModal("created")};

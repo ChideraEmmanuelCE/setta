@@ -54,6 +54,7 @@ export async function GET(_request: Request, { params }: Context) {
     joinedAt: battleParticipants.joinedAt,
     displayName: profiles.displayName,
     username: profiles.username,
+    isPublic: profiles.isPublic,
   }).from(battleParticipants)
     .leftJoin(profiles, eq(battleParticipants.userId, profiles.userId))
     .where(eq(battleParticipants.battleId, battle.id))
@@ -92,13 +93,13 @@ export async function GET(_request: Request, { params }: Context) {
   const rounds = await db.select({
     id: battleRounds.id, game: battleRounds.game, selection: battleRounds.selection,
     outcome: battleRounds.outcome, points: battleRounds.points, createdAt: battleRounds.createdAt,
-    displayName: profiles.displayName, username: profiles.username,
+    displayName: profiles.displayName, username: profiles.username, isPublic: profiles.isPublic,
   }).from(battleRounds).leftJoin(profiles, eq(battleRounds.userId, profiles.userId))
     .where(eq(battleRounds.battleId, battle.id)).orderBy(desc(battleRounds.createdAt)).limit(40);
   const totals = await db.select({ userId: battleRounds.userId, points: sum(battleRounds.points) })
     .from(battleRounds).where(eq(battleRounds.battleId, battle.id)).groupBy(battleRounds.userId);
   const scores = participants.map((participant) => ({
-    username: participant.username, displayName: participant.displayName,
+    username: participant.isPublic ? participant.username : null, displayName: participant.displayName,
     points: Number(totals.find((total) => total.userId === participant.userId)?.points ?? 0),
   }));
 
@@ -120,7 +121,7 @@ export async function GET(_request: Request, { params }: Context) {
   const [resolvedRoundCount] = await db.select({ value: count() }).from(battleRoundSessions)
     .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")));
   const matchSummary = battle.status === "COMPLETED" ? {
-    winnerNames: leaders.map((leader) => leader.displayName || leader.username || "Setta player"),
+    winnerNames: leaders.map((leader) => leader.displayName || (leader.username && leader.username) || "Setta player"),
     winningScore: highestScore,
     isTie: leaders.length > 1,
     hasWinner: leaders.length > 0,
@@ -129,8 +130,8 @@ export async function GET(_request: Request, { params }: Context) {
   } : null;
 
   const { hostId, ...publicBattle } = battle;
-  const safeParticipants = participants.map(({ userId, lastSeenAt, ...participant }) => ({ ...participant, isHost: userId === hostId, presence: Date.now() - lastSeenAt.getTime() < 45_000 ? "ONLINE" : "AWAY" }));
-  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.reverse(), activeRound: roundState, latestResolvedRound: latestResolvedRound ?? null, matchSummary, events: events.reverse() });
+  const safeParticipants = participants.map(({ userId, lastSeenAt, isPublic, ...participant }) => ({ ...participant, username: isPublic ? participant.username : null, isHost: userId === hostId, presence: Date.now() - lastSeenAt.getTime() < 45_000 ? "ONLINE" : "AWAY" }));
+  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.map(({ username, isPublic, ...round }) => ({ ...round, username: isPublic ? username : null })).reverse(), activeRound: roundState, latestResolvedRound: latestResolvedRound ?? null, matchSummary, events: events.reverse() });
 }
 
 export async function POST(request: Request, { params }: Context) {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, isNull, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -28,6 +28,13 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ error: "Announcement service is unavailable." }, { status: 503 });
   const parsed = announcementSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Add a title and message (up to 240 characters)." }, { status: 400 });
+
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  const [recentSends] = await db.select({ value: count() }).from(creatorAnnouncements)
+    .where(and(eq(creatorAnnouncements.creatorId, session.user.id), gte(creatorAnnouncements.createdAt, oneHourAgo)));
+  if (recentSends.value >= 3) {
+    return NextResponse.json({ error: "You have reached the limit of 3 announcements per hour. Try again later." }, { status: 429 });
+  }
 
   const [profile] = await db.select({ username: profiles.username, displayName: profiles.displayName, isPublic: profiles.isPublic })
     .from(profiles).where(eq(profiles.userId, session.user.id)).limit(1);

@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowUpRight, Heart, MessageCircle, RefreshCw, Send, Share2,
 
 type FeedPost = {
   id:string; body:string; createdAt:string; authorId:string; username:string;
-  displayName:string; category:string; reactionCount:number; isReacted:boolean;
+  displayName:string; category:string; reactionCount:number; commentCount:number; isReacted:boolean;
 };
 type FeedComment = {id:string;body:string;createdAt:string;displayName:string};
 
@@ -15,7 +15,7 @@ export default function CommunityPage(){
   const {data:session,status}=useSession();
   const [posts,setPosts]=useState<FeedPost[]>([]);
   const [body,setBody]=useState("");
-  const [loading,setLoading]=useState(true);
+  const [loading,setLoading]=useState(true);\n  const [nextCursor,setNextCursor]=useState<string|null>(null);\n  const [hasMore,setHasMore]=useState(false);\n  const [loadingMore,setLoadingMore]=useState(false);
   const [sending,setSending]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
@@ -32,11 +32,23 @@ export default function CommunityPage(){
       const response=await fetch("/api/community/feed",{cache:"no-store"});
       const payload=await response.json();
       if(!response.ok)throw new Error(payload.error||"Community feed could not load.");
-      setPosts(Array.isArray(payload.posts)?payload.posts:[]);
+      setPosts(Array.isArray(payload.posts)?payload.posts:[]);setNextCursor(payload.nextCursor||null);setHasMore(Boolean(payload.hasMore));
     }catch(reason){setError(reason instanceof Error?reason.message:"Community feed could not load.");}
     finally{setLoading(false)}
   },[status]);
   useEffect(()=>{void loadFeed()},[loadFeed]);
+
+  const loadMore=async()=>{
+    if(!nextCursor||loadingMore)return;setLoadingMore(true);
+    try{
+      const response=await fetch("/api/community/feed?before="+encodeURIComponent(nextCursor),{cache:"no-store"});
+      const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Older updates could not load.");
+      const older=Array.isArray(payload.posts)?payload.posts as FeedPost[]:[];
+      setPosts(current=>{const ids=new Set(current.map(post=>post.id));return [...current,...older.filter(post=>!ids.has(post.id))]});
+      setNextCursor(payload.nextCursor||null);setHasMore(Boolean(payload.hasMore));
+    }catch(reason){setError(reason instanceof Error?reason.message:"Older updates could not load.");}
+    finally{setLoadingMore(false)}
+  };
 
   const publish=async(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();if(!body.trim())return;
@@ -124,7 +136,7 @@ export default function CommunityPage(){
           <p className="community-post-body">{post.body}</p>
           <div className="community-post-actions"><button className={post.isReacted?"is-liked":""} onClick={()=>void toggleReaction(post)} disabled={busyReaction===post.id}><Heart size={15} fill={post.isReacted?"currentColor":"none"}/>{post.reactionCount.toLocaleString()} <span>Like</span></button><button onClick={()=>void toggleComments(post.id)}><MessageCircle size={15}/><span>{commentPost===post.id?"Hide comments":"Comments"}</span></button><button onClick={()=>void share(post)}><Share2 size={15}/><span>Share</span></button>{post.authorId===session?.user?.id&&<button className="community-delete" onClick={()=>void deletePost(post.id)}><Trash2 size={14}/><span>Delete</span></button>}</div>
           {commentPost===post.id&&<div className="community-comments"><div className="community-comments-list">{(comments[post.id]||[]).map(comment=><div className="community-comment" key={comment.id}><strong>{comment.displayName}</strong><p>{comment.body}</p><small>{new Date(comment.createdAt).toLocaleString()}</small></div>)}{(comments[post.id]||[]).length===0&&<small className="community-no-comments">No comments yet. Start the conversation.</small>}</div><form onSubmit={event=>void sendComment(post.id,event)}><input value={commentDrafts[post.id]||""} onChange={event=>setCommentDrafts(current=>({...current,[post.id]:event.target.value}))} maxLength={300} placeholder="Write a comment…" aria-label="Write a comment"/><button type="submit" disabled={commentBusy===post.id||!(commentDrafts[post.id]||"").trim()}><Send size={14}/></button></form></div>}
-        </article>)}</div>}
+        </article>)}</div>}{!loading&&posts.length>0&&hasMore&&<button className="community-load-more" onClick={()=>void loadMore()} disabled={loadingMore}>{loadingMore?"Loading older updates…":"Load older updates"} <ArrowUpRight size={14}/></button>}
       </section>
       <aside className="community-aside"><div><span>STAY IN THE LOOP</span><h2>Follow creators you care about.</h2><p>Your feed only includes updates from public creators you follow, plus your own posts.</p><Link href="/workspace">Explore creators <ArrowUpRight size={14}/></Link></div><div><span>YOUR PRIVACY</span><p>Creators who hide activity or switch their profile private are removed from the feed. Posts, likes and comments are only available to the author and their followers.</p><Link href="/studio">Manage creator profile <ArrowUpRight size={14}/></Link></div></aside>
     </div>

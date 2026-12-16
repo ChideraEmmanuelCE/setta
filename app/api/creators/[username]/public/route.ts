@@ -71,6 +71,7 @@ export async function GET(_request: Request, { params }: Context) {
       .map((row) => ({ userId: row.userId, points: Number(row.points ?? 0) }));
     const highest = Math.max(0, ...scores.map((row) => row.points));
     const leaders = highest > 0 ? scores.filter((row) => row.points === highest) : [];
+    if (!leaders.length) return "NO SCORE";
     return leaders.some((row) => row.userId === profile.userId)
       ? leaders.length > 1 ? "TIED" : "WON"
       : "PLAYED";

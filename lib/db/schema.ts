@@ -264,8 +264,19 @@ export const directMessages = pgTable("direct_messages", {
   senderId: text("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   body: varchar("body", { length: 2000 }).notNull(),
   readAt: timestamp("read_at", { withTimezone: true }),
+  isHidden: boolean("is_hidden").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const directMessageReports = pgTable("direct_message_reports", {
+  messageId: uuid("message_id").notNull().references(() => directMessages.id, { onDelete: "cascade" }),
+  reporterId: text("reporter_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  reason: varchar("reason", { length: 24 }).notNull(),
+  details: varchar("details", { length: 240 }),
+  status: varchar("status", { length: 16 }).notNull().default("OPEN"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+}, (t) => [primaryKey({ columns: [t.messageId, t.reporterId] })]);
 
 export const userBlocks = pgTable("user_blocks", {
   blockerId: text("blocker_id").notNull().references(() => users.id, { onDelete: "cascade" }),

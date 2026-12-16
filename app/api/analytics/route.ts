@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, eq, gte } from "drizzle-orm";
+import { and, desc, eq, gte } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { battleParticipants, battles, gamePlays } from "@/lib/db/schema";
@@ -26,7 +26,7 @@ export async function GET() {
       outcome: gamePlays.outcome,
       createdAt: gamePlays.createdAt,
     }).from(gamePlays)
-      .where(eq(gamePlays.userId, session.user.id))
+      .where(and(eq(gamePlays.userId, session.user.id), gte(gamePlays.createdAt, since)))
       .orderBy(desc(gamePlays.createdAt))
       .limit(500),
     db.select({
@@ -38,13 +38,13 @@ export async function GET() {
       joinedAt: battleParticipants.joinedAt,
     }).from(battleParticipants)
       .innerJoin(battles, eq(battles.id, battleParticipants.battleId))
-      .where(eq(battleParticipants.userId, session.user.id))
+      .where(and(eq(battleParticipants.userId, session.user.id), gte(battleParticipants.joinedAt, since)))
       .orderBy(desc(battleParticipants.joinedAt))
-      .limit(100),
+      .limit(500),
   ]);
 
-  const recentPlays = plays.filter((play) => new Date(play.createdAt) >= since);
-  const recentBattles = joinedBattles.filter((battle) => new Date(battle.joinedAt) >= since);
+  const recentPlays = plays;
+  const recentBattles = joinedBattles;
   const daily = Array.from({ length: 14 }, (_, index) => {
     const day = new Date(now);
     day.setUTCHours(0, 0, 0, 0);

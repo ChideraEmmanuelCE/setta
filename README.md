@@ -164,3 +164,4 @@ For production, configure the same environment variables in the hosting provider
 - The audience panel includes a seven-day follower acquisition chart, based on the UTC date of each saved follow. It reports new follows, not net follower growth after unfollows.
 - Public profile visibility is controlled by the saved creator profile. Private dashboard metrics are never exposed by the studio endpoint; follower identities are not returned.
 - Performance figures are based on persisted follows, battle participation, and game-play records. XP remains non-cash game progression.
+- Studio insights include a seven-day daily follower-acquisition trend, top games, recent game plays, and links to the creator's latest completed public match results.

@@ -66,5 +66,5 @@ export async function GET(request: NextRequest) {
     categories: ["All", ...categoryRows.map((row) => row.category)],
     nextOffset: offset + creators.length,
     hasMore,
-  }, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }

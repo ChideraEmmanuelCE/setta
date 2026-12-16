@@ -13,6 +13,7 @@ const flags = {
 const fixtures = [
   { league: "SETTA COMMUNITY CUP", sport: "FOOTBALL", time: "FEATURED CHALLENGE", home: "Nigeria", away: "United Kingdom", homeFlag: flags.nigeria, awayFlag: flags.uk, score: "VS", label: "Community challenge preview", people: "Creator teams", image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1000&q=85" },
   { league: "SETTA COURT SERIES", sport: "BASKETBALL", time: "UPCOMING CHALLENGE", home: "Lagos", away: "London", homeFlag: flags.nigeria, awayFlag: flags.uk, score: "VS", label: "Creator challenge preview", people: "Open challenge", image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1000&q=85" },
+  { league: "SETTA TENNIS OPEN", sport: "TENNIS", time: "FEATURED CHALLENGE", home: "Nigeria", away: "Ghana", homeFlag: flags.nigeria, awayFlag: flags.ghana, score: "VS", label: "Community challenge preview", people: "Open challenge", image: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=1000&q=85" },
 ];
 
 const games = [
@@ -37,6 +38,7 @@ export default function LandingPage() {
   const appStoreUrl = process.env.NEXT_PUBLIC_APP_STORE_URL;
   const playStoreUrl = process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL;
   const openApp = () => setShowDownload(true);
+  const visibleFixtures = activeSport === "All" ? fixtures : fixtures.filter(f => f.sport.toLowerCase() === activeSport.toLowerCase());
 
   return (
     <main className={"setta-app " + theme}>
@@ -87,17 +89,17 @@ export default function LandingPage() {
 
           <section className="hero-feature">
             <div className="hero-photo" style={{backgroundImage:"linear-gradient(90deg,rgba(8,9,11,.94) 0%,rgba(8,9,11,.72) 42%,rgba(8,9,11,.06) 100%),url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1600&q=90')"}}/>
-            <div className="hero-copy"><div className="hero-kicker"><span className="red-pin"/> SETTA GAME CENTRE</div><h2>CHECK THE<br/><span>LIVE GAMES.</span></h2><p>Find active challenges, follow the action and see what is coming up across Setta.</p>
-              <div className="hero-live-meta"><span className="live-indicator"/> LIVE GAME CENTRE <span className="hero-meta-divider"/> SPORTS · BATTLES · QUICK GAMES</div>
-              <button onClick={openApp} className="hero-button">Open live games <span>↗</span></button>
+            <div className="hero-copy"><div className="hero-kicker"><span className="red-pin"/> SETTA GAME CENTRE</div><h2>FIND YOUR<br/><span>NEXT GAME.</span></h2><p>Discover featured challenges, explore creator battles and see what is coming up across Setta.</p>
+              <div className="hero-live-meta">GAME CENTRE <span className="hero-meta-divider"/> SPORTS · BATTLES · QUICK GAMES</div>
+              <button onClick={openApp} className="hero-button">Explore games <span>↗</span></button>
             </div>
             <div className="hero-tag">YOUR GAME. YOUR COMMUNITY. <span>SETTA</span></div>
           </section>
 
           <section className="section-block">
-            <div className="section-heading"><div><div className="eyebrow">FOLLOW THE ACTION</div><h2>Live games & challenges</h2></div><button onClick={openApp}>View live centre <span>→</span></button></div>
-            <div className="sport-tabs"><span className="live-tab-label"><span className="live-indicator"/> LIVE CENTRE</span>{["All","Football","Basketball","Tennis"].map(s => <button key={s} className={activeSport===s?"sport-tab-selected":""} onClick={() => s==="All" ? setActiveSport(s) : (setActiveSport(s),openApp())}>{s}</button>)}</div>
-            <div className="fixture-list">{fixtures.map((f,i)=><article className="fixture-card" key={f.league}>
+            <div className="section-heading"><div><div className="eyebrow">FOLLOW THE ACTION</div><h2>Games & challenges</h2></div><button onClick={openApp}>View all games <span>→</span></button></div>
+            <div className="sport-tabs"><span className="live-tab-label">GAME CENTRE</span>{["All","Football","Basketball","Tennis"].map(s => <button key={s} className={activeSport===s?"sport-tab-selected":""} onClick={() => setActiveSport(s)}>{s}</button>)}</div>
+            <div className="fixture-list">{visibleFixtures.map((f)=><article className="fixture-card" key={f.league}>
               <div className="fixture-image" style={{backgroundImage:"url('"+f.image+"')"}}><span>{f.sport}</span></div>
               <div className="fixture-main"><div className="fixture-league">{f.league}<span>{f.time}</span></div><div className="fixture-teams"><div className="fixture-team"><img src={f.homeFlag} alt=""/><b>{f.home}</b></div><strong>{f.score}</strong><div className="fixture-team"><img src={f.awayFlag} alt=""/><b>{f.away}</b></div></div><div className="fixture-desc">{f.label}</div></div>
               <button className="fixture-cta" onClick={openApp}>Open <span>↗</span></button>

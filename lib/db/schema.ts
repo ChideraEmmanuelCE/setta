@@ -116,6 +116,16 @@ export const adminSettings = pgTable("admin_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const adminAuditLogs = pgTable("admin_audit_logs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  actorUserId: text("actor_user_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+  action: varchar("action", { length: 48 }).notNull(),
+  entityType: varchar("entity_type", { length: 48 }).notNull(),
+  entityId: varchar("entity_id", { length: 96 }).notNull(),
+  details: text("details").notNull().default("{}"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const userPreferences = pgTable("user_preferences", {
   userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   battleInvites: boolean("battle_invites").notNull().default(true),

@@ -103,7 +103,8 @@ export default function HomePage(){
   return ()=>{active=false};
  },[]);
  useEffect(()=>{
-  if(tab!=="Analytics"||authStatus!=="authenticated")return;
+  if(authStatus!=="authenticated"){setAnalytics(null);setAnalyticsError("");setAnalyticsLoading(false);return}
+  if(tab!=="Analytics")return;
   let active=true;setAnalyticsLoading(true);setAnalyticsError("");
   fetch("/api/analytics",{cache:"no-store"}).then(async response=>{
    const payload=await response.json();

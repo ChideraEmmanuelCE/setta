@@ -780,3 +780,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .public-creator-footer{padding:22px clamp(18px,6vw,82px);display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff12}
 .public-creator-footer>span{color:#7f8b76;font-size:8px;font-weight:800;letter-spacing:1.3px}
 @media(max-width:620px){.public-creator-nav{height:62px}.public-creator-content{margin:38px auto}.public-creator-hero{align-items:flex-start;flex-wrap:wrap;padding:18px;gap:14px}.public-creator-avatar{width:60px;height:60px;font-size:19px}.public-creator-identity{padding-top:4px}.public-creator-share{width:100%;margin-top:4px}.public-creator-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.public-creator-stats>div{min-height:82px;padding:13px}.public-creator-stats strong{font-size:21px}.public-creator-record{padding:15px}.public-creator-footer{align-items:flex-start;gap:12px;flex-direction:column}}
+
+.leader-profile-link{display:inline-flex;align-items:center;gap:3px;margin-top:5px;color:var(--lime);font-size:8px;font-weight:800;text-decoration:none;white-space:nowrap}
+.leader-profile-link:hover{color:#e0f6b5}

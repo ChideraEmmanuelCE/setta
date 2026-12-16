@@ -24,7 +24,7 @@ export async function GET() {
       .orderBy(desc(directMessages.createdAt)).limit(1);
     const unread = await db.select({ id: directMessages.id }).from(directMessages)
       .where(and(eq(directMessages.conversationId, row.id), eq(directMessages.senderId, otherId), isNull(directMessages.readAt)));
-    conversations.push({ id: row.id, updatedAt: row.updatedAt, creator: { username: profile?.isPublic ? profile.username : null, displayName: profile?.isPublic ? profile.displayName : "Setta player" }, lastMessage: last ? { body: last.body, createdAt: last.createdAt, mine: last.senderId === userId } : null, unreadCount: unread.length });
+    conversations.push({ id: row.id, updatedAt: row.updatedAt, creator: { username: profile?.isPublic ? profile.username : null, displayName: profile?.isPublic ? profile.displayName : "Setta player" }, lastMessage: last ? { body: last.isHidden ? "Message removed by moderation." : last.body, createdAt: last.createdAt, mine: last.senderId === userId } : null, unreadCount: unread.length });
   }
   return NextResponse.json({ conversations }, { headers: { "Cache-Control": "private, no-store" } });
 }

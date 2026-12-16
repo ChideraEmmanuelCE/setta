@@ -9,7 +9,7 @@ type FeedPost = {
   id:string; body:string; createdAt:string; authorId:string; username:string;
   displayName:string; category:string; reactionCount:number; isReacted:boolean;
 };
-type FeedComment = {id:string;body:string;createdAt:string;username:string;displayName:string};
+type FeedComment = {id:string;body:string;createdAt:string;displayName:string};
 
 export default function CommunityPage(){
   const {data:session,status}=useSession();

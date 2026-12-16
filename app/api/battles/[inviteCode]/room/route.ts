@@ -258,6 +258,7 @@ export async function POST(request: Request, { params }: Context) {
       await tx.insert(battleEvents).values({ battleId: battle.id, userId: session.user.id, eventType: "SYSTEM", body: "The host ended the battle." });
       return { ok: true };
     }
+    if (action.action !== "CHAT" && action.action !== "REACTION") return { error: "Unsupported battle action.", status: 400 as const };
     if (battle.status !== "LIVE") return { error: "Chat and reactions are available while the battle is live.", status: 409 as const };
 
     const [recent] = await tx.select({ value: count() }).from(battleEvents)

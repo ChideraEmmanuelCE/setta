@@ -195,3 +195,6 @@ For production, configure the same environment variables in the hosting provider
 
 
 - Public creator profiles include a related-creators section sourced from the same public directory, filtered to the profile's category and excluding the profile being viewed. Recommendations link to public profiles and use current follower totals; if the category has no other public creators, the page shows an honest empty state.
+
+
+- The creator directory also has an authenticated Following view. It returns only public profiles that the signed-in viewer follows, while preserving search and category filters. Unauthenticated requests to the following-only API mode are rejected.

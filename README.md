@@ -250,3 +250,10 @@ For production, configure the same environment variables in the hosting provider
 - Run `npm run db:push` after pulling the latest schema to create `direct_conversation_activity` for presence and typing state.
 - Inbox and thread updates still use periodic polling; this is not WebSocket or push-based real-time delivery. A managed realtime transport remains a separate infrastructure step.
 - Run `npm run db:push` after pulling the latest schema to add `delivered_at`, the message hidden flag, and `direct_message_reports` table.
+
+
+## Account security and linked sign-in
+
+The Account workspace section includes a read-only list of external identity providers linked to the authenticated user. The connections endpoint returns provider labels and connection types only; it never returns provider account identifiers or OAuth tokens.
+
+Database-backed Auth.js sessions are listed with expiry timestamps. The session management endpoint can revoke other active sessions while preserving the current browser session. Session management requires the Auth.js database session strategy and a configured database; JWT preview sessions are not represented in the database session list. No IP address, device fingerprint, or geographic location is inferred or displayed.

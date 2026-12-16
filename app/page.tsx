@@ -13,8 +13,8 @@ const categories = [
   { label: "Creators", icon: Users }, { label: "Leaderboard", icon: Trophy },
 ];
 const battles = [
-  { id: "01", status: "LIVE", title: "The Creator Face-off", format: "Community battle", left: "Mira V.", right: "Kenny J.", leftScore: "8,420", rightScore: "6,980", viewers: "2.4K", tone: "violet" },
-  { id: "02", status: "STARTING SOON", title: "North vs South", format: "Team challenge", left: "Team North", right: "Team South", leftScore: "4,120", rightScore: "3,860", viewers: "860", tone: "amber" },
+  { id: "01", status: "PREVIEW", title: "The Creator Face-off", format: "Community battle", left: "Mira V.", right: "Kenny J.", leftScore: "8,420", rightScore: "6,980", viewers: "Sample match", tone: "violet" },
+  { id: "02", status: "FORMAT SAMPLE", title: "North vs South", format: "Team challenge", left: "Team North", right: "Team South", leftScore: "4,120", rightScore: "3,860", viewers: "Format example", tone: "amber" },
 ];
 const games = [
   { name: "Even or Odd", type: "QUICK PICK", description: "Make your call. See the result.", icon: Zap, tone: "game-lime" },
@@ -77,32 +77,32 @@ export default function LandingPage() {
         <section className="main-feed">
           <div className="feed-heading">
             <div><div className="section-overline">YOUR DAILY LINE-UP</div><h1>Discover <span>Setta</span></h1><p>Find a game. Back your people. Be part of the moment.</p></div>
-            <button className="feed-date" onClick={openApp}>THURSDAY, 16 DEC <ChevronRight size={14}/></button>
+            <span className="feed-date">WEB PREVIEW <ChevronRight size={14}/></span>
           </div>
           <section className="feature-match">
             <div className="feature-copy">
-              <div className="feature-topline"><span className="live-pill"><i/> LIVE NOW</span><span className="feature-category">FEATURED CREATOR BATTLE</span></div>
+              <div className="feature-topline"><span className="preview-pill">MATCH PREVIEW</span><span className="feature-category">FEATURED CREATOR BATTLE</span></div>
               <h2>THE CREATOR<br/><em>FACE-OFF</em></h2>
-              <p>Two creators. Two communities. One live moment. Join the action on Setta.</p>
-              <div className="feature-meta"><span><Users size={14}/> 2,400 watching</span><span><Radio size={14}/> Community battle</span></div>
+              <p>A look at how creator battles bring two communities together. Join the action in the Setta app.</p>
+              <div className="feature-meta"><span><Users size={14}/> Creator communities</span><span><Radio size={14}/> Match format preview</span></div>
               <button className="feature-cta" onClick={openApp}>Open in the app <ArrowUpRight size={16}/></button>
             </div>
             <div className="feature-scoreboard">
-              <div className="scoreboard-head"><span>LIVE SCORE</span><span className="scoreboard-round">ROUND 04 / 06</span></div>
+              <div className="scoreboard-head"><span>SAMPLE SCOREBOARD</span><span className="scoreboard-round">ROUND 04 / 06</span></div>
               <div className="scoreboard-players">
                 <div className="score-player"><div className="score-avatar score-avatar-one">MV</div><b>Mira V.</b><small>TEAM NORTH</small><strong>8,420</strong></div>
                 <div className="score-vs">VS</div>
                 <div className="score-player"><div className="score-avatar score-avatar-two">KJ</div><b>Kenny J.</b><small>TEAM SOUTH</small><strong>6,980</strong></div>
               </div>
-              <div className="score-progress"><span/></div><div className="scoreboard-foot"><span>NORTH LEADING</span><span>LIVE MATCH</span></div><div className="scoreboard-watermark">S</div>
+              <div className="score-progress"><span/></div><div className="scoreboard-foot"><span>SAMPLE RESULT</span><span>FORMAT PREVIEW</span></div><div className="scoreboard-watermark">S</div>
             </div>
           </section>
 
           <section className="feed-section">
-            <div className="feed-section-head"><div><div className="section-overline">HAPPENING RIGHT NOW</div><h2>Live battles <span className="live-count-badge">2 LIVE</span></h2></div><button className="view-all" onClick={openApp}>View all <ArrowRight size={14}/></button></div>
+            <div className="feed-section-head"><div><div className="section-overline">SEE HOW BATTLES WORK</div><h2>Battle formats</h2></div><button className="view-all" onClick={openApp}>View all <ArrowRight size={14}/></button></div>
             <div className="battle-list">{battles.map((battle) => <article className="battle-row" key={battle.id}>
-              <div className="battle-row-status"><span className={battle.status === "LIVE" ? "status-live" : "status-soon"}>{battle.status === "LIVE" && <i/>}{battle.status}</span><small>{battle.format}</small></div>
-              <div className="battle-row-title"><strong>{battle.title}</strong><span>{battle.viewers} watching</span></div>
+              <div className="battle-row-status"><span className={battle.status === "PREVIEW" ? "status-preview" : "status-soon"}>{battle.status}</span><small>{battle.format}</small></div>
+              <div className="battle-row-title"><strong>{battle.title}</strong><span>{battle.viewers}</span></div>
               <div className="battle-row-contestants">
                 <div className="contestant"><span className={"contestant-avatar " + battle.tone + "-one"}>{battle.left.split(" ").map(x=>x[0]).join("").slice(0,2)}</span><b>{battle.left}</b><strong>{battle.leftScore}</strong></div>
                 <span className="contestant-vs">VS</span>

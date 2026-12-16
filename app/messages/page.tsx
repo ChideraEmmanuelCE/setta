@@ -27,6 +27,6 @@ export default function MessagesPage() {
    <header className="messages-chat-head"><div className="messages-avatar">{creator.slice(0,1).toUpperCase()}</div><div><strong>{creator}</strong><small>{username?"@"+username:"Private Setta account"}</small></div><button onClick={()=>void toggleBlock()} disabled={!username} className="messages-block" title={blocked?"Unblock creator":"Block creator"}><ShieldBan size={16}/>{blocked?"Unblock":"Block"}</button></header>
    <div className="messages-stream">{messages.map(m=><div key={m.id} className={m.mine?"messages-bubble mine":"messages-bubble"}><p>{m.body}</p><time>{new Date(m.createdAt).toLocaleString([],{hour:"2-digit",minute:"2-digit",month:"short",day:"numeric"})}</time></div>)}</div>
    {blocked?<div className="messages-blocked-note">Messaging is paused for this conversation. Unblock this creator to continue.</div>:<form className="messages-compose" onSubmit={e=>{e.preventDefault();void sendMessage();}}><input value={draft} onChange={e=>setDraft(e.target.value)} maxLength={2000} placeholder="Write a message…"/><button disabled={busy||!draft.trim()} aria-label="Send message"><Send size={17}/></button></form>}
-  </>}</section></section>{error&&<p className="messages-error">{error}</p>}
+  </>}</section></section>{error&&<p className="messages-error">{error} {error.toLowerCase().includes("sign in")&&<Link href="/sign-in">Sign in</Link>}</p>}
  </main>;
 }

@@ -783,3 +783,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 .leader-profile-link{display:inline-flex;align-items:center;gap:3px;margin-top:5px;color:var(--lime);font-size:8px;font-weight:800;text-decoration:none;white-space:nowrap}
 .leader-profile-link:hover{color:#e0f6b5}
+
+.public-creator-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.public-creator-follow{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:0 14px;border:1px solid #536b3d;border-radius:5px;background:#c7f36b;color:#172012;font:700 9px 'Space Grotesk';text-decoration:none;white-space:nowrap;cursor:pointer}
+.public-creator-follow.is-following{background:#1b2617;color:#c7f36b}
+.public-creator-follow:disabled{opacity:.55;cursor:wait}
+@media(max-width:620px){.public-creator-actions{width:100%}.public-creator-actions>*{flex:1}}

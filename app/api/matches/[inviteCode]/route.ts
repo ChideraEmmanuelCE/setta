@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { asc, eq, sum, count } from "drizzle-orm";
+import { and, asc, eq, sum, count } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { battleParticipants, battleRoundSessions, battleRounds, battles, profiles } from "@/lib/db/schema";
 type Context = { params: Promise<{ inviteCode: string }> };
@@ -17,7 +17,7 @@ export async function GET(_request: Request, { params }: Context) {
   const players = participants.map((p) => ({ name: p.isPublic ? p.displayName || (p.username ? `@${p.username}` : "Setta player") : "Setta player", points: Number(totals.find((t) => t.userId === p.userId)?.points ?? 0) }));
   const highestScore = Math.max(0, ...players.map((p) => p.points));
   const leaders = highestScore > 0 ? players.filter((p) => p.points === highestScore) : [];
-  const [roundCount] = await db.select({ value: count() }).from(battleRoundSessions).where(eq(battleRoundSessions.battleId, battle.id));
+  const [roundCount] = await db.select({ value: count() }).from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")));
   return NextResponse.json({ match: { title: battle.title, game: battle.game, format: battle.format, durationMinutes: battle.durationMinutes, endedAt: battle.endsAt, players, winningScore: highestScore, winnerNames: leaders.map((p) => p.name), hasWinner: leaders.length > 0, isTie: leaders.length > 1, roundsPlayed: roundCount.value } },
     { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } });
 }

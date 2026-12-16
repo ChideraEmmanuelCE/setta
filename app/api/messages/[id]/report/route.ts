@@ -16,7 +16,7 @@ export async function POST(request: Request, context: Context) {
  const parsed=schema.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return NextResponse.json({error:"Choose a valid report reason."},{status:400});
  const [message]=await db.select().from(directMessages).where(eq(directMessages.id,id)).limit(1);
- if(!message)return NextResponse.json({error:"Message not found."},{status:404});
+ if(!message||message.isHidden)return NextResponse.json({error:"Message not found."},{status:404});
  if(message.senderId===session.user.id)return NextResponse.json({error:"You cannot report your own message."},{status:400});
  const [conversation]=await db.select().from(directConversations).where(eq(directConversations.id,message.conversationId)).limit(1);
  if(!conversation||(conversation.participantOneId!==session.user.id&&conversation.participantTwoId!==session.user.id))return NextResponse.json({error:"Message not found."},{status:404});

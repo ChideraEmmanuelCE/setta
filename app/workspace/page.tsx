@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { Activity, ArrowDownLeft, ArrowUpRight, Bell, Check, CheckCircle2, ChevronRight, CircleHelp, Clock3, Copy, Gamepad2, Home, History, MapPin, Menu, Plus, Search, Settings2, ShieldCheck, Swords, Trophy, UserPlus, Users, Wallet, X, Zap, BarChart3 } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowUpRight, Bell, Check, CheckCircle2, ChevronRight, CircleHelp, Clock3, Copy, Gamepad2, Home, History, MapPin, Menu, Plus, Search, Settings2, ShieldCheck, Swords, Trophy, UserPlus, Users, Wallet, X, Zap, BarChart3, Sparkles } from "lucide-react";
 
 type Creator = {name:string;handle:string;tag:string;followers:string;initials:string;tone:string;category:string;bio:string;recent:string[]};
 const creators:Creator[] = [
@@ -212,6 +212,7 @@ export default function HomePage(){
   <aside className={`sidebar ${mobileOpen?"sidebar-open":""}`}>
    <div className="brand"><span className="brand-mark"><span/></span><span>setta<span className="brand-dot">.</span></span><button className="close-menu" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
    <div className="side-label">WORKSPACE</div><nav>{nav.map(({name,icon:Icon})=><button key={name} className={`nav-item ${tab===name?"active":""}`} onClick={()=>{setTab(name);setMobileOpen(false)}}><Icon size={18}/><span>{name}</span>{name==="Live battles"&&<i className="live-dot"/>}</button>)}</nav>
+   <Link href="/studio" className="nav-item studio-nav-link"><Sparkles size={18}/><span>Creator Studio</span></Link>
    <div className="side-label games-label">YOUR SPACE</div>
    <button className="nav-item" onClick={()=>setWallet(true)}><Wallet size={18}/><span>My wallet</span></button>
    <button className={`nav-item ${tab==="Activity"?"active":""}`} onClick={()=>setTab("Activity")}><Activity size={18}/><span>Activity</span></button>

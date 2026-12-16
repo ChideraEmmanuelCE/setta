@@ -115,3 +115,11 @@ For production, configure the same environment variables in the hosting provider
 - Levels use a transparent 100-XP interval: level 1 starts at 0 XP, and each additional 100 lifetime game XP advances one level. The progress bar shows progress within the current 100-XP interval.
 - Achievements unlock from persisted activity: First round (1 saved round), Getting warmed up (10 saved rounds), Setta regular (25 saved rounds), and Century (100 lifetime game XP). Locked achievements are shown as locked; no reward or payout is implied.
 - XP and achievements are game progression only. They have no cash value, cannot be transferred or withdrawn, and do not change wallet balances or battle scores.
+
+
+## Personal analytics
+
+- The authenticated `/api/analytics` endpoint summarizes the account's saved mini-game plays and battle participations.
+- The workspace Analytics tab shows a 30-day summary, a 14-day daily activity chart, game preference breakdown, and a recent activity timeline.
+- Analytics use persisted game-play and battle-participation records. They do not include preview-only battles, fabricated creator activity, or wallet/token estimates.
+- Game XP, battle scores, and wallet tokens remain separate measures. Analytics are private to the signed-in account and responses are marked `private, no-store`.

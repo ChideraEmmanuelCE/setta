@@ -228,3 +228,13 @@ For production, configure the same environment variables in the hosting provider
 - Moderator decisions and the reporting account identifier are written to `admin_audit_logs` in the same database transaction as the moderation change.
 - Moderator review is not automatic. A report remains open until an allowlisted moderator reviews it. Configure the allowlist before treating the review workflow as operational.
 - Run `npm run db:push` after pulling the schema to add the post visibility flag and report table.
+
+
+## Private creator messaging
+
+- Signed-in users can open the private inbox at `/messages` or message a public creator from their public profile.
+- Conversations and messages are persisted in `direct_conversations` and `direct_messages`. Thread reads and sends require the authenticated user to be one of the two participants.
+- Messages are limited to 2,000 characters and 20 sends per minute per account. Inbox and thread responses are private and not cacheable.
+- Users can block or unblock a conversation partner. A block prevents either participant from sending new messages and removes that conversation from inbox listings while the block is active; existing messages remain stored.
+- New messages create an in-app notification. Push, email, media attachments, message deletion, and real-time WebSocket delivery are not enabled; the inbox refreshes periodically.
+- Run `npm run db:push` after pulling the latest schema to create `direct_conversations`, `direct_messages`, and `user_blocks`.

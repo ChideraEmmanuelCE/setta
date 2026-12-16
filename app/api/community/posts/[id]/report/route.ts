@@ -22,9 +22,9 @@ export async function POST(request: Request, { params }: Context) {
   const parsed = reportSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Choose a valid report reason." }, { status: 400 });
 
-  const [post] = await db.select({ authorId: creatorPosts.authorId }).from(creatorPosts)
+  const [post] = await db.select({ authorId: creatorPosts.authorId, isHidden: creatorPosts.isHidden }).from(creatorPosts)
     .where(eq(creatorPosts.id, id)).limit(1);
-  if (!post) return NextResponse.json({ error: "This post is no longer available." }, { status: 404 });
+  if (!post || post.isHidden) return NextResponse.json({ error: "This post is no longer available." }, { status: 404 });
   if (post.authorId === session.user.id) return NextResponse.json({ error: "You cannot report your own post." }, { status: 400 });
 
   const hourAgo = new Date(Date.now() - 60 * 60 * 1000);

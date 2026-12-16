@@ -204,7 +204,7 @@ For production, configure the same environment variables in the hosting provider
 
 - The authenticated community page is available at `/community` and is linked from the workspace sidebar.
 - The feed contains text updates from the signed-in creator and public creators they follow. A creator's profile must be public and their activity visibility preference must be enabled for their updates to appear.
-- Creators can publish up to five text updates per hour (500 characters maximum), delete their own updates, and view the latest 40 feed items.
+- Creators can publish up to five text updates per hour (500 characters maximum), delete their own updates, and browse the feed in 40-item cursor-paginated pages with per-post reaction and comment totals.
 - Followers can react to and comment on updates. Reactions are unique per account and post; comments are limited to 300 characters and 20 per account per 10 minutes.
 - Feed, comment, and reaction APIs require authentication. Comment/reaction access is checked against the post owner's current public-profile, activity-visibility, and follow status. Private profiles and hidden activity are excluded from feed and comment identity results.
 - This is a text-first feed. Photo/video uploads, public search, push delivery, and public web indexing are not enabled.

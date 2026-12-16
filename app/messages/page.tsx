@@ -1,0 +1,32 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, MessageCircle, Send, ShieldBan, Users } from "lucide-react";
+
+type Conversation = { id:string; updatedAt:string; creator:{username:string|null;displayName:string}; lastMessage:{body:string;createdAt:string;mine:boolean}|null; unreadCount:number };
+type Message = { id:string; body:string; createdAt:string; mine:boolean; readAt:string|null };
+
+export default function MessagesPage() {
+ const [items,setItems]=useState<Conversation[]>([]),[active,setActive]=useState(""),[messages,setMessages]=useState<Message[]>([]);
+ const [creator,setCreator]=useState("Setta player"),[username,setUsername]=useState<string|null>(null),[draft,setDraft]=useState(""),[startUsername,setStartUsername]=useState("");
+ const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false),[error,setError]=useState("");
+ const loadInbox=useCallback(async()=>{const r=await fetch("/api/messages",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load messages.");setItems(d.conversations||[]);},[]);
+ const loadThread=useCallback(async(id:string)=>{const r=await fetch("/api/messages/"+id,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load conversation.");setMessages(d.messages||[]);setCreator(d.conversation.creator.displayName);setUsername(d.conversation.creator.username);setBlocked(Boolean(d.conversation.blocked));},[]);
+ useEffect(()=>{let live=true;loadInbox().catch(e=>{if(live)setError(e.message)}).finally(()=>{if(live)setLoading(false)});return()=>{live=false};},[loadInbox]);
+ useEffect(()=>{const to=new URLSearchParams(window.location.search).get("to");if(to){setStartUsername(to);void startConversation(to);}},[]);
+ useEffect(()=>{if(!active)return;void loadThread(active).catch(e=>setError(e.message));const timer=window.setInterval(()=>{void loadThread(active).catch(()=>{});},5000);return()=>window.clearInterval(timer);},[active,loadThread]);
+ async function startConversation(name:string){const clean=name.trim().replace(/^@/,"").toLowerCase();if(!clean)return;setBusy(true);setError("");try{const r=await fetch("/api/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:clean,body:"Hi! I'd like to connect with you on Setta."})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to start conversation.");await loadInbox();setActive(d.conversationId);setStartUsername("");}catch(e){setError(e instanceof Error?e.message:"Unable to start conversation.");}finally{setBusy(false);}}
+ async function sendMessage(){const body=draft.trim();if(!body||!active||busy||blocked)return;setBusy(true);setError("");try{const r=await fetch("/api/messages/"+active,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Message could not be sent.");setDraft("");await loadThread(active);await loadInbox();}catch(e){setError(e instanceof Error?e.message:"Message could not be sent.");}finally{setBusy(false);}}
+ async function toggleBlock(){if(!username)return;const r=await fetch("/api/blocks",{method:blocked?"DELETE":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username})});const d=await r.json();if(!r.ok){setError(d.error||"Unable to update block.");return;}setBlocked(d.blocked);}
+ return <main className="messages-page">
+  <header className="messages-top"><Link href="/workspace" className="messages-back"><ArrowLeft size={16}/> Workspace</Link><span className="messages-brand"><b>S</b> setta.</span><span className="messages-kicker">PRIVATE MESSAGES</span></header>
+  <section className="messages-layout"><aside className="messages-inbox"><div className="messages-inbox-head"><div><span>YOUR INBOX</span><h1>Messages</h1></div><MessageCircle size={20}/></div>
+   <form className="messages-new" onSubmit={e=>{e.preventDefault();void startConversation(startUsername);}}><input value={startUsername} onChange={e=>setStartUsername(e.target.value)} placeholder="Message creator @username"/><button disabled={busy||!startUsername.trim()} aria-label="Start conversation"><Send size={15}/></button></form>
+   {loading?<p className="messages-empty">Loading your inbox…</p>:items.length===0?<div className="messages-empty"><Users size={24}/><strong>No conversations yet</strong><p>Start a private conversation with a public creator.</p></div>:items.map(item=><button key={item.id} className={active===item.id?"messages-thread-card active":"messages-thread-card"} onClick={()=>setActive(item.id)}><span className="messages-avatar">{item.creator.displayName.slice(0,1).toUpperCase()}</span><span className="messages-thread-copy"><strong>{item.creator.displayName}</strong><small>{item.lastMessage?.body||"Start the conversation"}</small></span>{item.unreadCount>0&&<i>{item.unreadCount}</i>}</button>)}
+  </aside><section className="messages-chat">{!active?<div className="messages-welcome"><MessageCircle size={34}/><h2>Your conversations, in one place.</h2><p>Choose a conversation or find a creator by username to send a message.</p></div>:<>
+   <header className="messages-chat-head"><div className="messages-avatar">{creator.slice(0,1).toUpperCase()}</div><div><strong>{creator}</strong><small>{username?"@"+username:"Private Setta account"}</small></div><button onClick={()=>void toggleBlock()} disabled={!username} className="messages-block" title={blocked?"Unblock creator":"Block creator"}><ShieldBan size={16}/>{blocked?"Unblock":"Block"}</button></header>
+   <div className="messages-stream">{messages.map(m=><div key={m.id} className={m.mine?"messages-bubble mine":"messages-bubble"}><p>{m.body}</p><time>{new Date(m.createdAt).toLocaleString([],{hour:"2-digit",minute:"2-digit",month:"short",day:"numeric"})}</time></div>)}</div>
+   {blocked?<div className="messages-blocked-note">Messaging is paused for this conversation. Unblock this creator to continue.</div>:<form className="messages-compose" onSubmit={e=>{e.preventDefault();void sendMessage();}}><input value={draft} onChange={e=>setDraft(e.target.value)} maxLength={2000} placeholder="Write a message…"/><button disabled={busy||!draft.trim()} aria-label="Send message"><Send size={17}/></button></form>}
+  </>}</section></section>{error&&<p className="messages-error">{error}</p>}
+ </main>;
+}

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { directConversationActivity, directConversations, userBlocks } from "@/lib/db/schema";
@@ -54,7 +54,7 @@ export async function POST(request: Request, context: Context) {
     target: [directConversationActivity.conversationId, directConversationActivity.userId],
     set: {
       lastSeenAt: now,
-      typingUntil: payload?.typing === true ? new Date(now.getTime() + 5_000) : null,
+      ...(typeof payload?.typing === "boolean" ? { typingUntil: payload.typing ? new Date(now.getTime() + 5_000) : null } : {}),
     },
   });
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });

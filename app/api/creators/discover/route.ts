@@ -11,6 +11,8 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const query = (params.get("q") || "").trim().slice(0, 48);
   const category = (params.get("category") || "").trim().slice(0, 32);
+  const followingOnly = params.get("following") === "true";
+  if (followingOnly && !session?.user?.id) return NextResponse.json({ error: "Sign in to see creators you follow." }, { status: 401 });
   const limit = Math.min(24, Math.max(1, Number(params.get("limit")) || 12));
   const offset = Math.min(500, Math.max(0, Number(params.get("offset")) || 0));
 
@@ -22,6 +24,7 @@ export async function GET(request: NextRequest) {
       ilike(profiles.bio, `%${query}%`),
     ) : undefined,
     category && category !== "All" ? eq(profiles.category, category) : undefined,
+    followingOnly && session?.user?.id ? eq(follows.followerId, session.user.id) : undefined,
   ];
 
   const [rows, categoryRows] = await Promise.all([

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
-  boolean, integer, pgTable, primaryKey, text, timestamp, uuid, varchar,
+  boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar,
 } from "drizzle-orm/pg-core";
 
 // Auth.js adapter tables. Keep these names and columns aligned with @auth/neon-adapter.
@@ -256,7 +256,7 @@ export const directConversations = pgTable("direct_conversations", {
   participantTwoId: text("participant_two_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [uniqueIndex("direct_conversations_pair_idx").on(t.participantOneId, t.participantTwoId)]);
 
 export const directMessages = pgTable("direct_messages", {
   id: uuid("id").defaultRandom().primaryKey(),

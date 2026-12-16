@@ -3,8 +3,8 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Setta — Play the moment",
-  description: "Live creator battles and instant games. Pick a side, join the moment, and play together.",
+  title: "Setta — Discover. Play together.",
+  description: "Discover creator battles, social games and the Setta community. Get the mobile app to join the action.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

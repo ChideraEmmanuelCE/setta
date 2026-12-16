@@ -75,7 +75,7 @@ For production, configure the same environment variables in the hosting provider
 
 ## Important product boundaries
 
-- The workspace now loads persisted open battles and wallet balances for configured accounts, and authenticated battle creation, invitation lookup/joining, profile saves, and preference sync use the API. Some discovery samples, live score displays, leaderboards, mini-game rounds, and admin controls remain demo-only.
+- The workspace loads persisted open battles and wallet balances for configured accounts. Authenticated battle creation, invitation lookup/joining, profile saves, preferences, creator discovery/follows, leaderboard counts, and saved mini-game results use server APIs. The overview hero battle artwork is an explicitly labelled preview, and some local-preview and admin controls remain demo-only.
 - Wallet balances and recent ledger entries are read-only from the client. There is intentionally no client endpoint to mint tokens, change balances, deposit, withdraw, or settle prizes.
 - No real-money wagering, prize payouts, deposits, or withdrawals are enabled.
 - Battle scores and game outcomes must be settled by trusted server logic, not browser state.

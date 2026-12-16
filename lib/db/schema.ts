@@ -269,6 +269,13 @@ export const directMessages = pgTable("direct_messages", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const directConversationActivity = pgTable("direct_conversation_activity", {
+  conversationId: uuid("conversation_id").notNull().references(() => directConversations.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  typingUntil: timestamp("typing_until", { withTimezone: true }),
+}, (t) => [primaryKey({ columns: [t.conversationId, t.userId] })]);
+
 export const directMessageReports = pgTable("direct_message_reports", {
   messageId: uuid("message_id").notNull().references(() => directMessages.id, { onDelete: "cascade" }),
   reporterId: text("reporter_id").notNull().references(() => users.id, { onDelete: "cascade" }),

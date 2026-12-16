@@ -218,3 +218,13 @@ For production, configure the same environment variables in the hosting provider
 - Reports are stored privately in `creator_post_reports` with an initial `OPEN` status; report details are never included in public feed responses.
 - This adds report intake only. A secured moderator review queue, moderator roles, decisions, and enforcement actions are not yet enabled; reports must not be represented as already reviewed.
 - Run `npm run db:push` after pulling the schema to create `creator_post_reports`.
+
+
+### Moderator review workflow
+
+- Configure `SETTA_ADMIN_EMAILS` as a comma-separated list of trusted moderator email addresses in the server environment. This is a server-only allowlist; the moderation API checks the authenticated session email on every request.
+- The restricted moderation dashboard is available at `/moderation`. It lists up to 100 open reports and supports dismissing an individual report or hiding the reported post.
+- Hiding a post marks all open reports for that post as resolved. Hidden posts are excluded from the community feed and can no longer receive comments, reactions, or new reports. The stored post remains available for audit purposes.
+- Moderator decisions and the reporting account identifier are written to `admin_audit_logs` in the same database transaction as the moderation change.
+- Moderator review is not automatic. A report remains open until an allowlisted moderator reviews it. Configure the allowlist before treating the review workflow as operational.
+- Run `npm run db:push` after pulling the schema to add the post visibility flag and report table.

@@ -862,3 +862,41 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .analytics-empty-inline{padding:17px 5px}
 @media(max-width:760px){.analytics-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-two-col{grid-template-columns:1fr}}
 @media(max-width:480px){.analytics-panel{padding:14px}.analytics-chart{height:150px;gap:3px}.analytics-bar-stack{height:108px}.analytics-chart-day small{font-size:6px}.analytics-activity-row{gap:8px}.analytics-activity-row time{display:none}.analytics-range-note{font-size:7px}}
+
+
+/* Creator earnings ledger */
+.earnings-status-banner{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:15px 17px;border:1px solid #51452a;border-radius:7px;background:#211d13}
+.earnings-status-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#d5ad58;box-shadow:0 0 0 4px #d5ad581a}
+.earnings-status-banner>div{min-width:0;flex:1;display:grid;gap:4px}
+.earnings-status-banner strong{color:#ead9ad;font-size:11px}
+.earnings-status-banner small{color:#a99b7d;font-size:9px;line-height:1.5}
+.earnings-status-pill,.earnings-readonly-label{padding:5px 7px;border:1px solid #6b5931;border-radius:4px;color:#d5b76f;font-size:7px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
+.earnings-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.earnings-summary-grid article{min-width:0;min-height:112px;padding:15px;border:1px solid #293329;border-radius:7px;background:#131813}
+.earnings-summary-grid article>span{display:block;color:#89977f;font-size:8px;font-weight:800;letter-spacing:.8px}
+.earnings-summary-grid article>strong{display:block;overflow-wrap:anywhere;margin:12px 0 5px;color:#e7eee1;font:600 19px 'Space Grotesk'}
+.earnings-summary-grid article>small{color:#7f8b76;font-size:8px}
+.earnings-ledger-panel{margin-top:0}
+.earnings-readonly-label{border-color:#394633;color:#9aab8c}
+.earnings-empty{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#8b9a80}
+.earnings-empty>svg{color:#c7f36b}
+.earnings-empty strong{color:#e0e9d9;font-size:12px}
+.earnings-empty p{max-width:420px;margin:0;color:#87947d;font-size:9px;line-height:1.7}
+.earnings-ledger-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:15px;padding:13px 0;border-top:1px solid #293329}
+.earnings-ledger-row>div{min-width:0;display:grid;gap:5px}
+.earnings-ledger-row>div b{overflow:hidden;color:#dce5d5;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.earnings-ledger-row>div small{color:#829078;font-size:8px;text-transform:capitalize}
+.earnings-ledger-row>strong{color:#e8f0e2;font:600 11px 'Space Grotesk';white-space:nowrap}
+.earnings-entry-status{padding:5px 7px;border-radius:4px;background:#252c22;color:#a7b69a;font-size:7px;font-weight:800;letter-spacing:.6px}
+.status-available{background:#1d2a18;color:#c7f36b}
+.status-paid{background:#1b2926;color:#8fc8ac}
+.status-held{background:#302719;color:#d7b46c}
+.status-pending{background:#252b22;color:#b4bd9f}
+.payout-readiness-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px;border:1px solid #30392b;border-radius:7px;background:#121712}
+.payout-readiness-panel>div{min-width:0;display:grid;gap:6px}
+.payout-readiness-panel>div>span{color:#89977f;font-size:8px;font-weight:800;letter-spacing:1px}
+.payout-readiness-panel>div>strong{color:#e4ebdf;font-size:12px}
+.payout-readiness-panel p{max-width:600px;margin:0;color:#84917b;font-size:9px;line-height:1.6}
+.payout-readiness-panel button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.earnings-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.earnings-status-banner{align-items:flex-start;padding:12px}.earnings-status-pill{font-size:6px}.earnings-ledger-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.earnings-ledger-row>strong{grid-column:2;grid-row:1}.earnings-ledger-row>span{grid-column:1;grid-row:2;width:max-content}.payout-readiness-panel{align-items:flex-start;flex-direction:column}.earnings-summary-grid article{padding:12px}.earnings-summary-grid article>strong{font-size:17px}}

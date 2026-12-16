@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowUpRight, BarChart3, Check, Eye, EyeOff, Gamepad2, MapPi
 
 type StudioPayload = {
   profile: { username:string;displayName:string;bio:string;category:string;location:string|null;isPublic:boolean;updatedAt:string } | null;
-  audience: { followers:number;newFollowers7d:number;newFollowers30d:number };
+  audience: { followers:number;newFollowers7d:number;newFollowers30d:number;trend:{day:string;label:string;followers:number}[] };
   performance: { battlesJoined:number;completedBattles:number;gamesPlayed:number;xpEarned:number };
   topGames: {game:string;plays:number;xp:number}[];
   recentPlays: {id:string;game:string;outcome:string;points:number;createdAt:string}[];
@@ -93,6 +93,7 @@ export default function CreatorStudioPage() {
         <article><span><Swords size={13}/> BATTLES COMPLETED</span><strong>{(data?.performance.completedBattles ?? 0).toLocaleString()}</strong><small>{(data?.performance.battlesJoined ?? 0).toLocaleString()} total battles joined</small></article>
         <article><span><Gamepad2 size={13}/> GAME XP EARNED</span><strong>{(data?.performance.xpEarned ?? 0).toLocaleString()}</strong><small>{(data?.performance.gamesPlayed ?? 0).toLocaleString()} saved game plays · non-cash XP</small></article>
       </section>
+      <section className="studio-panel studio-audience-panel"><div className="studio-panel-heading"><div><span>AUDIENCE MOMENTUM</span><h2>New followers</h2><p>Daily follows over the last seven days.</p></div><Users size={17}/></div><div className="studio-audience-chart">{(data?.audience.trend||[]).map(day=><div className="studio-audience-day" key={day.day}><div className="studio-audience-bar-track"><i style={{height:(Math.max(4,day.followers/Math.max(1,...(data?.audience.trend||[]).map(item=>item.followers))*100))+"%"}}/></div><strong>{day.followers}</strong><small>{day.label}</small></div>)}</div></section>
       <div className="studio-main-grid">
         <section className="studio-panel studio-profile-panel">
           <div className="studio-panel-heading"><div><span>YOUR PUBLIC PRESENCE</span><h2>Creator profile</h2><p>Keep your identity clear and easy to discover.</p></div><span className="studio-completion">{completion}% COMPLETE</span></div>

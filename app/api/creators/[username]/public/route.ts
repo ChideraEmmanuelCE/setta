@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { count, desc, eq, inArray, sum } from "drizzle-orm";
+import { count, desc, eq, inArray, max, sum } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { battleParticipants, battleRounds, battles, follows, profiles } from "@/lib/db/schema";
+import { battleParticipants, battleRounds, battles, follows, gamePlays, profiles } from "@/lib/db/schema";
+import { calculateProgression } from "@/lib/progression";
 
 type Context = { params: Promise<{ username: string }> };
 
@@ -23,6 +24,12 @@ export async function GET(_request: Request, { params }: Context) {
   if (!visibility?.isPublic) return NextResponse.json({ error: "This creator profile is private." }, { status: 404 });
 
   const [followerRow] = await db.select({ value: count() }).from(follows).where(eq(follows.creatorId, profile.userId));
+  const [gameTotals] = await db.select({
+    roundsPlayed: count(),
+    totalXp: sum(gamePlays.points),
+    bestRound: max(gamePlays.points),
+  }).from(gamePlays).where(eq(gamePlays.userId, profile.userId));
+  const progression = calculateProgression(gameTotals);
   const completed = await db.select({
     id: battles.id,
     inviteCode: battles.inviteCode,

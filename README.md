@@ -106,3 +106,12 @@ For production, configure the same environment variables in the hosting provider
 - Public creator usernames are included in authenticated battle-room payloads only when the creator profile is public.
 - Battle room participant lists, scoreboards, and round history link public creators to their shareable profile.
 - Completed public match scoreboards link to the same creator profiles. Private profiles remain unlinked and are represented with the generic Setta player label.
+
+
+## Creator progression
+
+- Mini-game XP is calculated from persisted `game_plays.points`; it is separate from battle match scores, wallet tokens, and creator earnings.
+- The authenticated `/api/progression` endpoint derives lifetime XP, saved rounds, best round, level, and achievements directly from account records. Public creator profiles include the same progression summary only when the profile is public.
+- Levels use a transparent 100-XP interval: level 1 starts at 0 XP, and each additional 100 lifetime game XP advances one level. The progress bar shows progress within the current 100-XP interval.
+- Achievements unlock from persisted activity: First round (1 saved round), Getting warmed up (10 saved rounds), Setta regular (25 saved rounds), and Century (100 lifetime game XP). Locked achievements are shown as locked; no reward or payout is implied.
+- XP and achievements are game progression only. They have no cash value, cannot be transferred or withdrawn, and do not change wallet balances or battle scores.

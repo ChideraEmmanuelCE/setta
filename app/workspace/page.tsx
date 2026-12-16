@@ -239,7 +239,7 @@ export default function HomePage(){
       </div>
       {discoveryHasMore&&<button className="creator-load-more" onClick={loadMoreCreators} disabled={discoveryLoadingMore}>{discoveryLoadingMore?"Loading creators…":"Load more creators"} <ChevronRight size={14}/></button>}
      </section>
-     <div className="section-heading"><div><div className="eyebrow">DON'T MISS THE MOMENT</div><h2>Happening now <span className="live-count">01 LIVE</span></h2></div><button className="text-link" onClick={()=>setTab("Live battles")}>All battles <ChevronRight size={16}/></button></div>
+     <div className="section-heading"><div><div className="eyebrow">DON&apos;T MISS THE MOMENT</div><h2>Happening now <span className="live-count">01 LIVE</span></h2></div><button className="text-link" onClick={()=>setTab("Live battles")}>All battles <ChevronRight size={16}/></button></div>
      <div className="battle-grid">{battles.slice(0,2).map(b=><BattleCard key={b.id} battle={b} onSupport={support}/>)}</div>
      <div className="section-heading games-heading"><div><div className="eyebrow">A LITTLE FRIENDLY COMPETITION</div><h2>Find your game</h2></div><button className="text-link" onClick={()=>setTab("Mini-games")}>Explore games <ChevronRight size={16}/></button></div>
      <div className="game-grid">{gameList.slice(0,3).map((g,i)=><button className={`game-card game-${i}`} key={g.name} onClick={()=>startGame(g.name)}><div className="game-icon">{g.glyph}</div><div className="game-tag">{g.tag}</div><h3>{g.name}</h3><p>{g.desc}</p><span className="game-arrow"><ArrowUpRight size={17}/></span></button>)}</div>

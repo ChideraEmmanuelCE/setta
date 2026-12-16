@@ -256,7 +256,7 @@ export const directConversations = pgTable("direct_conversations", {
   participantTwoId: text("participant_two_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [primaryKey({ columns: [t.id] })]);
+});
 
 export const directMessages = pgTable("direct_messages", {
   id: uuid("id").defaultRandom().primaryKey(),

@@ -789,3 +789,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .public-creator-follow.is-following{background:#1b2617;color:#c7f36b}
 .public-creator-follow:disabled{opacity:.55;cursor:wait}
 @media(max-width:620px){.public-creator-actions{width:100%}.public-creator-actions>*{flex:1}}
+
+.battle-room-profile-link,.public-match-player-link{color:inherit;text-decoration:none;text-underline-offset:3px}
+.battle-room-profile-link:hover,.public-match-player-link:hover{color:#c7f36b;text-decoration:underline}
+.public-match-player-link{font:inherit}

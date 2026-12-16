@@ -210,6 +210,7 @@ export default function HomePage(){
    <div className="brand"><span className="brand-mark"><span/></span><span>setta<span className="brand-dot">.</span></span><button className="close-menu" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
    <div className="side-label">WORKSPACE</div><nav>{nav.map(({name,icon:Icon})=><button key={name} className={`nav-item ${tab===name?"active":""}`} onClick={()=>{setTab(name);setMobileOpen(false)}}><Icon size={18}/><span>{name}</span>{name==="Live battles"&&<i className="live-dot"/>}</button>)}</nav>
    <Link href="/studio" className="nav-item studio-nav-link"><Sparkles size={18}/><span>Creator Studio</span></Link>
+   <Link href="/community" className="nav-item studio-nav-link"><Users size={18}/><span>Community feed</span></Link>
    <div className="side-label games-label">YOUR SPACE</div>
    <button className="nav-item" onClick={()=>setWallet(true)}><Wallet size={18}/><span>My wallet</span></button>
    <button className={`nav-item ${tab==="Activity"?"active":""}`} onClick={()=>setTab("Activity")}><Activity size={18}/><span>Activity</span></button>

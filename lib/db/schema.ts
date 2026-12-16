@@ -220,6 +220,7 @@ export const creatorPosts = pgTable("creator_posts", {
   body: varchar("body", { length: 500 }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  isHidden: boolean("is_hidden").notNull().default(false),
 });
 
 export const creatorPostReactions = pgTable("creator_post_reactions", {

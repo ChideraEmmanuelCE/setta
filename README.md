@@ -98,4 +98,4 @@ For production, configure the same environment variables in the hosting provider
 - Public creator profiles are available at `/creator/[username]` and can be shared from the profile page.
 - The public profile API returns only profiles explicitly marked public; private or missing profiles return not found.
 - Follower totals come from the follows table. Match counts, wins, ties, and win rate are derived from completed battles and persisted round scores. A win rate is withheld until there is a decided match.
-- The profile includes a small recent-match record. It does not expose email addresses, account IDs, room chat, or private profile data.
+- The profile includes a small recent-match record and supports authenticated follow/unfollow actions by public username. It does not expose email addresses, account IDs, room chat, or private profile data.

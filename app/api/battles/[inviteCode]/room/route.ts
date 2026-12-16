@@ -64,7 +64,7 @@ export async function GET(_request: Request, { params }: Context) {
     return NextResponse.json({ error: "Only joined participants can view this room." }, { status: 403 });
   }
 
-  let [activeRound] = await db.select({
+  const [activeRound] = await db.select({
     id: battleRoundSessions.id, roundNumber: battleRoundSessions.roundNumber,
     game: battleRoundSessions.game, status: battleRoundSessions.status,
     createdAt: battleRoundSessions.createdAt,

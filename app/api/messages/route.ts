@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, or } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { directConversations, directMessages, profiles, userBlocks, notifications } from "@/lib/db/schema";
@@ -23,7 +23,7 @@ export async function GET() {
     const [last] = await db.select().from(directMessages).where(eq(directMessages.conversationId, row.id))
       .orderBy(desc(directMessages.createdAt)).limit(1);
     const unread = await db.select({ id: directMessages.id }).from(directMessages)
-      .where(and(eq(directMessages.conversationId, row.id), eq(directMessages.senderId, otherId), eq(directMessages.readAt, null as never)));
+      .where(and(eq(directMessages.conversationId, row.id), eq(directMessages.senderId, otherId), isNull(directMessages.readAt)));
     conversations.push({ id: row.id, updatedAt: row.updatedAt, creator: { username: profile?.isPublic ? profile.username : null, displayName: profile?.isPublic ? profile.displayName : "Setta player" }, lastMessage: last ? { body: last.body, createdAt: last.createdAt, mine: last.senderId === userId } : null, unreadCount: unread.length });
   }
   return NextResponse.json({ conversations }, { headers: { "Cache-Control": "private, no-store" } });
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   if (blocked.length) return NextResponse.json({ error: "Messaging is unavailable for this account." }, { status: 403 });
   const since = new Date(Date.now() - 60_000);
   const recent = await db.select({ id: directMessages.id }).from(directMessages)
-    .where(and(eq(directMessages.senderId, userId), desc(directMessages.createdAt) as never)).limit(21);
+    .where(and(eq(directMessages.senderId, userId), gte(directMessages.createdAt, since))).limit(20);
   if (recent.length >= 20) return NextResponse.json({ error: "Message limit reached. Try again in a minute." }, { status: 429 });
   const [one, two] = [userId, target.userId].sort();
   let [conversation] = await db.select().from(directConversations)

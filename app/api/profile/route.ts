@@ -28,7 +28,13 @@ export async function PUT(request: Request) {
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const parsed = profileSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid profile details.", issues: parsed.error.flatten() }, { status: 400 });
-  const [profile] = await db.insert(profiles).values({ userId: session.user.id, ...parsed.data })
-    .onConflictDoUpdate({ target: profiles.userId, set: { ...parsed.data, updatedAt: new Date() } }).returning();
-  return NextResponse.json({ profile });
+  try {
+    const [profile] = await db.insert(profiles).values({ userId: session.user.id, ...parsed.data })
+      .onConflictDoUpdate({ target: profiles.userId, set: { ...parsed.data, updatedAt: new Date() } }).returning();
+    return NextResponse.json({ profile });
+  } catch (error) {
+    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
+    if (code === "23505") return NextResponse.json({ error: "That username is already in use. Choose another one." }, { status: 409 });
+    throw error;
+  }
 }

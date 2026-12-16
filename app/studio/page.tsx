@@ -15,6 +15,7 @@ type StudioPayload = {
 };
 
 const categories = ["Entertainment","Music","Gaming","Comedy","Lifestyle","Sports","Culture","Other"];
+type CreatorDraft = {id:string;title:string;body:string;status:string;createdAt:string;updatedAt:string};
 
 export default function CreatorStudioPage() {
   const { data: session, status } = useSession();
@@ -24,6 +25,11 @@ export default function CreatorStudioPage() {
   const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
   const [form,setForm] = useState({username:"",displayName:"",bio:"",category:"Entertainment",location:"",isPublic:true});
+  const [drafts,setDrafts] = useState<CreatorDraft[]>([]);
+  const [draftTitle,setDraftTitle] = useState("");
+  const [draftBody,setDraftBody] = useState("");
+  const [editingDraft,setEditingDraft] = useState<string|null>(null);
+  const [draftSaving,setDraftSaving] = useState(false);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -32,13 +38,17 @@ export default function CreatorStudioPage() {
     Promise.all([
       fetch("/api/creator/studio",{cache:"no-store"}),
       fetch("/api/profile",{cache:"no-store"}),
-    ]).then(async ([studioResponse,profileResponse]) => {
+      fetch("/api/creator/drafts",{cache:"no-store"}),
+    ]).then(async ([studioResponse,profileResponse,draftsResponse]) => {
       const studioPayload = await studioResponse.json();
       const profilePayload = await profileResponse.json();
+      const draftsPayload = await draftsResponse.json();
       if (!studioResponse.ok) throw new Error(studioPayload.error || "Creator Studio could not load.");
       if (!profileResponse.ok) throw new Error(profilePayload.error || "Your creator profile could not load.");
+      if (!draftsResponse.ok) throw new Error(draftsPayload.error || "Your creator drafts could not load.");
       if (!active) return;
       setData(studioPayload);
+      setDrafts(draftsPayload.drafts || []);
       const profile = profilePayload.profile;
       const fallback = (session?.user?.name || "setta_creator").toLowerCase().replace(/[^a-z0-9_]+/g,"_").replace(/^_+|_+$/g,"").slice(0,20) || "setta_creator";
       setForm(profile ? {
@@ -55,6 +65,37 @@ export default function CreatorStudioPage() {
     const checks = [form.username.trim().length>=3,form.displayName.trim().length>0,form.bio.trim().length>0,form.category.length>0,form.location.trim().length>0];
     return Math.round(checks.filter(Boolean).length/checks.length*100);
   },[form]);
+
+  const saveDraft = async (event:React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setDraftSaving(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/creator/drafts", {
+        method: editingDraft ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: editingDraft || undefined, title: draftTitle, body: draftBody }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Draft could not be saved.");
+      setDrafts(current => [payload.draft, ...current.filter(item => item.id !== payload.draft.id)].sort((a,b)=>new Date(b.updatedAt).getTime()-new Date(a.updatedAt).getTime()));
+      setDraftTitle(""); setDraftBody(""); setEditingDraft(null);
+      setNotice(editingDraft ? "Draft updated." : "Draft saved privately.");
+    } catch(reason) {
+      setError(reason instanceof Error ? reason.message : "Draft could not be saved.");
+    } finally { setDraftSaving(false); }
+  };
+
+  const removeDraft = async (id:string) => {
+    setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/creator/drafts", { method:"DELETE", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id}) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Draft could not be deleted.");
+      setDrafts(current=>current.filter(item=>item.id!==id));
+      if (editingDraft===id) { setEditingDraft(null); setDraftTitle(""); setDraftBody(""); }
+      setNotice("Draft deleted.");
+    } catch(reason) { setError(reason instanceof Error ? reason.message : "Draft could not be deleted."); }
+  };
 
   const saveProfile = async (event:React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -110,6 +151,19 @@ export default function CreatorStudioPage() {
           {data?.profile?.username && data.profile.isPublic && <Link className="studio-public-link" href={`/creator/${encodeURIComponent(data.profile.username)}`} target="_blank">View public creator profile <ArrowUpRight size={14}/></Link>}
         </section>
         <div className="studio-side-column">
+          <section className="studio-panel studio-drafts-panel">
+            <div className="studio-panel-heading"><div><span>CONTENT WORKSPACE</span><h2>{editingDraft ? "Edit draft" : "Creator drafts"}</h2><p>Write and save ideas privately before sharing them elsewhere.</p></div><Save size={17}/></div>
+            <form className="studio-draft-form" onSubmit={saveDraft}>
+              <label>Draft title<input value={draftTitle} onChange={event=>setDraftTitle(event.target.value)} maxLength={80} required placeholder="Give this idea a title"/></label>
+              <label>Content<textarea value={draftBody} onChange={event=>setDraftBody(event.target.value)} maxLength={2000} rows={5} required placeholder="Write an update, announcement or content idea…"/></label>
+              <div className="studio-draft-form-footer"><small>{draftBody.length}/2,000 characters · Private draft</small><div><button type="submit" disabled={draftSaving}>{draftSaving ? "Saving…" : editingDraft ? "Update draft" : "Save draft"}</button>{editingDraft && <button type="button" className="studio-draft-cancel" onClick={()=>{setEditingDraft(null);setDraftTitle("");setDraftBody("");}}>Cancel</button>}</div></div>
+            </form>
+            <div className="studio-draft-list">
+              {drafts.length ? drafts.map(draft=><article key={draft.id}><div><strong>{draft.title}</strong><small>Saved {new Date(draft.updatedAt).toLocaleDateString()} · Not published</small><p>{draft.body}</p></div><div className="studio-draft-actions"><button type="button" onClick={()=>{setEditingDraft(draft.id);setDraftTitle(draft.title);setDraftBody(draft.body);}}>Edit</button><button type="button" className="studio-draft-delete" onClick={()=>void removeDraft(draft.id)}>Delete</button></div></article>) : <div className="studio-empty">Your saved content ideas will appear here.</div>}
+            </div>
+            <p className="studio-draft-note">Drafts are visible only to your account. Publishing, media uploads and public creator posts are not enabled in this workspace yet.</p>
+          </section>
+
           <section className="studio-panel">
             <div className="studio-panel-heading"><div><span>WHAT'S WORKING</span><h2>Top games</h2><p>Based on your saved game activity.</p></div><BarChart3 size={17}/></div>
             {data?.topGames.length ? <div className="studio-top-games">{data.topGames.map((game,index)=><div key={game.game}><span className="studio-game-rank">0{index+1}</span><div><strong>{game.game}</strong><small>{game.plays.toLocaleString()} plays · {game.xp.toLocaleString()} XP</small></div><div className="studio-game-bar"><i style={{width:`${Math.max(8,game.plays/Math.max(...data.topGames.map(item=>item.plays))*100)}%`}}/></div></div>)}</div> : <div className="studio-empty">Your most-played games will appear here as you play.</div>}

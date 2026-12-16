@@ -727,3 +727,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .battle-room-summary-actions{margin-top:10px;display:flex;justify-content:flex-end}
 .battle-room-share-result{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #536c3c;border-radius:5px;color:#c7f36b;text-decoration:none;font:700 9px 'Space Grotesk'}
 @media(max-width:520px){.public-match-nav{height:62px}.public-match-content{margin:44px auto}.public-match-winner,.public-match-scoreboard{padding:17px}.public-match-footer{align-items:flex-start;gap:12px;flex-direction:column}}
+
+
+.battle-history-bottom>a{display:inline-flex;align-items:center;gap:5px;color:var(--lime);text-decoration:none;font-size:9px;font-weight:800;white-space:nowrap}
+.battle-history-bottom>a:hover{color:#e0f6b5}

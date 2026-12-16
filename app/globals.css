@@ -114,7 +114,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .creator-details{display:grid;gap:3px;min-width:0}
 .creator-details b{font-size:10px}
 .creator-details small{color:var(--muted);font-size:8px}
-.creator-details span{color:var(--accent);font-size:8px;font-weight:700}
+.creator-details span{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:8px;font-weight:700}.creator-flag{width:15px;height:10px;object-fit:cover;border:1px solid var(--line)}
 .creator-card>strong{color:var(--muted);font:800 16px 'Barlow Condensed';text-align:right}
 .right-column{position:sticky;top:120px;display:grid;gap:12px;padding-top:4px}
 .right-download{padding:16px 14px;border:1px solid var(--line);border-top:2px solid var(--accent);background:var(--surface)}

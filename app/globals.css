@@ -1090,3 +1090,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .studio-announcement-history article small{color:#7f8c76;font-size:8px}
 .studio-announcement-panel .studio-draft-form-footer button{min-height:31px;padding:7px 10px;border:1px solid #718d48;border-radius:5px;background:#c7f36b;color:#17200f;font-size:8px;font-weight:800;cursor:pointer}
 .studio-announcement-panel .studio-draft-form-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* Live creator discovery controls */
+.creator-discovery-tools{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;margin:0 0 13px}
+.creator-search{height:40px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #303a2c;border-radius:7px;background:#111611;color:#8f9a88}
+.creator-search:focus-within{border-color:#7d9b55;box-shadow:0 0 0 3px #c7f36b12}
+.creator-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#eef2e8;font:500 11px 'DM Sans',sans-serif}
+.creator-search input::placeholder{color:#75806e}
+.creator-discovery-tools select{height:40px;min-width:0;padding:0 30px 0 11px;border:1px solid #303a2c;border-radius:7px;background:#111611;color:#dce5d4;font:600 11px 'DM Sans',sans-serif}
+.creator-discovery-message{padding:17px 14px;margin:0 0 12px;border:1px solid #283126;border-radius:7px;background:#111611;color:#9da895;font-size:11px}
+.creator-category-label{display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#899582!important;font-size:8px!important}
+.creator-info>div{min-width:0}
+.creator-info .creator-open{max-width:100%}
+.creator-info .creator-open strong{display:block}
+.creator-info .creator-open small{display:block}
+.follow-button:disabled{opacity:.55;cursor:wait}
+@media(max-width:560px){.creator-discovery-tools{grid-template-columns:minmax(0,1fr) 128px;gap:7px}.creator-search{padding:0 9px}.creator-search input{font-size:10px}.creator-discovery-message{font-size:10px}.creator-category-label{max-width:130px}}

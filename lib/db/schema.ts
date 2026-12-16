@@ -212,3 +212,27 @@ export const creatorAnnouncements = pgTable("creator_announcements", {
   recipientCount: integer("recipient_count").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+
+export const creatorPosts = pgTable("creator_posts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  authorId: text("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  body: varchar("body", { length: 500 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const creatorPostReactions = pgTable("creator_post_reactions", {
+  postId: uuid("post_id").notNull().references(() => creatorPosts.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  reaction: varchar("reaction", { length: 16 }).notNull().default("LIKE"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.postId, t.userId] })]);
+
+export const creatorPostComments = pgTable("creator_post_comments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  postId: uuid("post_id").notNull().references(() => creatorPosts.id, { onDelete: "cascade" }),
+  authorId: text("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  body: varchar("body", { length: 300 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

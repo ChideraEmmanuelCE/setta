@@ -1,0 +1,96 @@
+"use client";
+
+import { use, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, CalendarDays, Copy, MapPin, Share2, Swords, Trophy, Users } from "lucide-react";
+
+type CreatorProfile = {
+  username: string;
+  displayName: string;
+  bio: string;
+  category: string;
+  location: string | null;
+  joinedAt: string;
+  followerCount: number;
+  battlesPlayed: number;
+  wins: number;
+  ties: number;
+  winRate: number | null;
+  recentMatches: { inviteCode: string; title: string; game: string; endedAt: string; outcome: string }[];
+};
+
+export default function PublicCreatorPage({ params }: { params: Promise<{ username: string }> }) {
+  const { username } = use(params);
+  const [creator, setCreator] = useState<CreatorProfile | null>(null);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/creators/${encodeURIComponent(username)}/public`, { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Creator profile unavailable.");
+        if (active) setCreator(payload.creator);
+      })
+      .catch((reason) => {
+        if (active) setError(reason instanceof Error ? reason.message : "Unable to load this profile.");
+      });
+    return () => { active = false; };
+  }, [username]);
+
+  const shareProfile = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: `${creator?.displayName || "Setta creator"} on Setta`, text: "Check out this creator on Setta.", url });
+      else { await navigator.clipboard.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1800); }
+    } catch (reason) {
+      if (reason instanceof Error && reason.name === "AbortError") return;
+      try { await navigator.clipboard.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 1800); }
+      catch { setError("Unable to share this profile on this device."); }
+    }
+  };
+
+  return <main className="public-creator-shell">
+    <header className="public-creator-nav">
+      <Link href="/" className="public-match-brand"><span>S</span> setta.</Link>
+      <Link href="/workspace" className="public-creator-nav-link">Open Setta <ArrowLeft size={13}/></Link>
+    </header>
+    <section className="public-creator-content">
+      {error ? <div className="public-creator-empty"><span>CREATOR PROFILE</span><h1>This profile is unavailable.</h1><p>{error}</p><Link href="/workspace">Explore creators</Link></div>
+      : !creator ? <div className="public-creator-loading">Loading creator profile…</div>
+      : <>
+        <div className="public-creator-kicker">SETTA CREATOR PROFILE <i/> PUBLIC PROFILE</div>
+        <section className="public-creator-hero">
+          <div className="public-creator-avatar">{creator.displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</div>
+          <div className="public-creator-identity">
+            <span className="public-creator-category">{creator.category}</span>
+            <h1>{creator.displayName}</h1>
+            <p>@{creator.username}</p>
+          </div>
+          <button className="public-creator-share" onClick={() => void shareProfile()}><Share2 size={15}/>{copied ? "Copied" : "Share profile"}</button>
+        </section>
+        {creator.bio ? <p className="public-creator-bio">{creator.bio}</p> : <p className="public-creator-bio muted">This creator has not added a bio yet.</p>}
+        <div className="public-creator-meta">
+          {creator.location && <span><MapPin size={13}/>{creator.location}</span>}
+          <span><CalendarDays size={13}/>Joined {new Date(creator.joinedAt).toLocaleDateString(undefined, { month: "short", year: "numeric" })}</span>
+        </div>
+        <section className="public-creator-stats">
+          <div><span><Users size={13}/> FOLLOWERS</span><strong>{creator.followerCount.toLocaleString()}</strong></div>
+          <div><span><Swords size={13}/> MATCHES</span><strong>{creator.battlesPlayed.toLocaleString()}</strong></div>
+          <div><span><Trophy size={13}/> WINS</span><strong>{creator.wins.toLocaleString()}</strong></div>
+          <div><span>WIN RATE</span><strong>{creator.winRate === null ? "—" : `${creator.winRate}%`}</strong></div>
+        </section>
+        <section className="public-creator-record">
+          <div className="public-creator-section-head"><div><span>RECENT ACTIVITY</span><h2>Match record</h2></div><small>{creator.ties} TIES</small></div>
+          {creator.recentMatches.length ? creator.recentMatches.map((match) => <div className="public-creator-match" key={match.inviteCode}>
+            <div><strong>{match.title}</strong><span>{match.game} <i/> {new Date(match.endedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span></div>
+            <span className={match.outcome === "WON" ? "won" : match.outcome === "TIED" ? "tied" : ""}>{match.outcome}</span>
+          </div>) : <p className="public-creator-no-matches">No completed matches yet. The record will appear here after this creator finishes a battle.</p>}
+        </section>
+        <p className="public-creator-note">Profile statistics are calculated from saved Setta activity. Only information marked public is shown.</p>
+      </>}
+    </section>
+    <footer className="public-creator-footer"><Link href="/workspace"><ArrowLeft size={13}/> Back to Setta</Link><span>PLAY THE MOMENT. PLAY RESPONSIBLY.</span></footer>
+  </main>;
+}

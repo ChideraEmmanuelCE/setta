@@ -1,0 +1,19 @@
+"use client";
+import { use, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Share2, Swords } from "lucide-react";
+type Match = { title:string; game:string; format:string; durationMinutes:number; endedAt:string|null; players:{name:string;points:number}[]; winningScore:number; winnerNames:string[]; hasWinner:boolean; isTie:boolean; roundsPlayed:number };
+export default function PublicMatchPage({params}:{params:Promise<{id:string}>}) {
+  const {id}=use(params); const [match,setMatch]=useState<Match|null>(null); const [error,setError]=useState(""); const [copied,setCopied]=useState(false);
+  useEffect(()=>{let active=true;fetch(`/api/matches/${encodeURIComponent(id)}`,{cache:"no-store"}).then(async r=>{const p=await r.json();if(!r.ok)throw new Error(p.error||"Match result unavailable.");if(active)setMatch(p.match)}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Unable to load this result.")});return()=>{active=false}},[id]);
+  const share=async()=>{const url=window.location.href;try{if(navigator.share)await navigator.share({title:`Setta match: ${match?.title||"Final result"}`,text:"See the final Setta match result.",url});else{await navigator.clipboard.writeText(url);setCopied(true);window.setTimeout(()=>setCopied(false),1800)}}catch(e){if(e instanceof Error&&e.name==="AbortError")return;try{await navigator.clipboard.writeText(url);setCopied(true);window.setTimeout(()=>setCopied(false),1800)}catch{setError("Unable to share this link on this device.")}}};
+  const winnerText=!match?.hasWinner?"No winner this match":match.isTie?"Match tied":match.winnerNames.length===1?`${match.winnerNames[0]} wins`:"Shared victory";
+  return <main className="public-match-shell"><header className="public-match-nav"><Link href="/" className="public-match-brand"><span>S</span> setta.</Link><span>FINAL MATCH RESULT</span></header>
+    <section className="public-match-content">{error?<div className="public-match-empty"><p className="public-match-kicker">RESULT UNAVAILABLE</p><h1>This match cannot be viewed.</h1><p>{error}</p><Link href="/workspace">Explore Setta</Link></div>:!match?<div className="public-match-loading">Loading final result…</div>:<>
+      <div className="public-match-kicker"><Swords size={14}/> VERIFIED MATCH SUMMARY</div><p className="public-match-eyebrow">{match.game} <i/> {match.format} <i/> {match.durationMinutes} MIN</p><h1>{match.title}</h1>
+      <section className="public-match-winner"><span>FINAL RESULT</span><h2>{winnerText}</h2><p>{!match.hasWinner?"No points were recorded before the match ended.":match.isTie?`${match.winnerNames.join(" and ")} finished level on points.`:`${match.winnerNames.join(", ")} finished top of the scoreboard.`}</p><strong>{match.winningScore}<small> POINTS</small></strong></section>
+      <section className="public-match-scoreboard"><div className="public-match-section-head"><h2>Final scoreboard</h2><span>{match.players.length} PLAYERS</span></div>{match.players.slice().sort((a,b)=>b.points-a.points).map((p,i)=><div className="public-match-player" key={p.name+i}><span><small>{String(i+1).padStart(2,"0")}</small>{p.name}</span><b>{p.points}<small>PTS</small></b></div>)}</section>
+      <div className="public-match-meta"><span>{match.roundsPlayed} ROUNDS PLAYED</span><span>{match.endedAt?new Date(match.endedAt).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"Completed"}</span></div>
+      <button className="public-match-share" onClick={()=>void share()}><Share2 size={16}/>{copied?"Link copied":"Share result"}</button><p className="public-match-footnote">Scores are calculated and stored by Setta. This result is read-only.</p>
+    </>}</section><footer className="public-match-footer"><Link href="/"><ArrowLeft size={14}/> Back to Setta</Link><span>PLAY THE MOMENT. PLAY RESPONSIBLY.</span></footer></main>;
+}

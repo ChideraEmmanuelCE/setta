@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession, signIn } from "next-auth/react";
-import { ArrowLeft, ArrowUpRight, Heart, MessageCircle, RefreshCw, Send, Share2, Trash2, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Heart, MessageCircle, RefreshCw, Send, Share2, Trash2, Users, Flag, X } from "lucide-react";
 
 type FeedPost = {
   id:string; body:string; createdAt:string; authorId:string; username:string;
@@ -27,6 +27,10 @@ export default function CommunityPage(){
   const [comments,setComments]=useState<Record<string,FeedComment[]>>({});
   const [commentDrafts,setCommentDrafts]=useState<Record<string,string>>({});
   const [commentBusy,setCommentBusy]=useState("");
+  const [reportTarget,setReportTarget]=useState<FeedPost|null>(null);
+  const [reportReason,setReportReason]=useState("SPAM");
+  const [reportDetails,setReportDetails]=useState("");
+  const [reportBusy,setReportBusy]=useState(false);
 
   const loadFeed=useCallback(async()=>{
     if(status!=="authenticated"){setLoading(false);return}
@@ -100,6 +104,16 @@ export default function CommunityPage(){
     finally{setCommentBusy("")}
   };
 
+  const submitReport=async(event:FormEvent<HTMLFormElement>)=>{
+    event.preventDefault();if(!reportTarget||reportBusy)return;setReportBusy(true);setError("");setNotice("");
+    try{
+      const response=await fetch("/api/community/posts/"+reportTarget.id+"/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({reason:reportReason,details:reportDetails})});
+      const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Report could not be submitted.");
+      setNotice("Thanks. Your report has been recorded for review.");setReportTarget(null);setReportDetails("");
+    }catch(reason){setError(reason instanceof Error?reason.message:"Report could not be submitted.");}
+    finally{setReportBusy(false)}
+  };
+
   const deletePost=async(postId:string)=>{
     if(!window.confirm("Delete this creator update? Its comments and reactions will also be removed."))return;
     try{
@@ -137,12 +151,13 @@ export default function CommunityPage(){
         :<div className="community-post-list">{posts.map(post=><article className="community-post" key={post.id}>
           <div className="community-post-head"><Link href={"/creator/"+encodeURIComponent(post.username)} className="community-author-avatar">{post.displayName.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</Link><div className="community-author"><Link href={"/creator/"+encodeURIComponent(post.username)}>{post.displayName}</Link><small>@{post.username} · {post.category}</small></div><time>{new Date(post.createdAt).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</time></div>
           <p className="community-post-body">{post.body}</p>
-          <div className="community-post-actions"><button className={post.isReacted?"is-liked":""} onClick={()=>void toggleReaction(post)} disabled={busyReaction===post.id}><Heart size={15} fill={post.isReacted?"currentColor":"none"}/>{post.reactionCount.toLocaleString()} <span>Like</span></button><button onClick={()=>void toggleComments(post.id)}><MessageCircle size={15}/><span>{commentPost===post.id?"Hide comments":"Comments"}</span></button><button onClick={()=>void share(post)}><Share2 size={15}/><span>Share</span></button>{post.authorId===session?.user?.id&&<button className="community-delete" onClick={()=>void deletePost(post.id)}><Trash2 size={14}/><span>Delete</span></button>}</div>
+          <div className="community-post-actions"><button className={post.isReacted?"is-liked":""} onClick={()=>void toggleReaction(post)} disabled={busyReaction===post.id}><Heart size={15} fill={post.isReacted?"currentColor":"none"}/>{post.reactionCount.toLocaleString()} <span>Like</span></button><button onClick={()=>void toggleComments(post.id)}><MessageCircle size={15}/><span>{commentPost===post.id?"Hide comments":"Comments"}</span></button><button onClick={()=>void share(post)}><Share2 size={15}/><span>Share</span></button>{post.authorId!==session?.user?.id&&<button onClick={()=>{setReportTarget(post);setReportReason("SPAM");setReportDetails("");}}><Flag size={14}/><span>Report</span></button>}{post.authorId===session?.user?.id&&<button className="community-delete" onClick={()=>void deletePost(post.id)}><Trash2 size={14}/><span>Delete</span></button>}</div>
           {commentPost===post.id&&<div className="community-comments"><div className="community-comments-list">{(comments[post.id]||[]).map(comment=><div className="community-comment" key={comment.id}><strong>{comment.displayName}</strong><p>{comment.body}</p><small>{new Date(comment.createdAt).toLocaleString()}</small></div>)}{(comments[post.id]||[]).length===0&&<small className="community-no-comments">No comments yet. Start the conversation.</small>}</div><form onSubmit={event=>void sendComment(post.id,event)}><input value={commentDrafts[post.id]||""} onChange={event=>setCommentDrafts(current=>({...current,[post.id]:event.target.value}))} maxLength={300} placeholder="Write a comment…" aria-label="Write a comment"/><button type="submit" disabled={commentBusy===post.id||!(commentDrafts[post.id]||"").trim()}><Send size={14}/></button></form></div>}
         </article>)}</div>}{!loading&&posts.length>0&&hasMore&&<button className="community-load-more" onClick={()=>void loadMore()} disabled={loadingMore}>{loadingMore?"Loading older updates…":"Load older updates"} <ArrowUpRight size={14}/></button>}
       </section>
       <aside className="community-aside"><div><span>STAY IN THE LOOP</span><h2>Follow creators you care about.</h2><p>Your feed only includes updates from public creators you follow, plus your own posts.</p><Link href="/workspace">Explore creators <ArrowUpRight size={14}/></Link></div><div><span>YOUR PRIVACY</span><p>Creators who hide activity or switch their profile private are removed from the feed. Posts, likes and comments are only available to the author and their followers.</p><Link href="/studio">Manage creator profile <ArrowUpRight size={14}/></Link></div></aside>
     </div>
+    {reportTarget&&<div className="community-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setReportTarget(null);}}><section className="community-report-modal" role="dialog" aria-modal="true" aria-labelledby="community-report-title"><div className="community-report-head"><div><span>COMMUNITY SAFETY</span><h2 id="community-report-title">Report this update</h2></div><button type="button" onClick={()=>setReportTarget(null)} aria-label="Close report dialog"><X size={17}/></button></div><p>Tell us why this creator update should be reviewed. Reports are private.</p><form onSubmit={event=>void submitReport(event)}><label htmlFor="community-report-reason">Reason</label><select id="community-report-reason" value={reportReason} onChange={event=>setReportReason(event.target.value)}><option value="SPAM">Spam or misleading content</option><option value="HARASSMENT">Harassment or bullying</option><option value="HATE">Hateful or abusive content</option><option value="IMPERSONATION">Impersonation</option><option value="OTHER">Something else</option></select><label htmlFor="community-report-details">Additional context <span>(optional)</span></label><textarea id="community-report-details" value={reportDetails} onChange={event=>setReportDetails(event.target.value)} maxLength={240} rows={3} placeholder="Add details that may help a review…"/><div className="community-report-footer"><small>{reportDetails.length}/240</small><button type="button" onClick={()=>setReportTarget(null)}>Cancel</button><button type="submit" disabled={reportBusy}>{reportBusy?"Sending…":"Submit report"}</button></div></form></section></div>}
     <footer className="community-footer"><span>SETTA COMMUNITY</span><span>PLAY THE MOMENT. PLAY RESPONSIBLY.</span></footer>
   </main>;
 }

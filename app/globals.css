@@ -1111,3 +1111,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .creator-load-more{min-height:36px;display:flex;align-items:center;justify-content:center;gap:7px;margin:14px auto 0;padding:0 14px;border:1px solid #3b4b32;border-radius:6px;background:#172016;color:#d9efb5;font:700 10px 'DM Sans',sans-serif;transition:background .2s,border-color .2s}
 .creator-load-more:hover:not(:disabled){background:#24321e;border-color:#78984e}
 .creator-load-more:disabled{opacity:.6;cursor:wait}
+
+
+/* Public creator cross-discovery */
+.public-creator-related{margin-top:26px;padding:22px;border:1px solid #293328;border-radius:10px;background:linear-gradient(145deg,#111811,#0d120e)}
+.public-creator-related .public-creator-section-head{margin-bottom:15px}
+.public-creator-related .public-creator-section-head>a{display:inline-flex;align-items:center;gap:6px;color:#c7f36b;text-decoration:none;font-size:10px;font-weight:700}
+.public-creator-related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.public-creator-related-card{min-width:0;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #293328;border-radius:8px;background:#121912;color:#e9eee4;text-decoration:none;transition:border-color .18s,transform .18s}
+.public-creator-related-card:hover{border-color:#718e4d;transform:translateY(-2px)}
+.public-creator-related-avatar{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:50%;background:#263520;color:#d3f28b;font-size:11px;font-weight:800}
+.public-creator-related-info{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}
+.public-creator-related-info strong,.public-creator-related-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.public-creator-related-info strong{font-size:11px}
+.public-creator-related-info small{color:#899583;font-size:9px}
+.public-creator-related-card>svg{flex:0 0 auto;color:#a8c77c}
+@media(max-width:600px){.public-creator-related{padding:16px}.public-creator-related-grid{grid-template-columns:1fr}.public-creator-related-card{padding:10px}}

@@ -70,6 +70,7 @@ export async function GET(_request: Request, { params }: Context) {
     createdAt: battleRoundSessions.createdAt,
   }).from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
+  let activeRoundExpired = false;
   if (activeRound && Date.now() - activeRound.createdAt.getTime() > 30_000) {
     await db.transaction(async (tx) => {
       const [current] = await tx.select().from(battleRoundSessions).where(eq(battleRoundSessions.id, activeRound!.id)).for("update").limit(1);
@@ -79,10 +80,10 @@ export async function GET(_request: Request, { params }: Context) {
         await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + current.roundNumber + " expired because not every player submitted in time." });
       }
     });
-    activeRound = undefined;
+    activeRoundExpired = true;
   }
   let roundState = null;
-  if (activeRound) {
+  if (activeRound && !activeRoundExpired) {
     const [submitted] = await db.select({ value: count() }).from(battleRoundSubmissions)
       .where(eq(battleRoundSubmissions.roundId, activeRound.id));
     const [mine] = await db.select({ selection: battleRoundSubmissions.selection }).from(battleRoundSubmissions)

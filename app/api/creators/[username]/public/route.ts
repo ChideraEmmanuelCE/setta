@@ -29,13 +29,14 @@ export async function GET(_request: Request, { params }: Context) {
     title: battles.title,
     game: battles.game,
     endedAt: battles.endsAt,
+    status: battles.status,
   }).from(battleParticipants)
     .innerJoin(battles, eq(battles.id, battleParticipants.battleId))
     .where(eq(battleParticipants.userId, profile.userId))
     .orderBy(desc(battles.endsAt))
     .limit(100);
 
-  const completedBattles = completed.filter((battle) => battle.endedAt !== null);
+  const completedBattles = completed.filter((battle) => battle.status === "COMPLETED" && battle.endedAt !== null);
   const battleIds = completedBattles.map((battle) => battle.id);
   const scoreRows = battleIds.length ? await db.select({
     battleId: battleRounds.battleId,

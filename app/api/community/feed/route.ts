@@ -77,3 +77,16 @@ export async function POST(request: Request) {
     status: 201, headers: { "Cache-Control": "private, no-store" },
   });
 }
+
+export async function DELETE(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!db) return NextResponse.json({ error: "Community feed is unavailable." }, { status: 503 });
+  const body = await request.json().catch(() => null) as { id?: string } | null;
+  if (!body?.id || !/^[0-9a-f-]{36}$/i.test(body.id)) return NextResponse.json({ error: "A valid post ID is required." }, { status: 400 });
+  const [deleted] = await db.delete(creatorPosts).where(and(
+    eq(creatorPosts.id, body.id), eq(creatorPosts.authorId, session.user.id),
+  )).returning({ id: creatorPosts.id });
+  if (!deleted) return NextResponse.json({ error: "Post not found or you do not own it." }, { status: 404 });
+  return NextResponse.json({ deleted: true, id: deleted.id }, { headers: { "Cache-Control": "private, no-store" } });
+}

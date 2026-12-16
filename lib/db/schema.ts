@@ -191,3 +191,14 @@ export const battleRounds = pgTable("battle_rounds", {
   points: integer("points").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+
+export const creatorDrafts = pgTable("creator_drafts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  creatorId: text("creator_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 80 }).notNull(),
+  body: varchar("body", { length: 2000 }).notNull(),
+  status: varchar("status", { length: 16 }).notNull().default("DRAFT"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

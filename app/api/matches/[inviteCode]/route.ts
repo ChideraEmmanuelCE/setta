@@ -14,7 +14,7 @@ export async function GET(_request: Request, { params }: Context) {
     .where(eq(battleParticipants.battleId, battle.id)).orderBy(asc(battleParticipants.joinedAt));
   const totals = await db.select({ userId: battleRounds.userId, points: sum(battleRounds.points) }).from(battleRounds)
     .where(eq(battleRounds.battleId, battle.id)).groupBy(battleRounds.userId);
-  const players = participants.map((p) => ({ name: p.isPublic ? p.displayName || (p.username ? `@${p.username}` : "Setta player") : "Setta player", points: Number(totals.find((t) => t.userId === p.userId)?.points ?? 0) }));
+  const players = participants.map((p) => ({ name: p.isPublic ? p.displayName || (p.username ? `@${p.username}` : "Setta player") : "Setta player", username: p.isPublic ? p.username : null, points: Number(totals.find((t) => t.userId === p.userId)?.points ?? 0) }));
   const highestScore = Math.max(0, ...players.map((p) => p.points));
   const leaders = highestScore > 0 ? players.filter((p) => p.points === highestScore) : [];
   const [roundCount] = await db.select({ value: count() }).from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")));

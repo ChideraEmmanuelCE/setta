@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { Activity, ArrowDownLeft, ArrowUpRight, Bell, Check, CheckCircle2, ChevronRight, CircleHelp, Clock3, Copy, Gamepad2, Home, History, MapPin, Menu, Plus, Search, Settings2, ShieldCheck, Swords, Trophy, UserPlus, Users, Wallet, X, Zap, BarChart3, Sparkles } from "lucide-react";
+import { Activity, ArrowDownLeft, ArrowUpRight, Bell, Check, CheckCircle2, ChevronRight, CircleHelp, Clock3, Copy, Gamepad2, Home, History, MapPin, Menu, Plus, Search, Settings2, ShieldCheck, Swords, Trophy, UserPlus, Users, Wallet, X, Zap, BarChart3, Sparkles, MessageCircle } from "lucide-react";
 
 type Creator = {username:string;displayName:string;bio:string;category:string;location:string|null;followerCount:number;isFollowing:boolean};
 type Battle = { id:string; title:string; a:string; b:string; status:"LIVE"|"UPCOMING"; category:string; format?:string; viewers:number; scoreA:number; scoreB:number; duration:string; invite:string };
@@ -211,6 +211,7 @@ export default function HomePage(){
    <div className="side-label">WORKSPACE</div><nav>{nav.map(({name,icon:Icon})=><button key={name} className={`nav-item ${tab===name?"active":""}`} onClick={()=>{setTab(name);setMobileOpen(false)}}><Icon size={18}/><span>{name}</span>{name==="Live battles"&&<i className="live-dot"/>}</button>)}</nav>
    <Link href="/studio" className="nav-item studio-nav-link"><Sparkles size={18}/><span>Creator Studio</span></Link>
    <Link href="/community" className="nav-item studio-nav-link"><Users size={18}/><span>Community feed</span></Link>
+   <Link href="/messages" className="nav-item studio-nav-link"><MessageCircle size={18}/><span>Messages</span></Link>
    <div className="side-label games-label">YOUR SPACE</div>
    <button className="nav-item" onClick={()=>setWallet(true)}><Wallet size={18}/><span>My wallet</span></button>
    <button className={`nav-item ${tab==="Activity"?"active":""}`} onClick={()=>setTab("Activity")}><Activity size={18}/><span>Activity</span></button>

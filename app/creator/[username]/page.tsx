@@ -126,6 +126,7 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
             <p>@{creator.username}</p>
           </div>
           <div className="public-creator-actions">
+            <Link href={"/messages?to="+encodeURIComponent(creator.username)} className="public-creator-follow">Message</Link>
             {followLoaded && following !== null
               ? <button className={following ? "public-creator-follow is-following" : "public-creator-follow"} onClick={() => void toggleFollow()} disabled={followBusy}>{following ? "Following" : "Follow creator"}</button>
               : <Link href="/sign-in" className="public-creator-follow">Sign in to follow</Link>}

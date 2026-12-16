@@ -1056,3 +1056,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 .studio-recent-list>div>a{width:27px;height:27px;flex:none;display:grid;place-items:center;border:1px solid #34412e;border-radius:5px;color:#c7f36b;text-decoration:none}
 .studio-recent-list>div>a:hover{background:#202b1b}
+
+.studio-drafts-panel{display:grid;gap:13px}
+.studio-draft-form{display:grid;gap:10px}
+.studio-draft-form label{display:grid;gap:6px;color:#c8d1c0;font-size:9px;font-weight:700}
+.studio-draft-form input,.studio-draft-form textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid #303a2e;border-radius:5px;background:#0e130e;color:#e7eee1;font:500 10px 'DM Sans';outline:none}
+.studio-draft-form input:focus,.studio-draft-form textarea:focus{border-color:#8eae59}
+.studio-draft-form textarea{resize:vertical;min-height:105px;line-height:1.6}
+.studio-draft-form input::placeholder,.studio-draft-form textarea::placeholder{color:#626e5c}
+.studio-draft-form-footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.studio-draft-form-footer>small{color:#788473;font-size:8px}
+.studio-draft-form-footer>div,.studio-draft-actions{display:flex;gap:6px}
+.studio-draft-form-footer button,.studio-draft-actions button{min-height:31px;padding:7px 10px;border:1px solid #718d48;border-radius:5px;background:#c7f36b;color:#17200f;font-size:8px;font-weight:800;cursor:pointer}
+.studio-draft-form-footer button:disabled{opacity:.5;cursor:wait}
+.studio-draft-form-footer .studio-draft-cancel,.studio-draft-actions button{border-color:#394633;background:#20291d;color:#c7f36b}
+.studio-draft-list{display:grid}
+.studio-draft-list article{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #293229}
+.studio-draft-list article>div:first-child{min-width:0}
+.studio-draft-list article strong{display:block;color:#e0e9d8;font-size:10px}
+.studio-draft-list article small{display:block;margin-top:4px;color:#7f8c76;font-size:8px}
+.studio-draft-list article p{margin:8px 0 0;color:#a2ad99;font-size:9px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.studio-draft-actions{flex:none}
+.studio-draft-actions .studio-draft-delete{border-color:#59403a;background:#241815;color:#dfa99d}
+.studio-draft-note{margin:0;padding-top:10px;border-top:1px solid #293229;color:#829078;font-size:8px;line-height:1.6}
+@media(max-width:390px){.studio-draft-form-footer{align-items:flex-start;flex-direction:column}.studio-draft-list article{flex-direction:column}.studio-draft-actions{width:100%}.studio-draft-actions button{flex:1}}

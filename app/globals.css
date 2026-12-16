@@ -1107,3 +1107,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .creator-info .creator-open small{display:block}
 .follow-button:disabled{opacity:.55;cursor:wait}
 @media(max-width:560px){.creator-discovery-tools{grid-template-columns:minmax(0,1fr) 128px;gap:7px}.creator-search{padding:0 9px}.creator-search input{font-size:10px}.creator-discovery-message{font-size:10px}.creator-category-label{max-width:130px}}
+
+.creator-load-more{min-height:36px;display:flex;align-items:center;justify-content:center;gap:7px;margin:14px auto 0;padding:0 14px;border:1px solid #3b4b32;border-radius:6px;background:#172016;color:#d9efb5;font:700 10px 'DM Sans',sans-serif;transition:background .2s,border-color .2s}
+.creator-load-more:hover:not(:disabled){background:#24321e;border-color:#78984e}
+.creator-load-more:disabled{opacity:.6;cursor:wait}

@@ -25,6 +25,9 @@ const games = [
   { name: "Lucky Spin", category: "WHEEL GAME", detail: "Spin for a shared XP result", art: "https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85", tone: "spin-art" },
   { name: "Even or Odd", category: "QUICK PICK", detail: "Call the number before the reveal", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "number-art" },
   { name: "Spin the Bottle", category: "SOCIAL GAME", detail: "A random prompt for the group", art: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=85", tone: "social-art" },
+  { name: "Coin Flip", category: "QUICK GAME", detail: "Pick a side before the reveal", art: "https://images.unsplash.com/photo-1604594849809-dfedbc827105?auto=format&fit=crop&w=900&q=85", tone: "coin-art" },
+  { name: "Mystery Box", category: "REVEAL GAME", detail: "Choose a box and reveal the result", art: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=85", tone: "box-art" },
+  { name: "Safe Tiles", category: "PICK & REVEAL", detail: "Make your pick and reveal a tile", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "tiles-art" },
 ];
 
 const creators = [
@@ -57,7 +60,7 @@ export default function LandingPage() {
           <button className="login-link" onClick={openApp}>Log in</button>
           <button className="join-button" onClick={openApp}>Get the app</button>
         </div>
-        <button className="mobile-get-app" onClick={openApp}>Get app</button>
+        <button className="mobile-theme-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? "Light" : "Dark"}</button><button className="mobile-get-app" onClick={openApp}>Get app</button>
       </header>
 
       <div className="ticker"><span className="ticker-mark">SETTA</span><span className="ticker-sep"/> Social competition, made simple <span className="ticker-spacer"/><span className="ticker-note">PLAY TOGETHER · EARN XP · BUILD YOUR RECORD</span></div>

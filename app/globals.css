@@ -1053,3 +1053,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .studio-audience-day>strong{color:#dce7d2;font:600 9px 'Space Grotesk'}
 .studio-audience-day>small{color:#84917d;font-size:8px}
 @media(max-width:680px){.studio-audience-chart{gap:6px}.studio-audience-bar-track{height:68px}}
+
+.studio-recent-list>div>a{width:27px;height:27px;flex:none;display:grid;place-items:center;border:1px solid #34412e;border-radius:5px;color:#c7f36b;text-decoration:none}
+.studio-recent-list>div>a:hover{background:#202b1b}

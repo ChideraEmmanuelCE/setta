@@ -88,3 +88,6 @@ For production, configure the same environment variables in the hosting provider
 - Completed battles expose a read-only public result at `/match/[inviteCode]`; the route returns no result for open or live matches.
 - The result API exposes only the match title, game format, public participant display names, final points, winner/tie state, round count, and completion date. Private profiles are represented as “Setta player”.
 - The match page supports native device sharing with a clipboard fallback. It does not expose room chat, account identifiers, or authentication data.
+
+
+- Completed entries in Battle history now open the public shareable result page; open and live entries continue to link to their battle room.

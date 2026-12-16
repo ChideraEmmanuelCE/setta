@@ -2,154 +2,140 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bell, ChevronRight, CircleHelp, Download, Gamepad2, Headphones, Home, Menu, Play, Radio, Search, ShieldCheck, Sparkles, Swords, Trophy, Users, X, Zap } from "lucide-react";
 
-const appStoreUrl = process.env.NEXT_PUBLIC_APP_STORE_URL;
-const playStoreUrl = process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL;
+const flags = {
+  nigeria: "https://flagcdn.com/w80/ng.png",
+  uk: "https://flagcdn.com/w80/gb.png",
+  ghana: "https://flagcdn.com/w80/gh.png",
+  usa: "https://flagcdn.com/w80/us.png",
+};
 
-const categories = [
-  { label: "For you", icon: Home }, { label: "Live now", icon: Radio },
-  { label: "Battles", icon: Swords }, { label: "Quick games", icon: Gamepad2 },
-  { label: "Creators", icon: Users }, { label: "Leaderboard", icon: Trophy },
+const fixtures = [
+  { league: "SETTA COMMUNITY CUP", sport: "FOOTBALL", time: "CHALLENGE PREVIEW", home: "Nigeria", away: "United Kingdom", homeFlag: flags.nigeria, awayFlag: flags.uk, score: "VS", label: "National community face-off", people: "Creator teams", image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1000&q=85" },
+  { league: "SETTA COURT SERIES", sport: "BASKETBALL", time: "UP NEXT", home: "Lagos", away: "London", homeFlag: flags.nigeria, awayFlag: flags.uk, score: "VS", label: "Basketball creator challenge", people: "Open challenge", image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1000&q=85" },
 ];
-const battles = [
-  { id: "01", status: "PREVIEW", title: "The Creator Face-off", format: "Community battle", left: "Mira V.", right: "Kenny J.", leftScore: "8,420", rightScore: "6,980", viewers: "Sample match", tone: "violet" },
-  { id: "02", status: "FORMAT SAMPLE", title: "North vs South", format: "Team challenge", left: "Team North", right: "Team South", leftScore: "4,120", rightScore: "3,860", viewers: "Format example", tone: "amber" },
+
+const sports = [
+  { name: "Football", sub: "Creator matchups", photo: "https://images.unsplash.com/photo-150 fútbol?auto=format&fit=crop&w=900&q=80" },
+  { name: "Basketball", sub: "Court challenges", photo: "https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=900&q=80" },
+  { name: "Tennis", sub: "Head-to-head", photo: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=900&q=80" },
 ];
+
 const games = [
-  { name: "Even or Odd", type: "QUICK PICK", description: "Make your call. See the result.", icon: Zap, tone: "game-lime" },
-  { name: "Lucky Spin", type: "SPIN", description: "One spin. A fresh result.", icon: Sparkles, tone: "game-purple" },
-  { name: "Spin the Bottle", type: "SOCIAL", description: "A prompt for your whole circle.", icon: Users, tone: "game-orange" },
+  { name: "Lucky Spin", category: "WHEEL GAME", detail: "Spin for a shared XP result", art: "https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85", tone: "spin-art" },
+  { name: "Even or Odd", category: "QUICK PICK", detail: "Call the number before the reveal", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "number-art" },
+  { name: "Spin the Bottle", category: "SOCIAL GAME", detail: "A random prompt for the group", art: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=85", tone: "social-art" },
 ];
+
 const creators = [
-  { name: "Mira V.", handle: "@miravibes", initials: "MV", points: "12.8K XP", color: "creator-a" },
-  { name: "Kenny J.", handle: "@kennyj", initials: "KJ", points: "10.4K XP", color: "creator-b" },
-  { name: "Tomi A.", handle: "@tomi_ace", initials: "TA", points: "9.7K XP", color: "creator-c" },
+  { name: "Amara Okoye", handle: "@amara.oko", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80", country: "NG", xp: "2,840 XP" },
+  { name: "Daniel James", handle: "@danjames", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80", country: "GB", xp: "2,510 XP" },
+  { name: "Zara Mensah", handle: "@zaram", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=160&q=80", country: "GH", xp: "2,260 XP" },
 ];
 
 export default function LandingPage() {
   const [showDownload, setShowDownload] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState("For you");
-  const openApp = () => { setMenuOpen(false); setShowDownload(true); };
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [activeSport, setActiveSport] = useState("All");
+  const appStoreUrl = process.env.NEXT_PUBLIC_APP_STORE_URL;
+  const playStoreUrl = process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL;
+  const openApp = () => setShowDownload(true);
 
   return (
-    <main className="setta-site">
-      <header className="site-header">
-        <Link href="/" className="site-logo" aria-label="Setta home"><span className="site-logo-mark">S</span><span>setta<span className="logo-period">.</span></span></Link>
-        <nav className="header-nav" aria-label="Main navigation">
-          <button className="header-nav-active" onClick={() => setActiveCategory("For you")}>Discover</button>
-          <button onClick={() => { setActiveCategory("Live now"); openApp(); }}>Live</button>
-          <button onClick={() => { setActiveCategory("Battles"); openApp(); }}>Battles</button>
-          <button onClick={() => { setActiveCategory("Quick games"); openApp(); }}>Games</button>
+    <main className={"setta-app " + theme}>
+      <header className="topbar">
+        <Link href="/" className="brand" aria-label="Setta home"><span className="brand-symbol">S</span><span>setta</span></Link>
+        <nav className="primary-nav" aria-label="Main navigation">
+          <button className="nav-current" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>Home</button>
+          <button onClick={openApp}>Sports</button>
+          <button onClick={openApp}>Battles</button>
+          <button onClick={openApp}>Games</button>
+          <button onClick={openApp}>Creators</button>
         </nav>
-        <div className="header-actions">
-          <button className="header-icon" aria-label="Search Setta" onClick={openApp}><Search size={18}/></button>
-          <button className="header-icon" aria-label="Notifications" onClick={openApp}><Bell size={18}/></button>
-          <button className="header-download" onClick={openApp}><Download size={15}/> Get the app</button>
+        <div className="top-actions">
+          <button className="mode-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme"><span className="mode-dot"/>{theme === "dark" ? "Dark" : "Light"}</button>
+          <button className="login-link" onClick={openApp}>Log in</button>
+          <button className="join-button" onClick={openApp}>Get the app</button>
         </div>
-        <button className="mobile-menu-button" aria-label="Open menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
+        <button className="mobile-get-app" onClick={openApp}>Get app</button>
       </header>
-      {menuOpen && <div className="mobile-menu">
-        {categories.map(({label, icon: Icon}) => <button key={label} onClick={() => { setActiveCategory(label); openApp(); }}><Icon size={17}/>{label}<ChevronRight size={15}/></button>)}
-        <button className="mobile-menu-download" onClick={openApp}><Download size={16}/> Get the Setta app</button>
-      </div>}
-      <div className="market-strip"><div className="market-strip-inner">
-        <span className="strip-live"><i/> SETTA LIVE</span><span className="strip-divider"/>
-        <span>Creator battles</span><span className="strip-dot">/</span><span>Quick games</span><span className="strip-dot">/</span><span>Play together</span>
-        <span className="strip-right">A SOCIAL PLAY PLATFORM <ArrowUpRight size={12}/></span>
-      </div></div>
 
-      <div className="site-layout">
-        <aside className="left-rail">
-          <div className="rail-section-label">EXPLORE SETTA</div>
-          {categories.map(({label, icon: Icon}) => <button key={label} className={activeCategory === label ? "rail-link rail-link-active" : "rail-link"} onClick={() => { setActiveCategory(label); if (label !== "For you") openApp(); }}>
-            <Icon size={18}/><span>{label}</span>{label === "Live now" && <i className="rail-live-dot"/>}
-          </button>)}
-          <div className="rail-divider"/>
-          <div className="rail-section-label">YOUR EXPERIENCE</div>
-          <button className="rail-link" onClick={openApp}><Trophy size={18}/><span>My progress</span></button>
-          <button className="rail-link" onClick={openApp}><Users size={18}/><span>Following</span></button>
-          <div className="rail-promo"><div className="rail-promo-icon"><Download size={17}/></div><strong>Setta goes with you.</strong><p>Get the full experience on mobile.</p><button onClick={openApp}>Get the app <ArrowRight size={14}/></button></div>
-          <div className="rail-foot"><ShieldCheck size={14}/> Play responsibly</div>
+      <div className="ticker"><span className="ticker-mark">SETTA</span><span className="ticker-sep"/> Social competition, made simple <span className="ticker-spacer"/><span className="ticker-note">PLAY TOGETHER · EARN XP · BUILD YOUR RECORD</span></div>
+
+      <div className="app-shell">
+        <aside className="side-nav">
+          <div className="side-label">DISCOVER</div>
+          <button className="side-active" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>For you</button>
+          <button onClick={openApp}>Sports & challenges</button>
+          <button onClick={openApp}>Live battles</button>
+          <button onClick={openApp}>Quick games</button>
+          <button onClick={openApp}>Creator rankings</button>
+          <div className="side-rule"/>
+          <div className="side-label">YOUR SETTA</div>
+          <button onClick={openApp}>My activity</button>
+          <button onClick={openApp}>Following</button>
+          <div className="side-download">
+            <div className="side-download-title">The game starts in the app.</div>
+            <p>Join a challenge, play with friends and keep your progress.</p>
+            <button onClick={openApp}>Download Setta <span>↗</span></button>
+          </div>
+          <div className="side-legal">18+ where applicable · Play responsibly</div>
         </aside>
 
-        <section className="main-feed">
-          <div className="feed-heading">
-            <div><div className="section-overline">YOUR DAILY LINE-UP</div><h1>Discover <span>Setta</span></h1><p>Find a game. Back your people. Be part of the moment.</p></div>
-            <span className="feed-date">WEB PREVIEW <ChevronRight size={14}/></span>
+        <section className="content-column">
+          <div className="welcome-row">
+            <div><div className="eyebrow">WELCOME TO SETTA</div><h1>Find your <span>game.</span></h1><p>Sports energy. Creator battles. Quick games. All in one place.</p></div>
+            <div className="welcome-actions"><button onClick={openApp}>Explore in the app <span>↗</span></button></div>
           </div>
-          <section className="feature-match">
-            <div className="feature-copy">
-              <div className="feature-topline"><span className="preview-pill">MATCH PREVIEW</span><span className="feature-category">FEATURED CREATOR BATTLE</span></div>
-              <h2>THE CREATOR<br/><em>FACE-OFF</em></h2>
-              <p>A look at how creator battles bring two communities together. Join the action in the Setta app.</p>
-              <div className="feature-meta"><span><Users size={14}/> Creator communities</span><span><Radio size={14}/> Match format preview</span></div>
-              <button className="feature-cta" onClick={openApp}>Open in the app <ArrowUpRight size={16}/></button>
+
+          <section className="hero-feature">
+            <div className="hero-photo" style={{backgroundImage:"linear-gradient(90deg,rgba(8,9,11,.94) 0%,rgba(8,9,11,.72) 42%,rgba(8,9,11,.06) 100%),url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1600&q=90')"}}/>
+            <div className="hero-copy"><div className="hero-kicker"><span className="red-pin"/> FEATURED CHALLENGE</div><h2>ONE GAME.<br/><span>TWO SIDES.</span></h2><p>Represent your side, challenge another community and make every round count.</p>
+              <div className="hero-flags"><div><img src={flags.nigeria} alt="Nigeria flag"/><b>Nigeria</b></div><span>VS</span><div><img src={flags.uk} alt="United Kingdom flag"/><b>United Kingdom</b></div></div>
+              <button onClick={openApp} className="hero-button">View challenge <span>↗</span></button>
             </div>
-            <div className="feature-scoreboard">
-              <div className="scoreboard-head"><span>SAMPLE SCOREBOARD</span><span className="scoreboard-round">ROUND 04 / 06</span></div>
-              <div className="scoreboard-players">
-                <div className="score-player"><div className="score-avatar score-avatar-one">MV</div><b>Mira V.</b><small>TEAM NORTH</small><strong>8,420</strong></div>
-                <div className="score-vs">VS</div>
-                <div className="score-player"><div className="score-avatar score-avatar-two">KJ</div><b>Kenny J.</b><small>TEAM SOUTH</small><strong>6,980</strong></div>
-              </div>
-              <div className="score-progress"><span/></div><div className="scoreboard-foot"><span>SAMPLE RESULT</span><span>FORMAT PREVIEW</span></div><div className="scoreboard-watermark">S</div>
-            </div>
+            <div className="hero-tag">SETTA COMMUNITY SERIES <span>01 / 03</span></div>
           </section>
 
-          <section className="feed-section">
-            <div className="feed-section-head"><div><div className="section-overline">SEE HOW BATTLES WORK</div><h2>Battle formats</h2></div><button className="view-all" onClick={openApp}>View all <ArrowRight size={14}/></button></div>
-            <div className="battle-list">{battles.map((battle) => <article className="battle-row" key={battle.id}>
-              <div className="battle-row-status"><span className={battle.status === "PREVIEW" ? "status-preview" : "status-soon"}>{battle.status}</span><small>{battle.format}</small></div>
-              <div className="battle-row-title"><strong>{battle.title}</strong><span>{battle.viewers}</span></div>
-              <div className="battle-row-contestants">
-                <div className="contestant"><span className={"contestant-avatar " + battle.tone + "-one"}>{battle.left.split(" ").map(x=>x[0]).join("").slice(0,2)}</span><b>{battle.left}</b><strong>{battle.leftScore}</strong></div>
-                <span className="contestant-vs">VS</span>
-                <div className="contestant contestant-right"><span className={"contestant-avatar " + battle.tone + "-two"}>{battle.right.split(" ").map(x=>x[0]).join("").slice(0,2)}</span><b>{battle.right}</b><strong>{battle.rightScore}</strong></div>
-              </div>
-              <div className="battle-row-action"><button onClick={openApp}>Join <ArrowUpRight size={14}/></button></div>
+          <section className="section-block">
+            <div className="section-heading"><div><div className="eyebrow">PICK YOUR ARENA</div><h2>Sports & challenges</h2></div><button onClick={openApp}>All sports <span>→</span></button></div>
+            <div className="sport-tabs">{["All","Football","Basketball","Tennis"].map(s => <button key={s} className={activeSport===s?"sport-tab-selected":""} onClick={() => s==="All" ? setActiveSport(s) : (setActiveSport(s),openApp())}>{s}</button>)}</div>
+            <div className="fixture-list">{fixtures.map((f,i)=><article className="fixture-card" key={f.league}>
+              <div className="fixture-image" style={{backgroundImage:"url('"+f.image+"')"}}><span>{f.sport}</span></div>
+              <div className="fixture-main"><div className="fixture-league">{f.league}<span>{f.time}</span></div><div className="fixture-teams"><div className="fixture-team"><img src={f.homeFlag} alt=""/><b>{f.home}</b></div><strong>{f.score}</strong><div className="fixture-team"><img src={f.awayFlag} alt=""/><b>{f.away}</b></div></div><div className="fixture-desc">{f.label}</div></div>
+              <button className="fixture-cta" onClick={openApp}>Open <span>↗</span></button>
             </article>)}</div>
           </section>
 
-          <section className="feed-section games-section">
-            <div className="feed-section-head"><div><div className="section-overline">MADE FOR QUICK MOMENTS</div><h2>Quick games</h2></div><button className="view-all" onClick={openApp}>All games <ArrowRight size={14}/></button></div>
-            <div className="quick-game-grid">{games.map(({name,type,description,icon:Icon,tone}) => <button className="quick-game-card" key={name} onClick={openApp}>
-              <span className={"quick-game-icon " + tone}><Icon size={22}/></span><span className="quick-game-type">{type}</span><strong>{name}</strong><small>{description}</small><span className="quick-game-play"><Play size={13} fill="currentColor"/> Play in app</span>
-            </button>)}</div>
-            <p className="game-note">Games use non-cash experience points. No deposits, cash wagering or cash payouts.</p>
+          <section className="section-block">
+            <div className="section-heading"><div><div className="eyebrow">FAST. SOCIAL. FUN.</div><h2>Quick games</h2></div><button onClick={openApp}>Game library <span>→</span></button></div>
+            <div className="game-grid">{games.map(g=><button className="game-card" key={g.name} onClick={openApp}><div className="game-art" style={{backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.74),transparent 72%),url('"+g.art+"')"}}><span>{g.category}</span></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Play in app <i>↗</i></span></div></button>)}</div>
           </section>
 
-          <section className="download-banner">
-            <div className="download-banner-mark">S</div><div><span className="section-overline">THE FULL SETTA EXPERIENCE</span><h2>Take the action with you.</h2><p>Join battles, play quick games and keep up with your community in the Setta app.</p></div>
-            <button onClick={openApp}>Get the app <ArrowUpRight size={16}/></button>
+          <section className="section-block battle-section">
+            <div className="section-heading"><div><div className="eyebrow">COMMUNITY COMPETITION</div><h2>Creator battles</h2></div><button onClick={openApp}>See battles <span>→</span></button></div>
+            <div className="battle-feature">
+              <div className="battle-photo" style={{backgroundImage:"url('https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1000&q=85')"}}/>
+              <div className="battle-content"><span className="battle-label">COMMUNITY MATCHUP</span><h3>Bring your people.<br/>Back your side.</h3><p>Create a battle, invite your community and compete together.</p><button onClick={openApp}>Start a battle <span>↗</span></button></div>
+              <div className="battle-number">S / 02</div>
+            </div>
           </section>
+
+          <section className="section-block creators-section">
+            <div className="section-heading"><div><div className="eyebrow">THE PEOPLE SETTING THE PACE</div><h2>Creators to watch</h2></div><button onClick={openApp}>Leaderboard <span>→</span></button></div>
+            <div className="creator-grid">{creators.map((c,i)=><button className="creator-card" key={c.handle} onClick={openApp}><img src={c.image} alt={c.name}/><div className="creator-details"><b>{c.name}</b><small>{c.handle}</small><span>{c.country} · {c.xp}</span></div><strong>0{i+1}</strong></button>)}</div>
+          </section>
+          <footer className="page-footer"><Link href="/" className="brand"><span className="brand-symbol">S</span><span>setta</span></Link><span>SPORTS. GAMES. COMMUNITY.</span><div><button onClick={openApp}>About</button><button onClick={openApp}>Help</button><button onClick={openApp}>Guidelines</button></div><small>© 2026 Setta</small></footer>
         </section>
 
-        <aside className="right-rail">
-          <div className="right-panel"><div className="right-panel-head"><div><div className="section-overline">COMMUNITY PULSE</div><h3>Top creators</h3></div><button aria-label="See creators" onClick={openApp}><ArrowUpRight size={16}/></button></div>
-            <div className="creator-list">{creators.map((creator,index)=><button className="creator-row" key={creator.handle} onClick={openApp}>
-              <span className={"creator-avatar " + creator.color}>{creator.initials}</span><span className="creator-info"><b>{creator.name}</b><small>{creator.handle}</small></span><span className="creator-rank">#{index+1}</span><small className="creator-points">{creator.points}</small>
-            </button>)}</div><button className="right-panel-link" onClick={openApp}>Open leaderboard <ArrowRight size={14}/></button>
-          </div>
-          <div className="right-panel app-panel"><div className="app-panel-icon"><Download size={19}/></div><div className="section-overline">BUILT FOR MOBILE</div><h3>More than a preview.</h3><p>The Setta app is where you join battles, play games and connect with creators.</p><button onClick={openApp}>Get Setta <ArrowUpRight size={15}/></button></div>
-          <div className="right-safety"><ShieldCheck size={16}/><span><b>Play for the experience.</b><small>Setta points are for progression only. They have no cash value.</small></span></div>
-          <div className="right-help"><button onClick={openApp}><CircleHelp size={14}/> Help centre</button><button onClick={openApp}><Headphones size={14}/> Support</button></div>
+        <aside className="right-column">
+          <div className="right-download"><div className="eyebrow">YOUR NEXT MOVE</div><h3>Take Setta<br/>with you.</h3><p>Get the app to join challenges and play every game.</p><button onClick={openApp}>Download app <span>↗</span></button></div>
+          <div className="right-block"><div className="eyebrow">POPULAR RIGHT NOW</div><h3>Explore Setta</h3><button onClick={openApp}><span className="rank-num">01</span><span><b>Football</b><small>Community challenges</small></span><i>↗</i></button><button onClick={openApp}><span className="rank-num">02</span><span><b>Basketball</b><small>Head-to-head games</small></span><i>↗</i></button><button onClick={openApp}><span className="rank-num">03</span><span><b>Lucky Spin</b><small>Quick game</small></span><i>↗</i></button></div>
+          <div className="right-safety"><b>Play for the experience.</b><p>Setta XP is for progression only. It has no cash value and cannot be withdrawn.</p></div>
         </aside>
       </div>
 
-      <footer className="site-footer"><Link href="/" className="site-logo"><span className="site-logo-mark">S</span><span>setta<span className="logo-period">.</span></span></Link><span>PLAY THE MOMENT. PLAY RESPONSIBLY.</span><div><button onClick={openApp}>Help</button><button onClick={openApp}>Community guidelines</button><button onClick={openApp}>Privacy</button></div><small>© 2026 SETTA</small></footer>
-
-      {showDownload && <div className="download-overlay" role="dialog" aria-modal="true" aria-labelledby="download-title" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowDownload(false); }}>
-        <div className="download-modal"><button className="download-close" aria-label="Close" onClick={() => setShowDownload(false)}><X size={19}/></button>
-          <div className="download-modal-mark">S</div><div className="section-overline">CONTINUE ON MOBILE</div><h2 id="download-title">The action lives in the app.</h2>
-          <p>Setta on the web is your place to discover what is happening. Download the mobile app to join a battle, play a game, follow creators and track your progress.</p>
-          <div className="download-modal-actions">
-            {appStoreUrl ? <a href={appStoreUrl} target="_blank" rel="noopener noreferrer"><Download size={16}/> App Store</a> : <button disabled><Download size={16}/> App Store · Coming soon</button>}
-            {playStoreUrl ? <a href={playStoreUrl} target="_blank" rel="noopener noreferrer"><Download size={16}/> Google Play</a> : <button disabled><Download size={16}/> Google Play · Coming soon</button>}
-          </div><div className="download-modal-foot"><ShieldCheck size={14}/> No real-money betting. Setta points have no cash value.</div>
-        </div>
-      </div>}
+      {showDownload && <div className="app-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="app-modal-title" onMouseDown={e=>{if(e.target===e.currentTarget)setShowDownload(false)}}><div className="app-modal"><button className="modal-x" onClick={()=>setShowDownload(false)} aria-label="Close">×</button><div className="modal-brand">S</div><div className="eyebrow">CONTINUE IN SETTA</div><h2 id="app-modal-title">Ready to get in the game?</h2><p>The website is your preview of Setta. Download the mobile app to join creator battles, play quick games and save your progress.</p><div className="store-actions">{appStoreUrl?<a href={appStoreUrl}>Download on the App Store <span>↗</span></a>:<button disabled>App Store · Coming soon</button>}{playStoreUrl?<a href={playStoreUrl}>Get it on Google Play <span>↗</span></a>:<button disabled>Google Play · Coming soon</button>}</div><small>Setta points are non-cash experience points. No real-money wagering or cash payouts.</small></div></div>}
     </main>
   );
 }

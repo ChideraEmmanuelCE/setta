@@ -16,9 +16,11 @@ export async function GET() {
   const userId = session.user.id;
   const now = new Date();
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  sevenDaysAgo.setUTCHours(0, 0, 0, 0);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-  const [profile, followerTotal, newFollowers7d, newFollowers30d, battleTotal, completedTotal, gameTotals, topGames, recentPlays] = await Promise.all([
+  const followerDay = sql<string>`to_char(date_trunc('day', ${follows.createdAt} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`;
+  const [profile, followerTotal, newFollowers7d, newFollowers30d, followerTrendRows, battleTotal, completedTotal, gameTotals, topGames, recentPlays] = await Promise.all([
     db.select({
       username: profiles.username,
       displayName: profiles.displayName,
@@ -31,6 +33,9 @@ export async function GET() {
     db.select({ value: count() }).from(follows).where(eq(follows.creatorId, userId)),
     db.select({ value: count() }).from(follows).where(and(eq(follows.creatorId, userId), gte(follows.createdAt, sevenDaysAgo))),
     db.select({ value: count() }).from(follows).where(and(eq(follows.creatorId, userId), gte(follows.createdAt, thirtyDaysAgo))),
+    db.select({ day: followerDay, followers: count() }).from(follows)
+      .where(and(eq(follows.creatorId, userId), gte(follows.createdAt, sevenDaysAgo)))
+      .groupBy(followerDay).orderBy(followerDay),
     db.select({ value: count() }).from(battleParticipants).where(eq(battleParticipants.userId, userId)),
     db.select({ value: count() }).from(battleParticipants)
       .innerJoin(battles, eq(battles.id, battleParticipants.battleId))
@@ -61,6 +66,12 @@ export async function GET() {
       followers: followerTotal[0]?.value ?? 0,
       newFollowers7d: newFollowers7d[0]?.value ?? 0,
       newFollowers30d: newFollowers30d[0]?.value ?? 0,
+      trend: Array.from({ length: 7 }, (_, index) => {
+        const day = new Date(sevenDaysAgo);
+        day.setUTCDate(day.getUTCDate() + index);
+        const key = day.toISOString().slice(0, 10);
+        return { day: key, label: day.toLocaleDateString("en", { weekday: "short", timeZone: "UTC" }), followers: followerTrendRows.find((row) => row.day === key)?.followers ?? 0 };
+      }),
     },
     performance: {
       battlesJoined: battleTotal[0]?.value ?? 0,

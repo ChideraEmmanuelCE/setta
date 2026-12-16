@@ -144,3 +144,13 @@ For production, configure the same environment variables in the hosting provider
 - The review endpoint cannot mark entries as paid and does not initiate transfers. Payouts and payout requests remain disabled.
 - Admin review decisions are recorded in `admin_audit_logs`; actor identity, action, target record, reason, and timestamp are retained. The existing local demo controls are still not server-authoritative.
 - Run `npm run db:push` after pulling schema changes to create `admin_audit_logs`.
+
+
+## Admin earnings review controls
+
+- Configure `SETTA_ADMIN_EMAILS` as a comma-separated list of verified administrator email addresses in the server environment. Do not expose this allowlist with a `NEXT_PUBLIC_` variable.
+- The `/api/admin/creator-earnings` endpoint requires an authenticated session whose email is on that server-side allowlist. Unlisted accounts receive HTTP 403.
+- Administrators can review pending ledger entries and move them to `AVAILABLE` or `HELD` only. A review reason is required; the state change and audit record are written in one database transaction.
+- The review endpoint cannot mark entries as paid and does not initiate transfers. Payouts and payout requests remain disabled.
+- Admin review decisions are recorded in `admin_audit_logs`; actor identity, action, target record, reason, and timestamp are retained. The existing local demo controls are still not server-authoritative.
+- Run `npm run db:push` after pulling schema changes to create `admin_audit_logs`.

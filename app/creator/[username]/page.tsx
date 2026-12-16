@@ -24,6 +24,10 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
   const [creator, setCreator] = useState<CreatorProfile | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [following, setFollowing] = useState<boolean | null>(null);
+  const [followLoaded, setFollowLoaded] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
+  const [followerCount, setFollowerCount] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -38,6 +42,38 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
       });
     return () => { active = false; };
   }, [username]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/creators/${encodeURIComponent(username)}/follow`, { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) return;
+        if (active) {
+          setFollowing(payload.following);
+          setFollowerCount(payload.followerCount);
+          setFollowLoaded(true);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [username]);
+
+  const toggleFollow = async () => {
+    if (following === null || followBusy) return;
+    setFollowBusy(true);
+    try {
+      const response = await fetch(`/api/creators/${encodeURIComponent(username)}/follow`, { method: following ? "DELETE" : "POST" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Unable to update follow status.");
+      setFollowing(payload.following);
+      setFollowerCount(payload.followerCount);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to update follow status.");
+    } finally {
+      setFollowBusy(false);
+    }
+  };
 
   const shareProfile = async () => {
     const url = window.location.href;
@@ -68,7 +104,12 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
             <h1>{creator.displayName}</h1>
             <p>@{creator.username}</p>
           </div>
-          <button className="public-creator-share" onClick={() => void shareProfile()}><Share2 size={15}/>{copied ? "Copied" : "Share profile"}</button>
+          <div className="public-creator-actions">
+            {followLoaded && following !== null
+              ? <button className={following ? "public-creator-follow is-following" : "public-creator-follow"} onClick={() => void toggleFollow()} disabled={followBusy}>{following ? "Following" : "Follow creator"}</button>
+              : <Link href="/sign-in" className="public-creator-follow">Sign in to follow</Link>}
+            <button className="public-creator-share" onClick={() => void shareProfile()}><Share2 size={15}/>{copied ? "Copied" : "Share profile"}</button>
+          </div>
         </section>
         {creator.bio ? <p className="public-creator-bio">{creator.bio}</p> : <p className="public-creator-bio muted">This creator has not added a bio yet.</p>}
         <div className="public-creator-meta">
@@ -76,7 +117,7 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
           <span><CalendarDays size={13}/>Joined {new Date(creator.joinedAt).toLocaleDateString(undefined, { month: "short", year: "numeric" })}</span>
         </div>
         <section className="public-creator-stats">
-          <div><span><Users size={13}/> FOLLOWERS</span><strong>{creator.followerCount.toLocaleString()}</strong></div>
+          <div><span><Users size={13}/> FOLLOWERS</span><strong>{(followerCount ?? creator.followerCount).toLocaleString()}</strong></div>
           <div><span><Swords size={13}/> MATCHES</span><strong>{creator.battlesPlayed.toLocaleString()}</strong></div>
           <div><span><Trophy size={13}/> WINS</span><strong>{creator.wins.toLocaleString()}</strong></div>
           <div><span>WIN RATE</span><strong>{creator.winRate === null ? "—" : `${creator.winRate}%`}</strong></div>

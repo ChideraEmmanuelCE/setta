@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession, signIn } from "next-auth/react";
-import { ArrowLeft, ArrowUpRight, Heart, MessageCircle, RefreshCw, Send, Share2, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Heart, MessageCircle, RefreshCw, Send, Share2, Trash2, Users } from "lucide-react";
 
 type FeedPost = {
   id:string; body:string; createdAt:string; authorId:string; username:string;
@@ -12,7 +12,7 @@ type FeedPost = {
 type FeedComment = {id:string;body:string;createdAt:string;username:string;displayName:string};
 
 export default function CommunityPage(){
-  const {status}=useSession();
+  const {data:session,status}=useSession();
   const [posts,setPosts]=useState<FeedPost[]>([]);
   const [body,setBody]=useState("");
   const [loading,setLoading]=useState(true);
@@ -85,6 +85,16 @@ export default function CommunityPage(){
     finally{setCommentBusy("")}
   };
 
+  const deletePost=async(postId:string)=>{
+    if(!window.confirm("Delete this creator update? Its comments and reactions will also be removed."))return;
+    try{
+      const response=await fetch("/api/community/feed",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:postId})});
+      const payload=await response.json();
+      if(!response.ok)throw new Error(payload.error||"Post could not be deleted.");
+      setPosts(current=>current.filter(post=>post.id!==postId));setNotice("Your update was deleted.");
+    }catch(reason){setError(reason instanceof Error?reason.message:"Post could not be deleted.");}
+  };
+
   const share=async(post:FeedPost)=>{
     const url=window.location.origin+"/creator/"+encodeURIComponent(post.username);
     try{if(navigator.share)await navigator.share({title:"Setta creator update",text:post.body,url});else{await navigator.clipboard.writeText(post.body+" "+url);setNotice("Update link copied.");}}
@@ -112,7 +122,7 @@ export default function CommunityPage(){
         :<div className="community-post-list">{posts.map(post=><article className="community-post" key={post.id}>
           <div className="community-post-head"><Link href={"/creator/"+encodeURIComponent(post.username)} className="community-author-avatar">{post.displayName.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</Link><div className="community-author"><Link href={"/creator/"+encodeURIComponent(post.username)}>{post.displayName}</Link><small>@{post.username} · {post.category}</small></div><time>{new Date(post.createdAt).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</time></div>
           <p className="community-post-body">{post.body}</p>
-          <div className="community-post-actions"><button className={post.isReacted?"is-liked":""} onClick={()=>void toggleReaction(post)} disabled={busyReaction===post.id}><Heart size={15} fill={post.isReacted?"currentColor":"none"}/>{post.reactionCount.toLocaleString()} <span>Like</span></button><button onClick={()=>void toggleComments(post.id)}><MessageCircle size={15}/><span>{commentPost===post.id?"Hide comments":"Comments"}</span></button><button onClick={()=>void share(post)}><Share2 size={15}/><span>Share</span></button></div>
+          <div className="community-post-actions"><button className={post.isReacted?"is-liked":""} onClick={()=>void toggleReaction(post)} disabled={busyReaction===post.id}><Heart size={15} fill={post.isReacted?"currentColor":"none"}/>{post.reactionCount.toLocaleString()} <span>Like</span></button><button onClick={()=>void toggleComments(post.id)}><MessageCircle size={15}/><span>{commentPost===post.id?"Hide comments":"Comments"}</span></button><button onClick={()=>void share(post)}><Share2 size={15}/><span>Share</span></button>{post.authorId===session?.user?.id&&<button className="community-delete" onClick={()=>void deletePost(post.id)}><Trash2 size={14}/><span>Delete</span></button>}</div>
           {commentPost===post.id&&<div className="community-comments"><div className="community-comments-list">{(comments[post.id]||[]).map(comment=><div className="community-comment" key={comment.id}><strong>{comment.displayName}</strong><p>{comment.body}</p><small>{new Date(comment.createdAt).toLocaleString()}</small></div>)}{(comments[post.id]||[]).length===0&&<small className="community-no-comments">No comments yet. Start the conversation.</small>}</div><form onSubmit={event=>void sendComment(post.id,event)}><input value={commentDrafts[post.id]||""} onChange={event=>setCommentDrafts(current=>({...current,[post.id]:event.target.value}))} maxLength={300} placeholder="Write a comment…" aria-label="Write a comment"/><button type="submit" disabled={commentBusy===post.id||!(commentDrafts[post.id]||"").trim()}><Send size={14}/></button></form></div>}
         </article>)}</div>}
       </section>

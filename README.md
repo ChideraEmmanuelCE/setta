@@ -257,3 +257,12 @@ For production, configure the same environment variables in the hosting provider
 The Account workspace section includes a read-only list of external identity providers linked to the authenticated user. The connections endpoint returns provider labels and connection types only; it never returns provider account identifiers or OAuth tokens.
 
 Database-backed Auth.js sessions are listed with expiry timestamps. The session management endpoint can revoke other active sessions while preserving the current browser session. Session management requires the Auth.js database session strategy and a configured database; JWT preview sessions are not represented in the database session list. No IP address, device fingerprint, or geographic location is inferred or displayed.
+
+
+## Account data export and privacy controls
+
+- Authenticated users can download a private JSON export from Workspace → Account → Download your Setta data.
+- The export includes account/profile details, saved preferences, wallet and creator-earnings ledger entries, follows, notifications, game activity, battle participation/results, creator drafts/announcements/posts, reactions/comments/reports, direct conversations/messages, and blocked-user relationships.
+- The export intentionally excludes authentication provider access/refresh/ID tokens, session tokens, other users' credentials, and internal moderator audit logs. Conversation messages are included because they are part of the account's conversation history.
+- Responses are marked private, no-store and downloaded as an attachment. The export is a copy of currently stored account data; it does not delete or modify the account.
+- Privacy and notification preferences remain explicitly saved by the account holder in the Account workspace. Pull the latest schema before deploying if there are pending schema changes: npm run db:push.

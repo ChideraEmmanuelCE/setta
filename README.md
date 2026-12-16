@@ -81,3 +81,10 @@ For production, configure the same environment variables in the hosting provider
 - Battle scores and game outcomes must be settled by trusted server logic, not browser state.
 - Before enabling payments or prize-based competition in Nigeria or any other market, confirm legal classification, licensing, age controls, KYC/AML requirements, and payment-provider approval.
 - Admin settings require server-side role checks and audit logging before production use.
+
+
+## Shareable match results
+
+- Completed battles expose a read-only public result at `/match/[inviteCode]`; the route returns no result for open or live matches.
+- The result API exposes only the match title, game format, public participant display names, final points, winner/tie state, round count, and completion date. Private profiles are represented as “Setta player”.
+- The match page supports native device sharing with a clipboard fallback. It does not expose room chat, account identifiers, or authentication data.

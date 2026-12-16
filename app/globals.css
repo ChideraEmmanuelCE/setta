@@ -186,3 +186,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .sport-app-prompt button{height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 13px;border:0;border-radius:3px;background:var(--accent);color:#fff;font-size:9px;font-weight:800}
 .sport-app-prompt button:hover{background:var(--accent2)}
 @media(max-width:520px){.sport-app-prompt{align-items:flex-start;flex-direction:column;gap:11px;padding:14px}.sport-app-prompt h4{font-size:18px}.sport-app-prompt button{width:100%}}
+
+
+/* Live event status badge */
+.fixture-live-badge{display:inline-flex!important;align-items:center;gap:6px;margin-left:auto;padding:4px 7px;border:1px solid #e3263655;border-radius:3px;background:#e3263614;color:#ef3545!important;font-size:7px!important;font-weight:900;letter-spacing:.8px;white-space:nowrap}
+.fixture-live-badge .live-indicator{width:6px;height:6px;margin:0;animation:setta-live-pulse 1.4s ease-in-out infinite}
+@keyframes setta-live-pulse{0%,100%{opacity:1;box-shadow:0 0 0 2px #ef35452b}50%{opacity:.55;box-shadow:0 0 0 5px #ef354510}}
+@media(prefers-reduced-motion:reduce){.fixture-live-badge .live-indicator{animation:none}}

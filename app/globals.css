@@ -1378,3 +1378,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .account-revoke-button{padding:9px 12px;border:1px solid #69483e;border-radius:7px;background:#211713;color:#e6a28f;font-size:10px;font-weight:750}
 .account-revoke-button:disabled{opacity:.38;cursor:not-allowed}
 @media(max-width:600px){.account-session-row{gap:9px;padding:11px}.account-session-row small{font-size:8px}.account-session-actions{justify-content:stretch}.account-revoke-button{width:100%}}
+
+
+.account-data-export{grid-column:1/-1}
+.account-export-button{display:inline-flex;align-items:center;gap:9px;margin-top:4px;padding:10px 13px;border:1px solid #718b45;border-radius:8px;background:#c7f36b;color:#17200f;text-decoration:none;font-size:10px;font-weight:850}
+.account-export-button.disabled{opacity:.4;pointer-events:none}
+.account-export-note{margin:10px 0 0;color:#7f8b76;font-size:9px;line-height:1.6}

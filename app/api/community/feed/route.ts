@@ -37,6 +37,7 @@ export async function GET(request: Request) {
     .leftJoin(creatorPostReactions, eq(creatorPostReactions.postId, creatorPosts.id))
     .where(and(
       inArray(creatorPosts.authorId, authorIds),
+      eq(creatorPosts.isHidden, false),
       eq(profiles.isPublic, true),
       or(eq(userPreferences.activityVisible, true), isNull(userPreferences.userId)),
       validCursor ? or(lt(creatorPosts.createdAt, validCursor), and(eq(creatorPosts.createdAt, validCursor), lt(creatorPosts.id, cursorId!))) : undefined,

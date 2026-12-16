@@ -11,7 +11,7 @@ async function accessiblePost(postId: string, viewerId: string) {
   const [post] = await db.select({ id: creatorPosts.id, authorId: creatorPosts.authorId })
     .from(creatorPosts).innerJoin(profiles, eq(profiles.userId, creatorPosts.authorId))
     .leftJoin(userPreferences, eq(userPreferences.userId, creatorPosts.authorId))
-    .where(and(eq(creatorPosts.id, postId), eq(profiles.isPublic, true),
+    .where(and(eq(creatorPosts.id, postId), eq(creatorPosts.isHidden, false), eq(profiles.isPublic, true),
       or(eq(userPreferences.activityVisible, true), isNull(userPreferences.userId)))).limit(1);
   if (!post) return null;
   if (post.authorId === viewerId) return post;

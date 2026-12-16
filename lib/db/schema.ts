@@ -83,6 +83,19 @@ export const tokenLedger = pgTable("token_ledger", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const creatorEarnings = pgTable("creator_earnings", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  creatorId: text("creator_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  amountMinor: integer("amount_minor").notNull(),
+  currency: varchar("currency", { length: 3 }).notNull().default("NGN"),
+  source: varchar("source", { length: 32 }).notNull(),
+  reference: varchar("reference", { length: 96 }).notNull().unique(),
+  status: varchar("status", { length: 16 }).notNull().default("PENDING"),
+  description: varchar("description", { length: 160 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const follows = pgTable("follows", {
   followerId: text("follower_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   creatorId: text("creator_id").notNull().references(() => users.id, { onDelete: "cascade" }),

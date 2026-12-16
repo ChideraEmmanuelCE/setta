@@ -16,6 +16,7 @@ type StudioPayload = {
 
 const categories = ["Entertainment","Music","Gaming","Comedy","Lifestyle","Sports","Culture","Other"];
 type CreatorDraft = {id:string;title:string;body:string;status:string;createdAt:string;updatedAt:string};
+type CreatorAnnouncement = {id:string;title:string;body:string;recipientCount:number;createdAt:string};
 
 export default function CreatorStudioPage() {
   const { data: session, status } = useSession();
@@ -30,6 +31,10 @@ export default function CreatorStudioPage() {
   const [draftBody,setDraftBody] = useState("");
   const [editingDraft,setEditingDraft] = useState<string|null>(null);
   const [draftSaving,setDraftSaving] = useState(false);
+  const [announcements,setAnnouncements] = useState<CreatorAnnouncement[]>([]);
+  const [announcementTitle,setAnnouncementTitle] = useState("");
+  const [announcementBody,setAnnouncementBody] = useState("");
+  const [announcementSending,setAnnouncementSending] = useState(false);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -39,16 +44,20 @@ export default function CreatorStudioPage() {
       fetch("/api/creator/studio",{cache:"no-store"}),
       fetch("/api/profile",{cache:"no-store"}),
       fetch("/api/creator/drafts",{cache:"no-store"}),
-    ]).then(async ([studioResponse,profileResponse,draftsResponse]) => {
+      fetch("/api/creator/announcements",{cache:"no-store"}),
+    ]).then(async ([studioResponse,profileResponse,draftsResponse,announcementsResponse]) => {
       const studioPayload = await studioResponse.json();
       const profilePayload = await profileResponse.json();
       const draftsPayload = await draftsResponse.json();
+      const announcementsPayload = await announcementsResponse.json();
       if (!studioResponse.ok) throw new Error(studioPayload.error || "Creator Studio could not load.");
       if (!profileResponse.ok) throw new Error(profilePayload.error || "Your creator profile could not load.");
       if (!draftsResponse.ok) throw new Error(draftsPayload.error || "Your creator drafts could not load.");
+      if (!announcementsResponse.ok) throw new Error(announcementsPayload.error || "Your creator announcements could not load.");
       if (!active) return;
       setData(studioPayload);
       setDrafts(draftsPayload.drafts || []);
+      setAnnouncements(announcementsPayload.announcements || []);
       const profile = profilePayload.profile;
       const fallback = (session?.user?.name || "setta_creator").toLowerCase().replace(/[^a-z0-9_]+/g,"_").replace(/^_+|_+$/g,"").slice(0,20) || "setta_creator";
       setForm(profile ? {
@@ -95,6 +104,26 @@ export default function CreatorStudioPage() {
       if (editingDraft===id) { setEditingDraft(null); setDraftTitle(""); setDraftBody(""); }
       setNotice("Draft deleted.");
     } catch(reason) { setError(reason instanceof Error ? reason.message : "Draft could not be deleted."); }
+  };
+
+
+  const sendAnnouncement = async (event:React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!window.confirm("Send this announcement as an in-app notification to eligible followers? This cannot be recalled.")) return;
+    setAnnouncementSending(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/creator/announcements", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({title:announcementTitle,body:announcementBody}),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Announcement could not be sent.");
+      setAnnouncements(current=>[payload.announcement,...current].slice(0,20));
+      setAnnouncementTitle(""); setAnnouncementBody("");
+      setNotice("Announcement sent to " + payload.announcement.recipientCount + " eligible followers.");
+    } catch(reason) {
+      setError(reason instanceof Error ? reason.message : "Announcement could not be sent.");
+    } finally { setAnnouncementSending(false); }
   };
 
   const saveProfile = async (event:React.FormEvent<HTMLFormElement>) => {
@@ -164,6 +193,21 @@ export default function CreatorStudioPage() {
             <p className="studio-draft-note">Drafts are visible only to your account. Publishing, media uploads and public creator posts are not enabled in this workspace yet.</p>
           </section>
 
+
+          <section className="studio-panel studio-announcement-panel">
+            <div className="studio-panel-heading"><div><span>AUDIENCE ENGAGEMENT</span><h2>Creator announcements</h2><p>Send an in-app update to followers who allow creator activity notifications.</p></div><Users size={17}/></div>
+            <form className="studio-draft-form" onSubmit={sendAnnouncement}>
+              <label>Announcement title<input value={announcementTitle} onChange={event=>setAnnouncementTitle(event.target.value)} maxLength={80} required placeholder="What should followers know?"/></label>
+              <label>Message<textarea value={announcementBody} onChange={event=>setAnnouncementBody(event.target.value)} maxLength={240} rows={3} required placeholder="Share a short update with your audience…"/></label>
+              <div className="studio-draft-form-footer"><small>{announcementBody.length}/240 characters · In-app only · Up to 500 eligible followers</small><button type="submit" disabled={announcementSending || !form.isPublic}>{announcementSending ? "Sending…" : "Notify followers"}</button></div>
+              {!form.isPublic && <p className="studio-draft-note">Your creator profile must be public to send announcements.</p>}
+            </form>
+            <div className="studio-announcement-history">
+              <strong>Recent announcements</strong>
+              {announcements.length ? announcements.map(item=><article key={item.id}><div><b>{item.title}</b><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleDateString()} · {item.recipientCount} notifications sent</small></div></article>) : <div className="studio-empty">Announcements you send will appear here.</div>}
+            </div>
+            <p className="studio-draft-note">Only followers with creator activity notifications enabled are included. Delivery is in-app; push and email delivery are not configured.</p>
+          </section>
           <section className="studio-panel">
             <div className="studio-panel-heading"><div><span>WHAT'S WORKING</span><h2>Top games</h2><p>Based on your saved game activity.</p></div><BarChart3 size={17}/></div>
             {data?.topGames.length ? <div className="studio-top-games">{data.topGames.map((game,index)=><div key={game.game}><span className="studio-game-rank">0{index+1}</span><div><strong>{game.game}</strong><small>{game.plays.toLocaleString()} plays · {game.xp.toLocaleString()} XP</small></div><div className="studio-game-bar"><i style={{width:`${Math.max(8,game.plays/Math.max(...data.topGames.map(item=>item.plays))*100)}%`}}/></div></div>)}</div> : <div className="studio-empty">Your most-played games will appear here as you play.</div>}

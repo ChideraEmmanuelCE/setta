@@ -174,3 +174,13 @@ For production, configure the same environment variables in the hosting provider
 - Draft titles are limited to 80 characters and body content to 2,000 characters. Only records with `DRAFT` status can be edited or deleted through this API.
 - The Creator Studio includes a responsive draft composer and saved-draft list. Drafts are private working material; public publishing, media uploads, and a public creator content feed are not enabled.
 - Run `npm run db:push` after pulling the latest schema to create the `creator_drafts` table.
+
+
+## Creator audience announcements
+
+- Authenticated creators with a public profile can send a short in-app announcement to followers.
+- Recipients must have creator activity notifications enabled. Users without a saved preferences row retain the default enabled behavior.
+- Each announcement is limited to an 80-character title and 240-character message. Delivery is capped at 500 eligible followers per send.
+- The announcement record and recipient notifications are written in one database transaction. The creator sees a private history with the recipient count.
+- This is in-app notification delivery only; push and email delivery are not configured. Announcements do not create public feed posts.
+- Run `npm run db:push` after pulling the latest schema to create the `creator_announcements` table.

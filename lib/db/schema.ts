@@ -263,6 +263,7 @@ export const directMessages = pgTable("direct_messages", {
   conversationId: uuid("conversation_id").notNull().references(() => directConversations.id, { onDelete: "cascade" }),
   senderId: text("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   body: varchar("body", { length: 2000 }).notNull(),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   readAt: timestamp("read_at", { withTimezone: true }),
   isHidden: boolean("is_hidden").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

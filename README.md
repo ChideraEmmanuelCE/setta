@@ -161,5 +161,6 @@ For production, configure the same environment variables in the hosting provider
 - Signed-in creators can open the private dashboard at `/studio` or from the workspace sidebar.
 - `GET /api/creator/studio` returns the current user's profile, aggregate follower counts, new followers over the last 7 and 30 days, battle totals, game XP totals, top games, and recent saved game plays.
 - The dashboard updates creator profile details through the authenticated `PUT /api/profile` endpoint. Username conflicts return HTTP 409 with a clear message.
+- The audience panel includes a seven-day follower acquisition chart, based on the UTC date of each saved follow. It reports new follows, not net follower growth after unfollows.
 - Public profile visibility is controlled by the saved creator profile. Private dashboard metrics are never exposed by the studio endpoint; follower identities are not returned.
 - Performance figures are based on persisted follows, battle participation, and game-play records. XP remains non-cash game progression.

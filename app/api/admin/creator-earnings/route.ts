@@ -5,17 +5,15 @@ import { isSettaAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { adminAuditLogs, creatorEarnings, profiles } from "@/lib/db/schema";
 
-async function requireAdmin() {
+async function getAdminSession() {
   const session = await auth();
-  if (!session?.user?.id || !isSettaAdmin(session.user.email)) {
-    return { response: NextResponse.json({ error: "Admin access required." }, { status: 403 }) };
-  }
-  return { session };
+  if (!session?.user?.id || !isSettaAdmin(session.user.email)) return null;
+  return session;
 }
 
 export async function GET() {
-  const access = await requireAdmin();
-  if (access.response) return access.response;
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ error: "Admin access required." }, { status: 403 });
   const database = db;
   if (!database) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
 
@@ -82,7 +80,7 @@ export async function PATCH(request: NextRequest) {
     if (!entry) return null;
 
     await tx.insert(adminAuditLogs).values({
-      actorUserId: access.session.user.id,
+      actorUserId: session.user.id,
       action: "CREATOR_EARNING_REVIEWED",
       entityType: "CREATOR_EARNING",
       entityId: entry.id,

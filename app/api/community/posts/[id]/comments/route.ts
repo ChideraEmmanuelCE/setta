@@ -36,7 +36,9 @@ export async function GET(_request: Request, { params }: Context) {
     username: profiles.username, displayName: profiles.displayName,
   }).from(creatorPostComments)
     .innerJoin(profiles, eq(profiles.userId, creatorPostComments.authorId))
-    .where(eq(creatorPostComments.postId, id))
+    .leftJoin(userPreferences, eq(userPreferences.userId, creatorPostComments.authorId))
+    .where(and(eq(creatorPostComments.postId, id), eq(profiles.isPublic, true),
+      or(eq(userPreferences.activityVisible, true), isNull(userPreferences.userId))))
     .orderBy(desc(creatorPostComments.createdAt)).limit(30);
   return NextResponse.json({ comments }, { headers: { "Cache-Control": "private, no-store" } });
 }
@@ -48,6 +50,11 @@ export async function POST(request: Request, { params }: Context) {
   const { id } = await params;
   const post = await accessiblePost(id, session.user.id);
   if (!post) return NextResponse.json({ error: "This creator update is unavailable." }, { status: 404 });
+  const [commenterProfile] = await db.select({ userId: profiles.userId }).from(profiles)
+    .leftJoin(userPreferences, eq(userPreferences.userId, profiles.userId))
+    .where(and(eq(profiles.userId, session.user.id), eq(profiles.isPublic, true),
+      or(eq(userPreferences.activityVisible, true), isNull(userPreferences.userId)))).limit(1);
+  if (!commenterProfile) return NextResponse.json({ error: "Make your creator profile public and enable activity visibility before commenting." }, { status: 403 });
   const parsed = commentSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Write a comment of up to 300 characters." }, { status: 400 });
   const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);

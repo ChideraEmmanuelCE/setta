@@ -123,3 +123,14 @@ For production, configure the same environment variables in the hosting provider
 - The workspace Analytics tab shows a 30-day summary, a 14-day daily activity chart, game preference breakdown, and a recent activity timeline.
 - Analytics use persisted game-play and battle-participation records. They do not include preview-only battles, fabricated creator activity, or wallet/token estimates.
 - Game XP, battle scores, and wallet tokens remain separate measures. Analytics are private to the signed-in account and responses are marked `private, no-store`.
+
+
+## Creator earnings ledger foundation
+
+- The `creator_earnings` table is an append-oriented accounting record for verified creator revenue allocations. Each source reference is unique to support idempotent settlement integrations.
+- The authenticated `GET /api/creator/earnings` endpoint exposes only the signed-in creator's entries and aggregates, with private no-store caching.
+- The workspace Earnings view is read-only and separates pending, available, held, and paid ledger amounts by currency. Amounts are stored in minor currency units.
+- No client endpoint can create, edit, reverse, or mark ledger entries as paid. A trusted settlement service and audited administrative authorization are prerequisites for any future write path.
+- Payouts and payout requests are explicitly disabled. No deposits, withdrawals, cash rewards, or automatic gameplay-to-cash conversions are implemented. Game XP and battle scores are not revenue.
+- Before enabling any creator payments, implement verified revenue-source reconciliation, role-based approval, KYC/AML and age controls where required, immutable audit trails, provider reconciliation, and jurisdiction-specific legal and payment-provider review.
+- Run `npm run db:push` after pulling the latest schema to create the `creator_earnings` table.

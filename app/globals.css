@@ -1212,3 +1212,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 .community-load-more{min-height:38px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:13px;border:1px solid #34402f;border-radius:7px;background:#111811;color:#c7f36b;font-size:10px;font-weight:800}
 .community-load-more:disabled{opacity:.55;cursor:wait}
+
+
+/* Community safety reporting */
+.community-modal-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(3,7,3,.78);backdrop-filter:blur(8px)}
+.community-report-modal{width:min(440px,100%);padding:22px;border:1px solid #35422f;border-radius:12px;background:#101710;box-shadow:0 24px 90px rgba(0,0,0,.45)}
+.community-report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.community-report-head>div>span{color:#a8c77a;font-size:8px;font-weight:800;letter-spacing:1.3px}
+.community-report-head h2{margin:7px 0 0;color:#edf2e8;font-size:21px;letter-spacing:-.6px}
+.community-report-head>button{width:30px;height:30px;display:grid;place-items:center;border:1px solid #35402f;border-radius:6px;background:#172017;color:#aebaa5}
+.community-report-modal>p{margin:12px 0 18px;color:#9ba794;font-size:11px;line-height:1.6}
+.community-report-modal form{display:flex;flex-direction:column;gap:8px}
+.community-report-modal label{margin-top:5px;color:#dbe4d4;font-size:10px;font-weight:700}
+.community-report-modal label span{color:#788473;font-weight:400}
+.community-report-modal select,.community-report-modal textarea{width:100%;padding:10px;border:1px solid #34402f;border-radius:6px;outline:0;background:#0b110b;color:#eaf0e4;font:400 11px/1.5 'DM Sans',sans-serif}
+.community-report-modal select:focus,.community-report-modal textarea:focus{border-color:#91ad62}
+.community-report-modal textarea{resize:vertical;min-height:75px}
+.community-report-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px}
+.community-report-footer small{margin-right:auto;color:#788473;font-size:9px}
+.community-report-footer button{height:34px;padding:0 12px;border:1px solid #34402f;border-radius:6px;background:#172017;color:#cbd5c3;font-size:10px;font-weight:700}
+.community-report-footer button[type=submit]{border-color:#c7f36b;background:#c7f36b;color:#17200f}
+.community-report-footer button:disabled{opacity:.5}

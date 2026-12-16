@@ -246,5 +246,7 @@ For production, configure the same environment variables in the hosting provider
 - Moderators use `/moderation/messages`, protected by the server-side `SETTA_ADMIN_EMAILS` allowlist. They can dismiss a report or hide the reported message.
 - Hidden messages remain in storage for audit purposes but are returned to participants as a moderation notice. Moderator decisions are written to `admin_audit_logs` transactionally with report status updates.
 - Message status progresses from Sent to Delivered when the recipient's inbox loads, then Read when they open the conversation. Delivery and read timestamps are persisted in PostgreSQL.
+- Conversation presence and typing indicators use authenticated activity heartbeats. Online status expires after 45 seconds without a heartbeat; typing expires after five seconds without a typing update. This is lightweight polling, not WebSocket real-time presence.
+- Run `npm run db:push` after pulling the latest schema to create `direct_conversation_activity` for presence and typing state.
 - Inbox and thread updates still use periodic polling; this is not WebSocket or push-based real-time delivery. A managed realtime transport remains a separate infrastructure step.
 - Run `npm run db:push` after pulling the latest schema to add `delivered_at`, the message hidden flag, and `direct_message_reports` table.

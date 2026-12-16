@@ -15,12 +15,6 @@ const fixtures = [
   { league: "SETTA COURT SERIES", sport: "BASKETBALL", time: "UP NEXT", home: "Lagos", away: "London", homeFlag: flags.nigeria, awayFlag: flags.uk, score: "VS", label: "Basketball creator challenge", people: "Open challenge", image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1000&q=85" },
 ];
 
-const sports = [
-  { name: "Football", sub: "Creator matchups", photo: "https://images.unsplash.com/photo-150 fútbol?auto=format&fit=crop&w=900&q=80" },
-  { name: "Basketball", sub: "Court challenges", photo: "https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=900&q=80" },
-  { name: "Tennis", sub: "Head-to-head", photo: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=900&q=80" },
-];
-
 const games = [
   { name: "Lucky Spin", category: "WHEEL GAME", detail: "Spin for a shared XP result", art: "https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85", tone: "spin-art" },
   { name: "Even or Odd", category: "QUICK PICK", detail: "Call the number before the reveal", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "number-art" },

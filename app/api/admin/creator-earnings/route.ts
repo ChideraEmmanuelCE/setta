@@ -39,8 +39,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
-  const access = await requireAdmin();
-  if (access.response) return access.response;
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ error: "Admin access required." }, { status: 403 });
   const database = db;
   if (!database) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
 

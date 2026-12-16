@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, ArrowUpRight, Compass, Gamepad2, Home, Moon, Sun, Swords, Trophy, Users, X } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, CircleDot, Compass, Gamepad2, Home, Moon, Shield, Sun, Swords, Target, Trophy, Users, Volleyball, X } from "lucide-react";
 
 const flags = {
   nigeria: "https://flagcdn.com/w80/ng.png",
@@ -11,11 +11,19 @@ const flags = {
   usa: "https://flagcdn.com/w80/us.png",
 };
 
-const fixtures = [
-  { league: "SETTA COMMUNITY CUP", sport: "FOOTBALL", time: "FEATURED CHALLENGE", home: "Nigeria", away: "United Kingdom", homeFlag: flags.nigeria, awayFlag: flags.uk, score: "VS", label: "Community challenge preview", people: "Creator teams", image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1000&q=85" },
-  { league: "SETTA COURT SERIES", sport: "BASKETBALL", time: "UPCOMING CHALLENGE", home: "Lagos", away: "London", homeFlag: flags.nigeria, awayFlag: flags.uk, score: "VS", label: "Creator challenge preview", people: "Open challenge", image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1000&q=85" },
-  { league: "SETTA TENNIS OPEN", sport: "TENNIS", time: "FEATURED CHALLENGE", home: "Nigeria", away: "Ghana", homeFlag: flags.nigeria, awayFlag: flags.ghana, score: "VS", label: "Community challenge preview", people: "Open challenge", image: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=1000&q=85" },
-];
+const sportCategories = [
+{name:"Football",key:"FOOTBALL",image:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=700&q=85",Icon:Trophy,markets:["1X2","1X","X2","12","Over 1.5","Over 2.5","Under 2.5","Both teams score","Asian handicap","Correct score"]},
+{name:"Basketball",key:"BASKETBALL",image:"https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=700&q=85",Icon:Activity,markets:["Match winner","Point spread","Total points","1st half winner","Quarter winner","Team totals","Winning margin","Race to 10","Player points","Overtime yes/no"]},
+{name:"Tennis",key:"TENNIS",image:"https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=700&q=85",Icon:Target,markets:["Match winner","Set winner","Total sets","Set handicap","Game handicap","Total games","Correct score","1st set winner","Tie-break yes/no","Straight sets"]},
+{name:"Boxing",key:"BOXING",image:"https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=700&q=85",Icon:Shield,markets:["Fight winner","Method of victory","Goes the distance","Total rounds","Round of finish","Knockdown yes/no","Points decision","Draw yes/no","Early or late finish","Champion retains"]},
+{name:"MMA",key:"MMA",image:"https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=700&q=85",Icon:Swords,markets:["Fight winner","Method of victory","Goes the distance","Total rounds","Round of finish","Decision yes/no","Submission yes/no","Knockout yes/no","Main event winner","Title changes hands"]},
+{name:"Cricket",key:"CRICKET",image:"https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Top batter","Top bowler","Total runs","1st innings winner","Total wickets","Most sixes","Powerplay runs","Toss winner","Winning margin"]},
+{name:"Rugby",key:"RUGBY",image:"https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=700&q=85",Icon:Shield,markets:["Match winner","Handicap","Total points","1st half winner","Winning margin","First try","Team to score first","Total tries","Draw yes/no","Half-time result"]},
+{name:"Volleyball",key:"VOLLEYBALL",image:"https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=700&q=85",Icon:Volleyball,markets:["Match winner","Set winner","Total sets","Set handicap","Total points","1st set winner","Correct score","Race to 15","Race to 25","Straight sets"]},
+{name:"Table Tennis",key:"TABLE TENNIS",image:"https://images.unsplash.com/photo-1611251135345-18c56206b863?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Game winner","Total games","Game handicap","1st game winner","Correct score","Race to 5","Race to 11","Straight games","Total points"]},
+{name:"Baseball",key:"BASEBALL",image:"https://images.unsplash.com/photo-1508344928928-7165b0d6c4c5?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Run line","Total runs","1st 5 innings","Team total","First team to score","Winning margin","Total home runs","Extra innings yes/no","Correct score"]}];
+const matchupPool=[["Nigeria","United Kingdom",flags.nigeria,flags.uk],["Ghana","South Africa",flags.ghana,flags.usa],["Brazil","Argentina",flags.usa,flags.nigeria],["France","Germany",flags.uk,flags.ghana],["Spain","Portugal",flags.uk,flags.usa],["Japan","South Korea",flags.usa,flags.uk],["Canada","United States",flags.uk,flags.usa],["Senegal","Morocco",flags.ghana,flags.nigeria],["Italy","Netherlands",flags.uk,flags.ghana],["Australia","New Zealand",flags.usa,flags.uk]];
+const fixtures=sportCategories.flatMap(sport=>matchupPool.map((pair,index)=>({league:"SETTA "+sport.key+" SERIES",sport:sport.key,time:index<3?"FEATURED CHALLENGE":"COMMUNITY PREVIEW",home:pair[0],away:pair[1],homeFlag:pair[2],awayFlag:pair[3],score:"VS",label:"Community challenge preview",people:"Open challenge",image:sport.image,markets:sport.markets,id:sport.key+"-"+index})));
 
 const games = [
   { name: "Lucky Spin", category: "WHEEL GAME", detail: "Spin for a shared XP result", art: "https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85", tone: "spin-art" },
@@ -35,11 +43,14 @@ const creators = [
 export default function LandingPage() {
   const [showDownload, setShowDownload] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [activeSport, setActiveSport] = useState("All");
+  const [activeSport, setActiveSport] = useState("FOOTBALL");
+  const [showAllFixtures, setShowAllFixtures] = useState(false);
+  const [selectedMarket, setSelectedMarket] = useState("All");
   const appStoreUrl = process.env.NEXT_PUBLIC_APP_STORE_URL;
   const playStoreUrl = process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL;
   const openApp = () => setShowDownload(true);
-  const visibleFixtures = activeSport === "All" ? fixtures : fixtures.filter(f => f.sport.toLowerCase() === activeSport.toLowerCase());
+  const visibleFixtures = fixtures.filter(f => f.sport === activeSport).slice(0, showAllFixtures ? 10 : 4);
+  const activeCategory = sportCategories.find(s => s.key === activeSport) || sportCategories[0];
 
   return (
     <main className={"setta-app " + theme}>
@@ -97,17 +108,16 @@ export default function LandingPage() {
             <div className="hero-tag">YOUR GAME. YOUR COMMUNITY. <span>SETTA</span></div>
           </section>
 
-          <section className="section-block">
-            <div className="section-heading"><div><div className="eyebrow">FOLLOW THE ACTION</div><h2>Games & challenges</h2></div><button onClick={openApp}>View all games <ArrowRight size={15} aria-hidden="true"/></button></div>
-            <div className="sport-tabs"><span className="live-tab-label">GAME CENTRE</span>{["All","Football","Basketball","Tennis"].map(s => <button key={s} className={activeSport===s?"sport-tab-selected":""} onClick={() => setActiveSport(s)}>{s}</button>)}</div>
-            <div className="fixture-list">{visibleFixtures.map((f)=><article className="fixture-card" key={f.league}>
-              <div className="fixture-image" style={{backgroundImage:"url('"+f.image+"')"}}><span>{f.sport}</span></div>
-              <div className="fixture-main"><div className="fixture-league">{f.league}<span>{f.time}</span></div><div className="fixture-teams"><div className="fixture-team"><img src={f.homeFlag} alt=""/><b>{f.home}</b></div><strong>{f.score}</strong><div className="fixture-team"><img src={f.awayFlag} alt=""/><b>{f.away}</b></div></div><div className="fixture-desc">{f.label}</div></div>
-              <button className="fixture-cta" onClick={openApp}>Open <ArrowUpRight size={14} aria-hidden="true"/></button>
-            </article>)}</div>
-          </section>
-
-          <section className="section-block">
+          <section className="section-block sports-lobby">
+<div className="section-heading"><div><div className="eyebrow">PICK YOUR SPORT</div><h2>Sports & challenges</h2></div><button onClick={openApp}>Open full game centre <ArrowRight size={15} aria-hidden="true"/></button></div>
+<div className="sport-category-grid">{sportCategories.map(s=><button key={s.key} className={"sport-category "+(activeSport===s.key?"sport-category-active":"")} onClick={()=>{setActiveSport(s.key);setShowAllFixtures(false);setSelectedMarket("All")}}><span className="sport-category-image" style={{backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.12)),url('"+s.image+"')"}}/><span className="sport-category-copy"><s.Icon size={15}/><b>{s.name}</b><small>10 challenges</small></span></button>)}</div>
+<div className="sport-board-heading"><div><span className="eyebrow">SETTA COMMUNITY SERIES</span><h3>{activeCategory.name} challenges</h3><p>Explore sample matchups and choose a prediction format to try in the app.</p></div><span className="preview-count">10 PREVIEWS</span></div>
+<div className="market-scroll" aria-label="Challenge formats"><button className={selectedMarket==="All"?"market-active":""} onClick={()=>setSelectedMarket("All")}>All formats</button>{activeCategory.markets.map(m=><button key={m} className={selectedMarket===m?"market-active":""} onClick={()=>setSelectedMarket(m)}>{m}</button>)}</div>
+<div className="fixture-list">{visibleFixtures.map(f=><article className="fixture-card" key={f.id}><div className="fixture-image" style={{backgroundImage:"url('"+f.image+"')"}}><span>{activeCategory.name.toUpperCase()}</span></div><div className="fixture-main"><div className="fixture-league">{f.league}<span>{f.time}</span></div><div className="fixture-teams"><div className="fixture-team"><img src={f.homeFlag} alt=""/><b>{f.home}</b></div><strong>{f.score}</strong><div className="fixture-team"><img src={f.awayFlag} alt=""/><b>{f.away}</b></div></div><div className="fixture-desc">{f.label}</div><div className="fixture-markets">{(selectedMarket==="All"?f.markets.slice(0,4):[selectedMarket]).map(m=><span key={m}>{m}</span>)}</div></div><button className="fixture-cta" onClick={openApp}>View <ArrowUpRight size={14}/></button></article>)}</div>
+<div className="fixture-more"><span>Showing {visibleFixtures.length} of 10 {activeCategory.name.toLowerCase()} previews</span><button onClick={()=>setShowAllFixtures(!showAllFixtures)}>{showAllFixtures?"Show less":"See more"} <ArrowRight size={14}/></button></div>
+<p className="sports-disclaimer">Illustrative Setta community challenge previews, not live fixtures or bookmaker odds. Challenge formats use non-cash XP only.</p>
+</section>
+<section className="section-block">
             <div className="section-heading"><div><div className="eyebrow">FAST. SOCIAL. FUN.</div><h2>Quick games</h2></div><button onClick={openApp}>Game library <ArrowRight size={15} aria-hidden="true"/></button></div>
             <div className="game-grid">{games.map(g=><button className="game-card" key={g.name} onClick={openApp}><div className="game-art" style={{backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.74),transparent 72%),url('"+g.art+"')"}}><span>{g.category}</span></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Play in app <ArrowUpRight size={14} aria-hidden="true"/></span></div></button>)}</div>
           </section>

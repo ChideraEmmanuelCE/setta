@@ -21,13 +21,14 @@ export async function GET(_request: Request, context: Context) {
   const { id } = await context.params;
   const result = await access(id, session.user.id);
   if (!result) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
+  const receivedAt = new Date();
+  await db.update(directMessages).set({ deliveredAt: receivedAt, readAt: receivedAt })
+    .where(and(eq(directMessages.conversationId, id), eq(directMessages.senderId, result.otherId), sql`${directMessages.readAt} IS NULL`));
   const rows = await db.select().from(directMessages).where(eq(directMessages.conversationId, id))
     .orderBy(desc(directMessages.createdAt)).limit(60);
-  await db.update(directMessages).set({ readAt: new Date() })
-    .where(and(eq(directMessages.conversationId, id), eq(directMessages.senderId, result.otherId), sql`${directMessages.readAt} IS NULL`));
   const [profile] = await db.select({ username: profiles.username, displayName: profiles.displayName, isPublic: profiles.isPublic })
     .from(profiles).where(eq(profiles.userId, result.otherId)).limit(1);
-  return NextResponse.json({ conversation: { id, blocked: result.blocked, creator: { username: profile?.isPublic ? profile.username : null, displayName: profile?.isPublic ? profile.displayName : "Setta player" } }, messages: rows.reverse().map((m) => ({ id: m.id, body: m.isHidden ? "This message was removed by Setta moderation." : m.body, hidden: m.isHidden, createdAt: m.createdAt, mine: m.senderId === session.user!.id, readAt: m.readAt })) }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ conversation: { id, blocked: result.blocked, creator: { username: profile?.isPublic ? profile.username : null, displayName: profile?.isPublic ? profile.displayName : "Setta player" } }, messages: rows.reverse().map((m) => ({ id: m.id, body: m.isHidden ? "This message was removed by Setta moderation." : m.body, hidden: m.isHidden, createdAt: m.createdAt, mine: m.senderId === session.user!.id, deliveredAt: m.deliveredAt, readAt: m.readAt })) }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: Request, context: Context) {

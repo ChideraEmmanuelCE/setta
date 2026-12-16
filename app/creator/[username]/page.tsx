@@ -2,7 +2,9 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Copy, MapPin, Share2, Swords, Trophy, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Share2, Swords, Trophy, Users } from "lucide-react";
+
+type RelatedCreator = { username:string; displayName:string; category:string; location:string|null; followerCount:number };
 
 type CreatorProfile = {
   username: string;
@@ -29,6 +31,8 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
   const [followLoaded, setFollowLoaded] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [followerCount, setFollowerCount] = useState<number | null>(null);
+  const [relatedCreators, setRelatedCreators] = useState<RelatedCreator[]>([]);
+  const [relatedLoading, setRelatedLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -59,6 +63,22 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
       .catch(() => {});
     return () => { active = false; };
   }, [username]);
+
+  useEffect(() => {
+    if (!creator) return;
+    let active = true;
+    setRelatedLoading(true);
+    const params = new URLSearchParams({ category: creator.category, limit: "6" });
+    fetch(`/api/creators/discover?${params.toString()}`, { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Related creators are unavailable.");
+        if (active) setRelatedCreators((Array.isArray(payload.creators) ? payload.creators : []).filter((item: RelatedCreator) => item.username !== creator.username).slice(0, 4));
+      })
+      .catch(() => { if (active) setRelatedCreators([]); })
+      .finally(() => { if (active) setRelatedLoading(false); });
+    return () => { active = false; };
+  }, [creator]);
 
   const toggleFollow = async () => {
     if (following === null || followBusy) return;
@@ -135,6 +155,10 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
             <div><strong>{match.title}</strong><span>{match.game} <i/> {new Date(match.endedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span></div>
             <span className={match.outcome === "WON" ? "won" : match.outcome === "TIED" ? "tied" : ""}>{match.outcome}</span>
           </div>) : <p className="public-creator-no-matches">No completed matches yet. The record will appear here after this creator finishes a battle.</p>}
+        </section>
+        <section className="public-creator-related">
+          <div className="public-creator-section-head"><div><span>KEEP EXPLORING</span><h2>More creators</h2></div><Link href="/workspace">Explore all <ArrowRight size={13}/></Link></div>
+          {relatedLoading ? <p className="public-creator-no-matches">Finding creators in this category…</p> : relatedCreators.length ? <div className="public-creator-related-grid">{relatedCreators.map((person) => <Link href={`/creator/${encodeURIComponent(person.username)}`} className="public-creator-related-card" key={person.username}><span className="public-creator-related-avatar">{person.displayName.trim().split(/\s+/).slice(0,2).map((part)=>part[0]).join("").toUpperCase()}</span><span className="public-creator-related-info"><strong>{person.displayName}</strong><small>@{person.username}</small><small>{person.category} · {person.followerCount.toLocaleString()} followers</small></span><ArrowRight size={14}/></Link>)}</div> : <p className="public-creator-no-matches">More creators will appear here as the community grows.</p>}
         </section>
         <p className="public-creator-note">Profile statistics and game progression are calculated from saved Setta activity. XP and achievements are non-cash game progress, not wallet tokens or creator earnings.</p>
       </>}

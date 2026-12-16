@@ -236,3 +236,14 @@ export const creatorPostComments = pgTable("creator_post_comments", {
   body: varchar("body", { length: 300 }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+
+export const creatorPostReports = pgTable("creator_post_reports", {
+  postId: uuid("post_id").notNull().references(() => creatorPosts.id, { onDelete: "cascade" }),
+  reporterId: text("reporter_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  reason: varchar("reason", { length: 24 }).notNull(),
+  details: varchar("details", { length: 240 }),
+  status: varchar("status", { length: 16 }).notNull().default("OPEN"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+}, (t) => [primaryKey({ columns: [t.postId, t.reporterId] })]);

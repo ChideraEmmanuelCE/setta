@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useSession, signOut } from "next-auth/react";
+import { useSession, signIn, signOut } from "next-auth/react";
 import Link from "next/link";
 import { Activity, ArrowDownLeft, ArrowUpRight, Bell, Check, CheckCircle2, ChevronRight, CircleHelp, Clock3, Copy, Gamepad2, Home, History, MapPin, Menu, Plus, Search, Settings2, ShieldCheck, Swords, Trophy, UserPlus, Users, Wallet, X, Zap, BarChart3, Sparkles, MessageCircle } from "lucide-react";
 

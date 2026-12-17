@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
+import { demoModeEnabled, getDemoProfile, saveDemoProfile } from "@/lib/demo-store";
 
 const profileSchema = z.object({
   username: z.string().trim().min(3).max(24).regex(/^[a-z0-9_]+$/),

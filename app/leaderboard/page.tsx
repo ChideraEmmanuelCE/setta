@@ -20,7 +20,7 @@ export default function LeaderboardPage(){
     return()=>{active=false};
   },[]);
   return <main className="leaderboard-shell">
-    <header className="leaderboard-nav"><Link href="/" className="public-match-brand"><span>S</span> setta.</Link><Link href="/" className="leaderboard-back"><ArrowLeft size={14}/> Home</Link></header>
+    <header className="leaderboard-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/" className="leaderboard-back"><ArrowLeft size={14}/> Home</Link></header>
     <section className="leaderboard-main">
       <div className="leaderboard-heading"><span>SETTA COMMUNITY RANKINGS</span><h1>People who<br/><em>set the pace.</em></h1><p>Discover public creators ranked by their community following. Rankings update from Setta account activity.</p></div>
       <div className="leaderboard-list-head"><div><Trophy size={16}/><strong>Creator leaderboard</strong></div><span>RANKED BY FOLLOWERS</span></div>

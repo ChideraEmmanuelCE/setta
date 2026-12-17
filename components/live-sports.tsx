@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CircleDot, Clock3, RefreshCw, Radio, WifiOff } from "lucide-react";
+import { readJsonResponse } from "@/lib/client/read-json-response";
 
 type Fixture = {
   id: string;
@@ -29,9 +30,9 @@ export function LiveSports() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/sports/live", { cache: "no-store" });
-      const payload = await response.json() as Feed;
-      if (!response.ok && !payload.reason) throw new Error("Live scores are temporarily unavailable.");
+      const response = await fetch("/api/sports/live", { cache: "no-store", headers: { Accept: "application/json" } });
+      const payload = await readJsonResponse<Feed>(response);
+      if (!response.ok && !payload.reason) throw new Error("The football feed is temporarily unavailable.");
       setFeed(payload);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Live scores are temporarily unavailable.");
@@ -65,7 +66,7 @@ export function LiveSports() {
       ) : loading && !feed ? (
         <div className="live-feed-state"><RefreshCw size={18} className="is-refreshing"/><strong>Connecting to live scores</strong><p>Checking the football feed…</p></div>
       ) : error ? (
-        <div className="live-feed-state"><WifiOff size={18}/><strong>Live scores unavailable</strong><p>{error}</p></div>
+        <div className="live-feed-state"><WifiOff size={18}/><strong>Live scores unavailable</strong><p>{error}</p><button className="live-refresh" type="button" onClick={() => void refresh()} disabled={loading}>Try again</button></div>
       ) : !feed?.connected ? (
         <div className="live-feed-state"><WifiOff size={18}/><strong>Live football feed needs a provider token</strong><p>{feed?.reason || "Configure SPORTMONKS_API_TOKEN on the server to show verified live fixtures."}</p></div>
       ) : feed.fixtures.length === 0 ? (

@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { getGameSelections, resolveCommittedRound } from "@/lib/games/fairness";
 
-export const demoModeEnabled = process.env.SETTA_DEMO_MODE === "true" && !process.env.DATABASE_URL;
+export const demoModeEnabled = process.env.NODE_ENV !== "production" && process.env.SETTA_DEMO_MODE === "true" && !process.env.DATABASE_URL;
 
 export type DemoUser = { id:string; name:string; email:string; passwordHash:string; image:null };
 export type DemoProfile = { userId:string; username:string; displayName:string; bio:string; category:string; location:string|null; isPublic:boolean; createdAt:Date; updatedAt:Date };

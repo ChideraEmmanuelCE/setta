@@ -8,6 +8,7 @@ import { and, count, desc, eq, sql } from "drizzle-orm";
 const createBattleSchema = z.object({
   title: z.string().trim().min(3).max(72),
   game: z.enum(["Even or Odd", "Spin the Bottle", "Lucky Spin"]),
+  category: z.enum(["Sports", "Gaming", "Music", "Lifestyle", "Trivia", "Creator challenge"]).default("Creator challenge"),
   format: z.enum(["1 vs 1", "2 vs 2", "Open challenge"]).default("1 vs 1"),
   visibility: z.enum(["PUBLIC", "INVITE_ONLY"]).default("PUBLIC"),
   durationMinutes: z.number().int().min(3).max(15),
@@ -20,6 +21,7 @@ export async function GET() {
     inviteCode: battles.inviteCode,
     title: battles.title,
     game: battles.game,
+    category: battles.category,
     format: battles.format,
     status: battles.status,
     createdAt: battles.createdAt,
@@ -52,6 +54,7 @@ export async function POST(request: Request) {
       inviteCode,
       title: parsed.data.title,
       game: parsed.data.game,
+      category: parsed.data.category,
       format: parsed.data.format,
       visibility: parsed.data.visibility,
       durationMinutes: parsed.data.durationMinutes,

@@ -763,3 +763,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
 
 .wallet-reconciliation{margin:0 0 18px;padding:14px 16px;border:1px solid var(--line,#e5e5e5);border-radius:12px;background:var(--surface,#fff)}.wallet-reconciliation>span{font-size:10px;font-weight:800;letter-spacing:.12em}.wallet-reconciliation p{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--muted,#777)}.wallet-reconciliation.is-mismatched{border-color:#d7a2a2;background:rgba(170,45,45,.045)}.wallet-reconciliation.is-mismatched>span{color:#a52f2f}.wallet-reconciliation.is-matched>span{color:#397b58}
+
+
+/* Expanded Setta game catalogue */
+.game-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-choice-grid-dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.game-choice-grid-dense button{min-height:68px;padding:10px;align-items:center;text-align:center}
+.game-choice-grid-dense strong{font-size:14px}
+.game-choice-grid button.is-picked{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent)}
+.game-reveal-button{margin-top:10px}
+.battle-room-game-choice-many{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.battle-room-game-choice-many button{min-width:0;min-height:42px;padding:8px 5px;font-size:10px}
+@media(max-width:520px){.game-choice-grid-dense{grid-template-columns:repeat(3,minmax(0,1fr))}.battle-room-game-choice-many{grid-template-columns:repeat(3,minmax(0,1fr))}.game-tabs button>b{font-size:8px}.game-tabs button>small{font-size:5.5px}}

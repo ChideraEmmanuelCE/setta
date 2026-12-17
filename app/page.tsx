@@ -39,10 +39,11 @@ const games = [
   { name: "Safe Tiles", category: "PICK & REVEAL", detail: "Make your pick and reveal a tile", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "tiles-art" },
 ];
 
+// Illustrative creator profiles for the public preview. Replace with API-backed user data.
 const creators = [
-  { name: "Amara Okoye", handle: "@amara.oko", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80", country: "NG", flag: flags.nigeria, xp: "2,840 XP" },
-  { name: "Daniel James", handle: "@danjames", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80", country: "GB", flag: flags.uk, xp: "2,510 XP" },
-  { name: "Zara Mensah", handle: "@zaram", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=160&q=80", country: "GH", flag: flags.ghana, xp: "2,260 XP" },
+  { name: "Amara Okoye", handle: "@amara.oko", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=720&q=85", country: "NG", flag: flags.nigeria, specialty: "Football creator", xp: "2,840", rank: "01", wins: "18", battles: "24", supporters: "1.2k" },
+  { name: "Daniel James", handle: "@danjames", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=720&q=85", country: "GB", flag: flags.uk, specialty: "Challenge host", xp: "2,510", rank: "02", wins: "15", battles: "21", supporters: "980" },
+  { name: "Zara Mensah", handle: "@zaram", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=720&q=85", country: "GH", flag: flags.ghana, specialty: "Community player", xp: "2,260", rank: "03", wins: "13", battles: "19", supporters: "860" },
 ];
 
 export default function LandingPage() {
@@ -137,8 +138,17 @@ export default function LandingPage() {
           </section>
 
           <section className="section-block creators-section">
-            <div className="section-heading"><div><div className="eyebrow">THE PEOPLE SETTING THE PACE</div><h2>Creators to watch</h2></div><button onClick={openApp}>Leaderboard <ArrowRight size={15} aria-hidden="true"/></button></div>
-            <div className="creator-grid">{creators.map((c)=><button className="creator-card" key={c.handle} onClick={openApp}><img src={c.image} alt={c.name}/><div className="creator-details"><b>{c.name}</b><small>{c.handle}</small><span><img className="creator-flag" src={c.flag} alt={c.country+" flag"}/>{c.country} · {c.xp}</span></div><strong>SETTA</strong></button>)}</div>
+            <div className="section-heading"><div><div className="eyebrow">MEET THE COMMUNITY</div><h2>Players & creators</h2><p className="creator-section-intro">Discover the people behind the challenges, follow their progress and find your next opponent.</p></div><button onClick={openApp}>View leaderboard <ArrowRight size={15} aria-hidden="true"/></button></div>
+            <div className="creator-preview-note"><span className="creator-note-dot"/><span>PLAYER SPOTLIGHT</span><small>Preview profiles · sample stats</small></div>
+            <div className="creator-grid">{creators.map((c)=><article className="creator-card" key={c.handle}>
+              <button className="creator-profile-open" onClick={openApp} aria-label={"Open "+c.name+"'s profile"}>
+                <div className="creator-cover"><img src={c.image} alt={c.name}/><span className="creator-rank">RANK #{c.rank}</span><span className="creator-country"><img src={c.flag} alt={c.country+" flag"}/>{c.country}</span></div>
+                <div className="creator-details"><div className="creator-name-line"><b>{c.name}</b><span className="creator-xp">{c.xp} XP</span></div><small>{c.handle}</small><span className="creator-specialty">{c.specialty}</span>
+                  <div className="creator-stats"><span><b>{c.wins}</b><small>WINS</small></span><span><b>{c.battles}</b><small>BATTLES</small></span><span><b>{c.supporters}</b><small>SUPPORTERS</small></span></div>
+                </div>
+              </button>
+              <div className="creator-card-actions"><span><Trophy size={12}/> COMMUNITY RANKING</span><button onClick={openApp}>View profile <ArrowUpRight size={13}/></button></div>
+            </article>)}</div>
           </section>
           <footer className="page-footer"><Link href="/" className="brand"><span className="brand-symbol">S</span><span>setta</span></Link><span>SPORTS. GAMES. COMMUNITY.</span><div><button onClick={openApp}>About</button><button onClick={openApp}>Help</button><button onClick={openApp}>Guidelines</button></div><small>© 2026 Setta</small></footer>
         </section>

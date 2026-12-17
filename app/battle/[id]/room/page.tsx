@@ -175,9 +175,9 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
           <div className="battle-room-controls">
             <div><p className="battle-room-kicker">MATCH CONTROL</p><h2>{isHost?"Manage this battle":"Battle controls"}</h2><p>{isHost?"Start the match when everyone is ready, or end it when the session is complete.":"The host controls the match lifecycle."}</p></div>
             {isHost&&<div className="battle-room-control-actions">
-              {room.battle.status==="OPEN"&&<button className="battle-room-primary" onClick={()=>void act("START")} disabled={sending||room.participants.length<2}>{sending?"Please wait":"Start battle"}</button>}
+              {room.battle.status==="OPEN"&&<button className="battle-room-primary" onClick={()=>void act("START")} disabled={sending||room.participants.length<(room.battle.format==="2 vs 2"?4:2)}>{sending?"Please wait":"Start battle"}</button>}
               {live&&<button className="battle-room-danger" onClick={()=>void act("END")} disabled={sending}>{sending?"Please wait":"End battle"}</button>}
-              {room.battle.status==="OPEN"&&room.participants.length<2&&<small>At least two participants are needed.</small>}
+              {room.battle.status==="OPEN"&&room.participants.length<(room.battle.format==="2 vs 2"?4:2)&&<small>{room.battle.format==="2 vs 2"?"Four participants are needed to start a 2 vs 2 battle.":"At least two participants are needed."}</small>}
             </div>}
           </div>
           <div className="battle-room-participants"><div className="battle-room-section-head"><h2>Participants</h2><span>{room.participants.length} joined</span></div>{room.participants.map((p)=><div className="battle-room-person" key={p.username||p.joinedAt}><span className="battle-room-person-avatar">{(p.displayName||"S").slice(0,1).toUpperCase()}</span><span><b>{p.username?<Link href={`/creator/${encodeURIComponent(p.username)}`} className="battle-room-profile-link">{p.displayName||"Setta player"}</Link>:p.displayName||"Setta player"}</b><small>{p.username?`@${p.username}`:"Setta player"}</small></span><em className="battle-room-role"><i className={`battle-room-presence ${p.presence==="ONLINE"?"online":""}`}/>{p.presence==="ONLINE"?"ONLINE":"AWAY"} · {p.isHost?"HOST":"PLAYER"}</em></div>)}</div>

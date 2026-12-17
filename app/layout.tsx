@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Providers } from "./providers";
 import "./globals.css";
+import "./setta-polish.css";
 
 export const metadata: Metadata = {
   title: "Setta — Discover. Play together.",

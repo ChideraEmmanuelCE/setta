@@ -25,6 +25,19 @@ export function hashServerSeed(serverSeed: string): string {
   return createHash("sha256").update(serverSeed, "utf8").digest("hex");
 }
 
+function fairIndex(serverSeed:string,clientSeed:string,nonce:number,game:LaunchGame,range:number){
+  const space=1n<<64n;
+  const limit=space-(space%BigInt(range));
+  for(let counter=0;counter<128;counter++){
+    const digest=createHmac("sha256",serverSeed)
+      .update(`${clientSeed}:${nonce}:${game}:${counter}`,"utf8")
+      .digest("hex");
+    const value=BigInt("0x"+digest.slice(0,16));
+    if(value<limit)return {index:Number(value%BigInt(range)),digest};
+  }
+  throw new Error("Unable to derive an unbiased game result.");
+}
+
 export function resolveCommittedRound(input: {
   game: LaunchGame;
   selection?: "EVEN" | "ODD";
@@ -32,28 +45,18 @@ export function resolveCommittedRound(input: {
   clientSeed: string;
   nonce: number;
 }) {
-  const digest = createHmac("sha256", input.serverSeed)
-    .update(`${input.clientSeed}:${input.nonce}:${input.game}`, "utf8")
-    .digest("hex");
-  const randomValue = BigInt("0x" + digest.slice(0, 16));
-
-  if (input.game === "Even or Odd") {
-    const number = Number(randomValue % 100n) + 1;
-    const actual = number % 2 === 0 ? "EVEN" : "ODD";
-    const correct = actual === input.selection;
-    return {
-      digest,
-      selection: input.selection ?? null,
-      outcome: `The number was ${number} (${actual}). ${correct ? "Correct call — 10 experience points." : "Not this round — try again."}`,
-      points: correct ? 10 : 0,
-    };
+  if(input.game==="Even or Odd"){
+    const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,100);
+    const number=index+1;
+    const actual=number%2===0?"EVEN":"ODD";
+    const correct=actual===input.selection;
+    return {digest,selection:input.selection??null,outcome:`The number was ${number} (${actual}). ${correct?"Correct call — 10 experience points.":"Not this round — try again."}`,points:correct?10:0};
   }
-
-  if (input.game === "Lucky Spin") {
-    const prize = wheel[Number(randomValue % BigInt(wheel.length))];
-    return { digest, selection: null, outcome: `The wheel landed on: ${prize.label}.`, points: prize.points };
+  if(input.game==="Lucky Spin"){
+    const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,wheel.length);
+    const prize=wheel[index];
+    return {digest,selection:null,outcome:`The wheel landed on: ${prize.label}.`,points:prize.points};
   }
-
-  const prompt = socialPrompts[Number(randomValue % BigInt(socialPrompts.length))];
-  return { digest, selection: null, outcome: prompt, points: 0 };
+  const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,socialPrompts.length);
+  return {digest,selection:null,outcome:socialPrompts[index],points:0};
 }

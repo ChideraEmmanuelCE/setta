@@ -39,6 +39,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   const [connectionState,setConnectionState] = useState<"CONNECTING"|"CONNECTED"|"RECONNECTING"|"OFFLINE">("CONNECTING");
   const [proofStatus,setProofStatus] = useState<"idle"|"checking"|"verified"|"invalid">("idle");
   const pollInFlight = useRef(false);
+  useEffect(()=>{setProofStatus("idle");},[room?.latestResolvedRound?.roundNumber]);
   const isHost = !!session?.user?.id && !!room?.isHost;
   const isParticipant = !!session?.user?.id && !!room?.isParticipant;
   const live = room?.battle.status === "LIVE";

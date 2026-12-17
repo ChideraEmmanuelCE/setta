@@ -29,7 +29,7 @@ export default function WalletPage(){
   },[status]);
   const formatMinor=(amount:number,currency:string)=>new Intl.NumberFormat(undefined,{style:"currency",currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(amount/100);
   return <main className="wallet-shell">
-    <header className="wallet-nav"><Link href="/" className="public-match-brand"><span>S</span> setta.</Link><Link href="/battles" className="wallet-back"><ArrowLeft size={14}/> Battles</Link></header>
+    <header className="wallet-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/battles" className="wallet-back"><ArrowLeft size={14}/> Battles</Link></header>
     <section className="wallet-main">
       <div className="wallet-heading"><span>SETTA ACCOUNT</span><h1>Your wallet.</h1><p>View your playable token balance, creator earnings and immutable transaction history.</p></div>
       {status!=="authenticated"&&status!=="loading"?<div className="wallet-empty"><WalletIcon size={24}/><strong>Sign in to view your wallet.</strong><Link href="/sign-in">Sign in <ArrowUpRight size={14}/></Link></div>:loading?<div className="wallet-empty">Loading wallet balances…</div>:error?<div className="wallet-empty">{error}</div>:data?<>

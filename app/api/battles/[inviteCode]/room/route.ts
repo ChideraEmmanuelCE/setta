@@ -149,6 +149,31 @@ export async function GET(_request: Request, { params }: Context) {
     } : null,
   } : null;
 
+  const resolvedSessions = await db.select({
+    roundNumber: battleRoundSessions.roundNumber,
+    game: battleRoundSessions.game,
+    resultText: battleRoundSessions.resultText,
+    resolvedAt: battleRoundSessions.resolvedAt,
+  }).from(battleRoundSessions)
+    .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")))
+    .orderBy(desc(battleRoundSessions.roundNumber)).limit(40);
+  const fairnessHistory = resolvedSessions.map((resolved) => {
+    const proof = resolved.resultText?.match(/\\s\\|P1\\|([a-f0-9]{64})\\|([a-f0-9]{64})\\|(\\d+)$/i);
+    return {
+      roundNumber: resolved.roundNumber,
+      game: resolved.game,
+      resultText: proof ? resolved.resultText!.slice(0, resolved.resultText!.lastIndexOf(" |P1|")) : resolved.resultText,
+      resolvedAt: resolved.resolvedAt,
+      fairnessProof: proof ? {
+        serverSeedHash: proof[1],
+        serverSeed: proof[2],
+        nonce: Number(proof[3]),
+        clientSeed: `${battle.id}:${resolved.roundNumber}`,
+        algorithm: "HMAC-SHA256",
+      } : null,
+    };
+  });
+
   const usesTeams = battle.format !== "Open challenge";
   const sideTotals = ["A", "B"].map((side) => {
     const members = scores.filter((score) => score.side === side);
@@ -178,7 +203,7 @@ export async function GET(_request: Request, { params }: Context) {
 
   const { hostId, ...publicBattle } = battle;
   const safeParticipants = participants.map(({ userId, lastSeenAt, isPublic, ...participant }) => ({ ...participant, username: isPublic ? participant.username : null, isHost: userId === hostId, presence: Date.now() - lastSeenAt.getTime() < 45_000 ? "ONLINE" : "AWAY" }));
-  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.map(({ username, isPublic, ...round }) => ({ ...round, username: isPublic ? username : null })).reverse(), activeRound: roundState, latestResolvedRound: publicLatestResolvedRound, matchSummary, events: events.filter((event) => event.eventType !== "ROUND_READY").reverse() });
+  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.map(({ username, isPublic, ...round }) => ({ ...round, username: isPublic ? username : null })).reverse(), activeRound: roundState, latestResolvedRound: publicLatestResolvedRound, fairnessHistory, matchSummary, events: events.filter((event) => event.eventType !== "ROUND_READY").reverse() });
 }
 
 export async function POST(request: Request, { params }: Context) {

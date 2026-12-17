@@ -8,6 +8,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { profiles, users, wallets } from "@/lib/db/schema";
 import { verifyPassword } from "@/lib/auth/password";
+import { demoModeEnabled, findDemoUserByEmail } from "@/lib/demo-store";
 
 const credentialsSchema = z.object({
   email: z.string().trim().email().max(254),
@@ -20,6 +21,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
     : null;
 
   return {
+    secret: process.env.AUTH_SECRET || (demoModeEnabled ? "setta-local-demo-secret-not-for-production-change-before-deploy" : undefined),
     adapter: pool ? NeonAdapter(pool) : undefined,
     providers: [
       Credentials({

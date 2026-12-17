@@ -4,7 +4,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gamePlays, gameRoundCommitments } from "@/lib/db/schema";
-import { resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
+import { decryptServerSeed, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
 
 const playSchema = z.discriminatedUnion("game", [
   z.object({ game: z.literal("Even or Odd"), selection: z.enum(["EVEN", "ODD"]), commitmentId: z.string().uuid(), requestId: z.string().uuid() }),
@@ -51,14 +51,16 @@ export async function POST(request: Request) {
         clientSeed: gameRoundCommitments.clientSeed,
         nonce: gameRoundCommitments.nonce,
       }).from(gameRoundCommitments).where(eq(gameRoundCommitments.id, existing.commitmentId)).limit(1) : [];
+      const revealedServerSeed = commitment ? decryptServerSeed(commitment.serverSeed) : null;
       return {
         play: existing,
-        fairness: commitment ? {
+        fairness: commitment && revealedServerSeed ? {
           ...commitment,
+          serverSeed: revealedServerSeed,
           digest: resolveCommittedRound({
             game: existing.game as LaunchGame,
             selection: existing.selection === "EVEN" || existing.selection === "ODD" ? existing.selection : undefined,
-            serverSeed: commitment.serverSeed,
+            serverSeed: revealedServerSeed,
             clientSeed: commitment.clientSeed,
             nonce: commitment.nonce,
           }).digest,
@@ -82,10 +84,11 @@ export async function POST(request: Request) {
     if (commitment.consumedAt) return { error: "This round commitment has already been used. Prepare a new round.", status: 409 as const };
     if (commitment.expiresAt <= new Date()) return { error: "This round commitment expired. Prepare a new round.", status: 410 as const };
 
+    const revealedServerSeed = decryptServerSeed(commitment.serverSeed);
     const resolved = resolveCommittedRound({
       game: input.game,
       selection: input.game === "Even or Odd" ? input.selection : undefined,
-      serverSeed: commitment.serverSeed,
+      serverSeed: revealedServerSeed,
       clientSeed: commitment.clientSeed,
       nonce: commitment.nonce,
     });
@@ -112,7 +115,7 @@ export async function POST(request: Request) {
       play: created,
       fairness: {
         serverSeedHash: commitment.serverSeedHash,
-        serverSeed: commitment.serverSeed,
+        serverSeed: revealedServerSeed,
         clientSeed: commitment.clientSeed,
         nonce: commitment.nonce,
         digest: resolved.digest,

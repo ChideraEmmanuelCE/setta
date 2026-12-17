@@ -56,6 +56,7 @@ export async function GET() {
       const scores = rows(fixture.scores);
       const home = participants.find((team) => team.meta?.location === "home") ?? participants[0];
       const away = participants.find((team) => team.meta?.location === "away") ?? participants[1];
+      const activePeriod = rows(fixture.periods).find((period) => period.ticking) ?? rows(fixture.periods).slice(-1)[0];
       const currentScore = (participant: SportmonksParticipant | undefined) => {
         if (!participant) return 0;
         const matching = scores.filter((item) => item.participant_id === participant.id);

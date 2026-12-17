@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "@/lib/db";
 import { gamePlays, gameRoundCommitments } from "@/lib/db/schema";
 import { hashServerSeed, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
@@ -9,6 +10,7 @@ type Context = { params: Promise<{ roundId: string }> };
 export async function GET(_request: Request, { params }: Context) {
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const { roundId } = await params;
+  if (!z.string().uuid().safeParse(roundId).success) return NextResponse.json({ error: "Invalid round identifier." }, { status: 400 });
   const [row] = await db.select({
     id: gamePlays.id,
     game: gamePlays.game,

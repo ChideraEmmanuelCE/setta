@@ -111,8 +111,8 @@ export function resolveCommittedRound(input: {
     return {digest,selection,outcome:`The card was ${value}. ${actual==="PUSH"?"Seven is a push.":correct?"Correct prediction — 15 experience points.":"Not this time."}`,points:correct?15:0};
   }
   if(input.game==="Mystery Boxes"){
-    const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,boxPrizes.length);
-    const chosen=Number(selection!.slice(4)), prize=boxPrizes[index], won=chosen===index+1;
+    const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,5);
+    const chosen=Number(selection!.slice(4)), won=chosen===index+1;
     return {digest,selection,outcome:`You opened Box ${chosen}. The reward box was Box ${index+1}; ${won?"you found it!":"not this one."}`,points:won?25:0};
   }
   if(input.game==="Safe Tiles"){

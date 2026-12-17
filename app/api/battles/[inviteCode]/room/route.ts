@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { and, asc, count, desc, eq, gte, sum } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
-import { decryptServerSeed, encryptServerSeed, hashServerSeed, resolveCommittedRound } from "@/lib/games/fairness";
+import { decryptServerSeed, encryptServerSeed, hashServerSeed, launchGames, resolveCommittedRound } from "@/lib/games/fairness";
 import { db } from "@/lib/db";
 import { battleEvents, battleParticipants, battleRoundSessions, battleRoundSubmissions, battleRounds, battles, profiles } from "@/lib/db/schema";
 
@@ -17,7 +17,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("PREPARE_ROUND") }),
   z.object({ action: z.literal("CHAT"), body: z.string().trim().min(1).max(240) }),
   z.object({ action: z.literal("REACTION"), body: z.enum(["CLAP", "FIRE", "HEART", "GG"]) }),
-  z.object({ action: z.literal("PLAY_ROUND"), game: z.enum(["Even or Odd", "Lucky Spin", "Spin the Bottle"]), selection: z.enum(["EVEN", "ODD"]).optional(), requestId: z.string().uuid() }),
+  z.object({ action: z.literal("PLAY_ROUND"), game: z.enum(launchGames), selection: z.string().trim().min(1).max(24).optional(), requestId: z.string().uuid() }),
 ]);
 
 export async function GET(_request: Request, { params }: Context) {
@@ -371,7 +371,7 @@ export async function POST(request: Request, { params }: Context) {
           .from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const firstResolution = resolveCommittedRound({
           game: action.game,
-          selection: submissions[0]?.selection === "EVEN" || submissions[0]?.selection === "ODD" ? submissions[0].selection : undefined,
+          selection: submissions[0]?.selection ?? undefined,
           serverSeed,
           clientSeed,
           nonce,
@@ -392,7 +392,7 @@ export async function POST(request: Request, { params }: Context) {
         for (const submission of submissions) {
           const playerResolution = resolveCommittedRound({
             game: action.game,
-            selection: submission.selection === "EVEN" || submission.selection === "ODD" ? submission.selection : undefined,
+            selection: submission.selection ?? undefined,
             serverSeed,
             clientSeed,
             nonce,

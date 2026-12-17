@@ -3,12 +3,14 @@ import { count, desc, eq, inArray, max, sum } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { battleParticipants, battleRounds, battles, follows, gamePlays, profiles, users } from "@/lib/db/schema";
 import { calculateProgression } from "@/lib/progression";
+import { demoFollowerCount, demoModeEnabled, getDemoProfileByUsername, getDemoUser, listDemoPlays } from "@/lib/demo-store";
 
 type Context = { params: Promise<{ username: string }> };
 
 export async function GET(_request: Request, { params }: Context) {
-  if (!db) return NextResponse.json({ error: "Creator profiles are temporarily unavailable." }, { status: 503 });
   const { username } = await params;
+  if (!db && demoModeEnabled) { const profile=getDemoProfileByUsername(username); if(!profile?.isPublic)return NextResponse.json({error:"Creator not found."},{status:404}); const plays=listDemoPlays(profile.userId); const progression=calculateProgression({roundsPlayed:plays.length,totalXp:plays.reduce((n,p)=>n+p.points,0),bestRound:plays.reduce((n,p)=>Math.max(n,p.points),0)}); return NextResponse.json({creator:{username:profile.username,image:getDemoUser(profile.userId)?.image??null,displayName:profile.displayName,bio:profile.bio,category:profile.category,location:profile.location,joinedAt:profile.createdAt,followerCount:demoFollowerCount(profile.userId),battlesPlayed:0,wins:0,ties:0,winRate:null,recentMatches:[],progression},mode:"DEMO"}); }
+  if (!db) return NextResponse.json({ error: "Creator profiles are temporarily unavailable." }, { status: 503 });
   const [profile] = await db.select({
     userId: profiles.userId,
     image: users.image,

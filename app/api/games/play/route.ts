@@ -17,6 +17,7 @@ const playSchema = z.object({
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to view your game history." }, { status: 401 });
+  if (!db && demoModeEnabled) { const plays=listDemoPlays(session.user.id); return NextResponse.json({plays:plays.map(({fairness:_fairness,...play})=>play),totalXp:plays.reduce((n,p)=>n+p.points,0),mode:"DEMO"}); }
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const plays = await db.select({
     id: gamePlays.id, game: gamePlays.game, selection: gamePlays.selection,
@@ -37,6 +38,19 @@ export async function POST(request: Request) {
   const parsed = playSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Prepare a round first, then submit a valid game choice." }, { status: 400 });
   const input = parsed.data;
+  if (!db && demoModeEnabled) {
+    const existing=getDemoPlay(input.requestId);
+    if(existing){if(existing.userId!==session.user.id||existing.game!==input.game||existing.commitmentId!==input.commitmentId||existing.selection!==(input.selection??null))return NextResponse.json({error:"This request ID was already used for a different game round."},{status:409});return NextResponse.json({play:{id:existing.id,game:existing.game,selection:existing.selection,outcome:existing.outcome,points:existing.points,createdAt:existing.createdAt,commitmentId:existing.commitmentId},fairness:existing.fairness,replayed:true,mode:"DEMO"});}
+    const commitment=getDemoCommitment(input.commitmentId,session.user.id);
+    if(!commitment)return NextResponse.json({error:"This round commitment was not found. Prepare a new round."},{status:404});
+    if(commitment.game!==input.game||commitment.requestId!==input.requestId)return NextResponse.json({error:"The play request does not match this round commitment."},{status:409});
+    if(commitment.consumedAt)return NextResponse.json({error:"This round commitment has already been used."},{status:409});
+    if(commitment.expiresAt<=new Date())return NextResponse.json({error:"This round commitment expired. Prepare a new round."},{status:410});
+    let resolved;try{resolved=resolveCommittedRound({game:input.game,selection:input.selection,serverSeed:commitment.serverSeed,clientSeed:commitment.clientSeed,nonce:commitment.nonce});}catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Invalid game choice."},{status:400});}
+    const play=createDemoPlay({id:randomUUID(),requestId:input.requestId,commitmentId:commitment.id,userId:session.user.id,game:input.game,selection:resolved.selection,outcome:resolved.outcome,points:resolved.points,createdAt:new Date(),fairness:{serverSeedHash:commitment.serverSeedHash,serverSeed:commitment.serverSeed,clientSeed:commitment.clientSeed,nonce:commitment.nonce,digest:resolved.digest}});
+    consumeDemoCommitment(commitment.id);
+    return NextResponse.json({play:{id:play.id,game:play.game,selection:play.selection,outcome:play.outcome,points:play.points,createdAt:play.createdAt,commitmentId:play.commitmentId},fairness:play.fairness,replayed:false,mode:"DEMO"});
+  }
 
   const result = await db.transaction(async (tx) => {
     const [existing] = await tx.select({

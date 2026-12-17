@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, ArrowUpRight, Compass, Coins, Gamepad2, Home, Moon, Sun, Swords, Trophy, Users, UserRound, X } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, Compass, Coins, Gamepad2, Home, Menu, Moon, Sun, Swords, Trophy, Users, UserRound, X } from "lucide-react";
 
 const games = [
   { name: "Even or Odd", category: "QUICK PICK", detail: "Choose a side. Reveal the number.", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "number-art" },
@@ -38,6 +38,7 @@ export default function LandingPage() {
   const [openBattles, setOpenBattles] = useState<BattlePreview[]>([]);
   const [battleLoading, setBattleLoading] = useState(true);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const openApp = () => setShowDownload(true);
   useEffect(() => {
     let active = true;
@@ -60,19 +61,19 @@ export default function LandingPage() {
     <main className={"setta-app " + theme}>
       <header className="topbar">
         <Link href="/" className="brand" aria-label="Setta home"><span className="brand-symbol">S</span><span>setta</span></Link>
-        <nav className="primary-nav" aria-label="Main navigation">
-          <button className="nav-current" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>Home</button>
-          <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}>Battles</button>
-          <button onClick={() => document.getElementById("games")?.scrollIntoView({behavior:"smooth"})}>Games</button>
-          <button onClick={() => document.getElementById("creators")?.scrollIntoView({behavior:"smooth"})}>Creators</button>
-          <Link href="/wallet">Wallet</Link>
+        <nav className={"primary-nav"+(showMobileMenu?" is-open":"")} aria-label="Main navigation">
+          <button className="nav-current" onClick={() => {setShowMobileMenu(false);window.scrollTo({top:0,behavior:"smooth"})}}>Home</button>
+          <button onClick={() => {setShowMobileMenu(false);document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}}>Battles</button>
+          <button onClick={() => {setShowMobileMenu(false);document.getElementById("games")?.scrollIntoView({behavior:"smooth"})}}>Games</button>
+          <button onClick={() => {setShowMobileMenu(false);document.getElementById("creators")?.scrollIntoView({behavior:"smooth"})}}>Creators</button>
+          <Link href="/wallet" onClick={() => setShowMobileMenu(false)}>Wallet</Link>
         </nav>
         <div className="top-actions">
           <button className="mode-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Moon size={15} strokeWidth={1.8}/> : <Sun size={15} strokeWidth={1.8}/> }{theme === "dark" ? "Dark" : "Light"}</button>
           <Link className="login-link" href="/sign-in">Log in</Link>
           <button className="join-button" onClick={openApp}>Join Setta</button>
         </div>
-        <Link className="mobile-wallet" href="/wallet" aria-label="Open wallet"><Coins size={16}/></Link><button className="mobile-theme-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>}</button><button className="mobile-get-app" onClick={openApp}>Join Setta</button>
+        <button className="mobile-menu-toggle" onClick={() => setShowMobileMenu(!showMobileMenu)} aria-label={showMobileMenu?"Close navigation":"Open navigation"}>{showMobileMenu?<X size={17}/>:<Menu size={17}/>}</button><Link className="mobile-wallet" href="/wallet" aria-label="Open wallet"><Coins size={16}/></Link><button className="mobile-theme-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>}</button><button className="mobile-get-app" onClick={openApp}>Join Setta</button>
       </header>
 
       <div className="ticker"><span className="ticker-mark">SETTA</span><span className="ticker-sep"/> Social competition, made simple <span className="ticker-spacer"/><span className="ticker-note">PLAY TOGETHER · EARN XP · BUILD YOUR RECORD</span></div>

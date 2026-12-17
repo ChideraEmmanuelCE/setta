@@ -6,9 +6,9 @@ import { useSession } from "next-auth/react";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleHelp, Clock3, Gamepad2, RotateCw, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 
 const gameOptions = [
-  { name: "Even or Odd", category: "QUICK PICK", description: "Call the parity of a server-generated number between 1 and 100.", icon: "01" },
-  { name: "Spin the Bottle", category: "SOCIAL GAME", description: "Get a random conversation prompt for your room or group.", icon: "02" },
-  { name: "Lucky Spin", category: "WHEEL GAME", description: "Spin the Setta wheel and collect progression XP.", icon: "03" },
+  { name: "Even or Odd", category: "QUICK PICK", description: "Call the parity of a server-generated number between 1 and 100.", odds: "50% EVEN · 50% ODD", icon: "01" },
+  { name: "Spin the Bottle", category: "SOCIAL GAME", description: "Get a random conversation prompt for your room or group.", odds: "1 OF 8 PROMPTS", icon: "02" },
+  { name: "Lucky Spin", category: "WHEEL GAME", description: "Spin the Setta wheel and collect progression XP.", odds: "5 EQUAL SLICES · 20% EACH", icon: "03" },
 ] as const;
 
 type GameName = typeof gameOptions[number]["name"];
@@ -95,7 +95,7 @@ export default function GamesPage() {
           <div className="game-tabs">{gameOptions.map(item=><button key={item.name} className={selectedGame===item.name?"is-selected":""} onClick={()=>changeGame(item.name)}><span>{item.icon}</span><b>{item.name}</b><small>{item.category}</small></button>)}</div>
           <div className="game-active">
             <div className="game-active-top"><span>{gameOptions.find(item=>item.name===selectedGame)?.category}</span><span><ShieldCheck size={13}/> COMMIT–REVEAL</span></div>
-            <h2>{selectedGame}</h2><p>{gameOptions.find(item=>item.name===selectedGame)?.description}</p>
+            <h2>{selectedGame}</h2><p>{gameOptions.find(item=>item.name===selectedGame)?.description}</p><div className="game-odds"><span>ROUND PROBABILITY</span><strong>{gameOptions.find(item=>item.name===selectedGame)?.odds}</strong></div>
             {status==="authenticated" ? <>
               {!commitment&&!result&&<button className="game-play-button" onClick={()=>void prepareRound()} disabled={loading}>{loading?"Preparing secure round…":"Prepare round"} <ShieldCheck size={16}/></button>}
               {commitment&&<div className="fairness-commitment"><span>SERVER SEED HASH · COMMITTED BEFORE PLAY</span><code>{commitment.serverSeedHash}</code><p>Your round is now committed. The outcome will be derived from this hidden server seed and your client seed.</p>{selectedGame==="Even or Odd"?<div className="game-choice-grid"><button onClick={()=>void resolveRound("EVEN")} disabled={loading}><strong>EVEN</strong><small>Pick an even number</small></button><button onClick={()=>void resolveRound("ODD")} disabled={loading}><strong>ODD</strong><small>Pick an odd number</small></button></div>:<button className="game-play-button" onClick={()=>void resolveRound()} disabled={loading}>{loading?"Resolving committed round…":selectedGame==="Lucky Spin"?"Spin the wheel":"Reveal your prompt"} <RotateCw size={16}/></button>}</div>}

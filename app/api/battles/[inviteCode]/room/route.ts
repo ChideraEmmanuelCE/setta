@@ -10,6 +10,7 @@ type Context = { params: Promise<{ inviteCode: string }> };
 
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("START") }),
+  z.object({ action: z.literal("CANCEL") }),
   z.object({ action: z.literal("END") }),
   z.object({ action: z.literal("HEARTBEAT") }),
   z.object({ action: z.literal("CHAT"), body: z.string().trim().min(1).max(240) }),
@@ -299,6 +300,14 @@ export async function POST(request: Request, { params }: Context) {
       await tx.update(battles).set({ status: "LIVE", startsAt: new Date() }).where(eq(battles.id, battle.id));
       await tx.insert(battleEvents).values({ battleId: battle.id, userId: session.user.id, eventType: "SYSTEM", body: "The host started the battle." });
       return { ok: true };
+    }
+    if (action.action === "CANCEL") {
+      if (battle.hostId !== session.user.id) return { error: "Only the host can cancel this battle.", status: 403 as const };
+      if (battle.status !== "OPEN") return { error: "Only an open battle can be cancelled.", status: 409 as const };
+      const cancelledAt = new Date();
+      await tx.update(battles).set({ status: "CANCELLED", endsAt: cancelledAt }).where(eq(battles.id, battle.id));
+      await tx.insert(battleEvents).values({ battleId: battle.id, userId: session.user.id, eventType: "SYSTEM", body: "The host cancelled this battle before it started." });
+      return { ok: true, cancelled: true };
     }
     if (action.action === "END") {
       if (battle.hostId !== session.user.id) return { error: "Only the host can end this battle.", status: 403 as const };

@@ -78,6 +78,7 @@ export async function POST(request: Request) {
       )).for("update").limit(1);
     if (!commitment) return { error: "This round commitment was not found. Prepare a new round.", status: 404 as const };
     if (commitment.consumedAt) return { error: "This round commitment has already been used. Prepare a new round.", status: 409 as const };
+    if (commitment.expiresAt <= new Date()) return { error: "This round commitment expired. Prepare a new round.", status: 410 as const };
 
     const resolved = resolveCommittedRound({
       game: input.game,

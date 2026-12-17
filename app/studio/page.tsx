@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, ArrowUpRight, BarChart3, Check, Eye, EyeOff, Gamepad2, MapPin, Save, ShieldCheck, Sparkles, Swords, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BarChart3, Check, Eye, EyeOff, Gamepad2, MapPin, Save, ShieldCheck, Swords, Users } from "lucide-react";
 
 type StudioPayload = {
   profile: { username:string;displayName:string;bio:string;category:string;location:string|null;isPublic:boolean;updatedAt:string } | null;
@@ -148,12 +148,12 @@ export default function CreatorStudioPage() {
 
   return <main className="studio-shell">
     <header className="studio-topbar">
-      <Link href="/workspace" className="studio-brand"><span>S</span> setta.</Link>
+      <Link href="/workspace" className="studio-brand"><span>S</span> Setta</Link>
       <Link href="/workspace" className="studio-back"><ArrowLeft size={14}/> Back to workspace</Link>
     </header>
     <div className="studio-content">
       <div className="studio-heading">
-        <div><span className="studio-eyebrow"><Sparkles size={12}/> CREATOR TOOLS</span><h1>Creator Studio</h1><p>Your profile, audience and performance in one place.</p></div>
+        <div><span className="studio-eyebrow"><Gamepad2 size={12}/> CREATOR TOOLS</span><h1>Creator Studio</h1><p>Your profile, audience and performance in one place.</p></div>
         <div className="studio-live-label"><i/> PRIVATE DASHBOARD</div>
       </div>
       {error && <div className="studio-alert studio-error">{error}</div>}

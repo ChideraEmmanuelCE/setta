@@ -33,7 +33,6 @@ export async function GET() {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to play and save your results." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
 
   const parsed = playSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Prepare a round first, then submit a valid game choice." }, { status: 400 });
@@ -51,6 +50,7 @@ export async function POST(request: Request) {
     consumeDemoCommitment(commitment.id);
     return NextResponse.json({play:{id:play.id,game:play.game,selection:play.selection,outcome:play.outcome,points:play.points,createdAt:play.createdAt,commitmentId:play.commitmentId},fairness:play.fairness,replayed:false,mode:"DEMO"});
   }
+  if (!db) return NextResponse.json({error:"Database is not configured. Enable local demo mode to preview games."},{status:503});
 
   const result = await db.transaction(async (tx) => {
     const [existing] = await tx.select({

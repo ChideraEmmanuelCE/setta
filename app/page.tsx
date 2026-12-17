@@ -17,6 +17,7 @@ type CreatorPreview = {
   location: string | null;
   image: string | null;
   followerCount: number;
+  isFollowing?: boolean;
 };
 type BattlePreview = {
   id: string;
@@ -41,6 +42,19 @@ export default function LandingPage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const openApp = () => setShowDownload(true);
+  const toggleCreatorFollow = async (username: string, currentlyFollowing: boolean) => {
+    try {
+      const response = await fetch(`/api/creators/${encodeURIComponent(username)}/follow`, { method: currentlyFollowing ? "DELETE" : "POST" });
+      const payload = await response.json();
+      if (response.status === 401) { window.location.href = "/sign-in"; return; }
+      if (!response.ok) throw new Error(payload.error || "Follow action failed.");
+      setCreatorProfiles((current) => current.map((creator) => creator.username === username
+        ? { ...creator, isFollowing: payload.following, followerCount: payload.followerCount }
+        : creator));
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Follow action failed. Try again.");
+    }
+  };
   useEffect(() => {
     let active = true;
     Promise.all([
@@ -146,7 +160,7 @@ export default function LandingPage() {
                   <div className="creator-stats"><span><b>{c.followerCount.toLocaleString()}</b><small>FOLLOWERS</small></span><span><b>PUBLIC</b><small>PROFILE</small></span><span><b>SETTA</b><small>MEMBER</small></span></div>
                 </div>
               </Link>
-              <div className="creator-card-actions"><span><Users size={12}/> COMMUNITY MEMBER</span><Link href={"/creator/"+encodeURIComponent(c.username)}>View profile <ArrowUpRight size={13}/></Link></div>
+              <div className="creator-card-actions"><button type="button" className={c.isFollowing ? "creator-follow-button is-following" : "creator-follow-button"} onClick={() => void toggleCreatorFollow(c.username, Boolean(c.isFollowing))}>{c.isFollowing ? "Following" : "Follow creator"}</button><Link href={"/creator/"+encodeURIComponent(c.username)}>View profile <ArrowUpRight size={13}/></Link></div>
             </article>)}</div> : <div className="discovery-empty"><div><Users size={20}/></div><strong>Creator profiles will appear here.</strong><p>Set up a public profile in Setta Studio to join the discovery list.</p><Link href="/studio">Set up your profile <ArrowRight size={14}/></Link></div>}
           </section>
           <footer className="page-footer"><Link href="/" className="brand"><span className="brand-symbol">S</span><span>setta</span></Link><span>SPORTS. GAMES. COMMUNITY.</span><div><button onClick={openApp}>About</button><button onClick={openApp}>Help</button><button onClick={openApp}>Guidelines</button></div><small>© 2026 Setta</small></footer>

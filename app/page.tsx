@@ -38,9 +38,6 @@ export default function LandingPage() {
   const [openBattles, setOpenBattles] = useState<BattlePreview[]>([]);
   const [battleLoading, setBattleLoading] = useState(true);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [activeSport, setActiveSport] = useState("FOOTBALL");
-  const [showAllFixtures, setShowAllFixtures] = useState(false);
-  const [selectedMarket, setSelectedMarket] = useState("All");
   const appStoreUrl = process.env.NEXT_PUBLIC_APP_STORE_URL;
   const playStoreUrl = process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL;
   const openApp = () => setShowDownload(true);
@@ -60,8 +57,6 @@ export default function LandingPage() {
     });
     return () => { active = false; };
   }, []);
-  const visibleFixtures = fixtures.filter(f => f.sport === activeSport).slice(0, showAllFixtures ? 10 : 4);
-  const activeCategory = sportCategories.find(s => s.key === activeSport) || sportCategories[0];
 
   return (
     <main className={"setta-app " + theme}>
@@ -69,7 +64,7 @@ export default function LandingPage() {
         <Link href="/" className="brand" aria-label="Setta home"><span className="brand-symbol">S</span><span>setta</span></Link>
         <nav className="primary-nav" aria-label="Main navigation">
           <button className="nav-current" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>Home</button>
-          <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}>Battles</button>
+          <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}>Discover</button>
           <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}>Battles</button>
           <button onClick={() => document.getElementById("games")?.scrollIntoView({behavior:"smooth"})}>Games</button>
           <button onClick={() => document.getElementById("creators")?.scrollIntoView({behavior:"smooth"})}>Creators</button>

@@ -1,0 +1,72 @@
+import { randomBytes, randomUUID, createHash } from "node:crypto";
+import { NextResponse } from "next/server";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
+import { gameRoundCommitments } from "@/lib/db/schema";
+
+const commitSchema = z.object({
+  game: z.enum(["Even or Odd", "Spin the Bottle", "Lucky Spin"]),
+  requestId: z.string().uuid().optional(),
+  clientSeed: z.string().trim().min(1).max(64).optional(),
+});
+
+export async function POST(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in to prepare a game round." }, { status: 401 });
+  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+
+  const parsed = commitSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Choose a valid launch game." }, { status: 400 });
+
+  const requestId = parsed.data.requestId ?? randomUUID();
+  const serverSeed = randomBytes(32).toString("hex");
+  const serverSeedHash = createHash("sha256").update(serverSeed, "utf8").digest("hex");
+  const clientSeed = parsed.data.clientSeed ?? randomBytes(16).toString("hex");
+  const nonce = Date.now();
+
+  const [created] = await db.insert(gameRoundCommitments).values({
+    requestId,
+    userId: session.user.id,
+    game: parsed.data.game,
+    serverSeedHash,
+    serverSeed,
+    clientSeed,
+    nonce,
+  }).onConflictDoNothing().returning({
+    id: gameRoundCommitments.id,
+    requestId: gameRoundCommitments.requestId,
+    game: gameRoundCommitments.game,
+    serverSeedHash: gameRoundCommitments.serverSeedHash,
+    clientSeed: gameRoundCommitments.clientSeed,
+    nonce: gameRoundCommitments.nonce,
+  });
+
+  if (created) return NextResponse.json({ commitment: created }, { status: 201 });
+
+  const [existing] = await db.select({
+    id: gameRoundCommitments.id,
+    requestId: gameRoundCommitments.requestId,
+    game: gameRoundCommitments.game,
+    serverSeedHash: gameRoundCommitments.serverSeedHash,
+    clientSeed: gameRoundCommitments.clientSeed,
+    nonce: gameRoundCommitments.nonce,
+    consumedAt: gameRoundCommitments.consumedAt,
+  }).from(gameRoundCommitments).where(and(
+    eq(gameRoundCommitments.requestId, requestId),
+    eq(gameRoundCommitments.userId, session.user.id),
+  )).limit(1);
+
+  if (!existing || existing.game !== parsed.data.game || existing.consumedAt) {
+    return NextResponse.json({ error: "That round request has already been used. Prepare a new round." }, { status: 409 });
+  }
+  return NextResponse.json({ commitment: {
+    id: existing.id,
+    requestId: existing.requestId,
+    game: existing.game,
+    serverSeedHash: existing.serverSeedHash,
+    clientSeed: existing.clientSeed,
+    nonce: existing.nonce,
+  }, replayed: true });
+}

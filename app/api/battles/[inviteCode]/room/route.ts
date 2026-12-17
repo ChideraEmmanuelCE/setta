@@ -91,6 +91,8 @@ export async function GET(_request: Request, { params }: Context) {
       .where(eq(battleRoundSubmissions.roundId, activeRound.id));
     const [mine] = await db.select({ selection: battleRoundSubmissions.selection }).from(battleRoundSubmissions)
       .where(and(eq(battleRoundSubmissions.roundId, activeRound.id), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
+    const [readyCount] = await db.select({ value: count() }).from(battleEvents)
+      .where(and(eq(battleEvents.battleId, battle.id), eq(battleEvents.eventType, "ROUND_READY"), eq(battleEvents.body, activeRound.id)));
     const commitment = activeRound.resultText?.match(/^COMMIT\|([a-f0-9]{64})\|/i);
     const { resultText: _privateCommitment, ...publicRound } = activeRound;
     void _privateCommitment;
@@ -98,6 +100,7 @@ export async function GET(_request: Request, { params }: Context) {
       ...publicRound,
       commitmentHash: commitment?.[1] ?? null,
       submittedCount: submitted.value,
+      readyCount: readyCount.value,
       participantCount: participants.length,
       hasSubmitted: !!mine,
     };
@@ -314,6 +317,13 @@ export async function POST(request: Request, { params }: Context) {
         const [roundReady] = await tx.select({ id: battleEvents.id }).from(battleEvents)
           .where(and(eq(battleEvents.battleId, battle.id), eq(battleEvents.userId, session.user.id), eq(battleEvents.eventType, "ROUND_READY"), eq(battleEvents.body, round.id))).limit(1);
         if (!roundReady) return { error: "Review the round commitment before submitting your choice.", status: 409 as const };
+        const [participantTotal] = await tx.select({ value: count() }).from(battleParticipants)
+          .where(eq(battleParticipants.battleId, battle.id));
+        const [readyTotal] = await tx.select({ value: count() }).from(battleEvents)
+          .where(and(eq(battleEvents.battleId, battle.id), eq(battleEvents.eventType, "ROUND_READY"), eq(battleEvents.body, round.id)));
+        if (readyTotal.value < participantTotal.value) {
+          return { error: "Waiting for every player to review the fairness commitment before submissions open.", status: 409 as const };
+        }
         await tx.insert(battleRoundSubmissions).values({ roundId: round.id, userId: session.user.id, requestId: action.requestId, selection: submittedSelection });
         const [submitted] = await tx.select({ value: count() }).from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const [total] = await tx.select({ value: count() }).from(battleParticipants).where(eq(battleParticipants.battleId, battle.id));

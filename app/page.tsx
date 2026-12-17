@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, ArrowUpRight, Compass, Gamepad2, Home, Moon, Sun, Swords, Trophy, Users, UserRound, X } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, Compass, Coins, Gamepad2, Home, Moon, Sun, Swords, Trophy, Users, UserRound, X } from "lucide-react";
 
 const games = [
   { name: "Even or Odd", category: "QUICK PICK", detail: "Choose a side. Reveal the number.", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "number-art" },
@@ -65,13 +65,14 @@ export default function LandingPage() {
           <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}>Battles</button>
           <button onClick={() => document.getElementById("games")?.scrollIntoView({behavior:"smooth"})}>Games</button>
           <button onClick={() => document.getElementById("creators")?.scrollIntoView({behavior:"smooth"})}>Creators</button>
+          <Link href="/wallet">Wallet</Link>
         </nav>
         <div className="top-actions">
           <button className="mode-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Moon size={15} strokeWidth={1.8}/> : <Sun size={15} strokeWidth={1.8}/> }{theme === "dark" ? "Dark" : "Light"}</button>
           <Link className="login-link" href="/sign-in">Log in</Link>
           <button className="join-button" onClick={openApp}>Join Setta</button>
         </div>
-        <button className="mobile-theme-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>}</button><button className="mobile-get-app" onClick={openApp}>Join Setta</button>
+        <Link className="mobile-wallet" href="/wallet" aria-label="Open wallet"><Coins size={16}/></Link><button className="mobile-theme-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>}</button><button className="mobile-get-app" onClick={openApp}>Join Setta</button>
       </header>
 
       <div className="ticker"><span className="ticker-mark">SETTA</span><span className="ticker-sep"/> Social competition, made simple <span className="ticker-spacer"/><span className="ticker-note">PLAY TOGETHER · EARN XP · BUILD YOUR RECORD</span></div>
@@ -86,8 +87,8 @@ export default function LandingPage() {
           <button onClick={() => document.getElementById("creators")?.scrollIntoView({behavior:"smooth"})}><Users size={16}/>Players & creators</button>
           <div className="side-rule"/>
           <div className="side-label">YOUR SETTA</div>
-          <button onClick={openApp}><Activity size={16}/>My activity</button>
-          <button onClick={openApp}><Compass size={16}/>Following</button>
+          <button onClick={() => window.location.assign("/wallet")}><Activity size={16}/>My activity</button>
+          <button onClick={() => window.location.assign("/community")}><Compass size={16}/>Following & community</button>
           <div className="side-download">
             <div className="side-download-title">The game starts in your browser.</div>
             <p>Create a challenge, play with friends and keep your progress on Setta.</p>

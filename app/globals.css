@@ -612,3 +612,27 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   .primary-nav.is-open button,.primary-nav.is-open>a{display:flex;align-items:center;height:42px;padding:0 9px;border-bottom:1px solid var(--line);color:var(--text);font-size:11px}
   .primary-nav.is-open button:last-child,.primary-nav.is-open>a:last-child{border-bottom:0}
 }
+
+
+.creator-follow-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line, rgba(255,255,255,.14));
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.creator-follow-button:hover { border-color: #e43b43; background: rgba(228,59,67,.1); }
+.creator-follow-button.is-following { border-color: rgba(228,59,67,.45); background: rgba(228,59,67,.12); color: #ef6269; }
+.creator-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.creator-card-actions > a { display: inline-flex; align-items: center; gap: 5px; }
+@media (max-width: 520px) {
+  .creator-card-actions { gap: 6px; }
+  .creator-follow-button { padding: 0 9px; font-size: 10px; }
+}

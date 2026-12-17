@@ -145,7 +145,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
 
   return <main className="battle-room-shell">
     <header className="battle-room-nav">
-      <Link href="/workspace" className="battle-room-brand"><span className="battle-room-mark">S</span> setta<span>.</span></Link>
+      <Link href="/workspace" className="battle-room-brand"><span className="battle-room-mark">S</span> Setta</Link>
       <span className="battle-room-nav-label">BATTLE ROOM / {id}</span>
       <span className={`battle-room-connection ${connectionState.toLowerCase()}`}><i/>{connectionState==="CONNECTED"?"CONNECTED":connectionState==="CONNECTING"?"CONNECTING":connectionState==="OFFLINE"?"OFFLINE":"RECONNECTING"}</span>
       <Link href={`/battle/${id}`} className="battle-room-back"><ArrowLeft size={14}/> Invitation</Link>

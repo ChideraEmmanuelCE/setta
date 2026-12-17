@@ -95,6 +95,7 @@ export default function GamesPage(){
   return <main className="games-shell">
     <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></header>
     <section className="games-main">
+      {welcomeSpin&&<div className="welcome-spin-banner"><strong>Welcome to Setta.</strong><span>Your first prize spin is ready. Spin the wheel to reveal your welcome XP.</span></div>}
       <div className="games-heading"><span>SETTA GAME ROOM · 10 GAMES AVAILABLE</span><h1>Pick your<br/><em>next game.</em></h1><p>Ten distinct game formats. Every result is generated server-side, committed before play and revealed for independent verification.</p></div>
       <div className="games-layout">
         <section className="game-play-panel">

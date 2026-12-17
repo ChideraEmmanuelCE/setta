@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 
 export const launchGames = [
-  "Even or Odd", "Spin the Bottle", "Lucky Spin", "High or Low", "Mystery Boxes",
+  "Even or Odd", "Spin the Bottle", "Lucky Spin", "Coin Flip", "High or Low", "Mystery Boxes",
   "Safe Tiles", "Target Dice", "Hot Seat Draw", "Color Drop",
 ] as const;
 export type LaunchGame = typeof launchGames[number];
@@ -72,6 +72,7 @@ const validSelections:Record<LaunchGame,readonly string[]> = {
   "Even or Odd":["EVEN","ODD"],
   "Spin the Bottle":[],
   "Lucky Spin":[],
+  "Coin Flip":["HEADS","TAILS"],
   "High or Low":["HIGH","LOW"],
   "Mystery Boxes":["BOX_1","BOX_2","BOX_3","BOX_4","BOX_5"],
   "Safe Tiles":["TILE_1","TILE_2","TILE_3","TILE_4","TILE_5","TILE_6","TILE_7","TILE_8","TILE_9"],
@@ -99,6 +100,11 @@ export function resolveCommittedRound(input: {
   if(input.game==="Spin the Bottle"){
     const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,socialPrompts.length);
     return {digest,selection:null,outcome:socialPrompts[index],points:0};
+  }
+  if(input.game==="Coin Flip"){
+    const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,2);
+    const landed=index===0?"HEADS":"TAILS", correct=selection===landed;
+    return {digest,selection,outcome:`The coin landed on ${landed}. ${correct?"Correct call — 10 experience points.":"Not this flip."}`,points:correct?10:0};
   }
   if(input.game==="High or Low"){
     const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,13);

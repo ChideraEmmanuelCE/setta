@@ -409,7 +409,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
 
 /* Shared dark surface tokens for standalone product routes */
-.battles-shell,.games-shell,.leaderboard-shell,.public-creator-shell,.public-match-shell,.invite-page{--page:#101113;--surface:#18191c;--surface2:#202125;--line:#303136;--text:#f4f4f5;--muted:#9a9ba2;--accent:#e32636;--accent2:#ff4a55;background:var(--page);color:var(--text);color-scheme:dark}
+.battles-shell,.games-shell,.leaderboard-shell,.public-creator-shell,.public-match-shell,.invite-page,.verify-shell{--page:#101113;--surface:#18191c;--surface2:#202125;--line:#303136;--text:#f4f4f5;--muted:#9a9ba2;--accent:#e32636;--accent2:#ff4a55;background:var(--page);color:var(--text);color-scheme:dark}
 .battles-shell,.games-shell,.leaderboard-shell{font-family:'DM Sans',sans-serif}
 
 /* Full creator profile */

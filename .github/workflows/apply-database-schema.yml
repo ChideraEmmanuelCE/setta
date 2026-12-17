@@ -36,3 +36,4 @@ jobs:
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0002_game_round_commit_reveal.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0003_email_password_auth.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0004_double_entry_wallet.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0005_battle_visibility.sql

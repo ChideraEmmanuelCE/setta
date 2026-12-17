@@ -185,7 +185,6 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
         if(value<limit){index=value%range;break;}
       }
       if(index<0)throw new Error("Unable to derive result");
-      const selection=proof.selection;
       let expected="";
       if(latest.game==="Even or Odd"){
         const number=index+1;expected=`The shared number is ${number} (${number%2===0?"EVEN":"ODD"}).`;
@@ -194,27 +193,22 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
       }else if(latest.game==="Spin the Bottle"){
         expected=["Give someone in the room a genuine compliment.","Name a song that matches your mood right now.","Tell the group about a small win from this week.","Describe your dream weekend in ten seconds.","Share one skill you wish you could master instantly.","Give your best sports commentator introduction.","Name a film you think everyone should watch.","Tell a short story about an unexpected good moment."][index];
       }else if(latest.game==="Coin Flip"){
-        const landed=index===0?"HEADS":"TAILS",correct=selection===landed;
+        const landed=index===0?"HEADS":"TAILS";
         expected=`The coin landed on ${landed}.`;
       }else if(latest.game==="High or Low"){
-        const value=index+1,actual=value>=8?"HIGH":value<=6?"LOW":"PUSH",correct=actual===selection;
+        const value=index+1,actual=value>=8?"HIGH":value<=6?"LOW":"PUSH";
         expected=`The card was ${value}.${actual==="PUSH"?" Seven is a push.":""}`;
       }else if(latest.game==="Mystery Boxes"){
-        const chosen=Number((selection||"").slice(4)),won=chosen===index+1;
         expected=`The reward box was Box ${index+1}.`;
       }else if(latest.game==="Safe Tiles"){
-        const chosen=Number((selection||"").slice(5)),safe=chosen!==index+1;
         expected=`The trap tile was ${index+1}.`;
       }else if(latest.game==="Target Dice"){
-        const first=Math.floor(index/6)+1,second=index%6+1,total=first+second,target=Number((selection||"").slice(5));
-        const points=total===target?25:Math.abs(total-target)===1?5:0;
+        const first=Math.floor(index/6)+1,second=index%6+1,total=first+second;
         expected=`The dice rolled ${first} + ${second} = ${total}.`;
       }else if(latest.game==="Hot Seat Draw"){
-        const prompts=["Tell the room about a moment that made you proud.","Give a 15-second pitch for your favourite hobby.","Name one goal you want to complete this month.","Share the best advice someone has given you.","Describe your perfect day in three sentences.","Give the room a quick motivational message.","Name a challenge you overcame recently.","Tell a funny, harmless story about yourself."];
-        const chosen=Number((selection||"").slice(5)),picked=chosen===index+1;
         expected=`Seat ${index+1} is in the hot seat.`;
       }else{
-        const landed=["RED","BLUE","YELLOW","GREEN"][index],correct=selection===landed;
+        const landed=["RED","BLUE","YELLOW","GREEN"][index];
         expected=`The drop landed on ${landed}.`;
       }
       if(latest.resultText!==expected)throw new Error("Outcome does not match committed seed");

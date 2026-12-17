@@ -50,7 +50,19 @@ function assertBalanced(entries: WalletLedgerInput[]) {
 
 export async function postWalletTransaction(input: WalletTransactionInput) {
   if (!db) throw new Error("Database is not configured.");
-  if (!input.idempotencyKey || input.idempotencyKey.length > 96) throw new Error("A valid idempotency key is required.");
+  if (typeof input.idempotencyKey !== "string" || !input.idempotencyKey.trim() || input.idempotencyKey.length > 96) {
+    throw new Error("A valid idempotency key is required.");
+  }
+  if (typeof input.referenceType !== "string" || !/^[A-Z][A-Z0-9_]{0,31}$/.test(input.referenceType)) {
+    throw new Error("A valid uppercase transaction reference type is required.");
+  }
+  if (input.referenceId !== undefined && (typeof input.referenceId !== "string" || input.referenceId.length > 96)) {
+    throw new Error("Transaction reference IDs must be 96 characters or fewer.");
+  }
+  if (typeof input.description !== "string" || !input.description.trim() || input.description.length > 160) {
+    throw new Error("A transaction description of 1–160 characters is required.");
+  }
+  if (!Array.isArray(input.entries)) throw new Error("Ledger entries must be provided as an array.");
   assertBalanced(input.entries);
 
   return db.transaction(async (tx) => {

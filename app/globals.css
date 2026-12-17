@@ -22,8 +22,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .mode-switch{height:30px;display:flex;align-items:center;gap:8px;padding:0 9px;border:1px solid var(--line);border-radius:5px;background:var(--surface2);color:var(--soft);font-size:10px;font-weight:700}
 
 .login-link{height:auto}
-.join-button,.welcome-actions button,.hero-button,.fixture-cta,.battle-content button,.right-download button,.store-actions a{height:36px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:13px;border:0;border-radius:4px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;transition:background .18s,transform .18s}
-.join-button:hover,.welcome-actions button:hover,.hero-button:hover,.fixture-cta:hover,.battle-content button:hover,.right-download button:hover,.store-actions a:hover{background:var(--accent2);transform:translateY(-1px)}
+.join-button,.welcome-actions button,.welcome-actions a,.hero-button,.fixture-cta,.battle-content button,.right-download button,.store-actions a{height:36px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:13px;border:0;border-radius:4px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;transition:background .18s,transform .18s}
+.join-button:hover,.welcome-actions button:hover,.welcome-actions a:hover,.hero-button:hover,.fixture-cta:hover,.battle-content button:hover,.right-download button:hover,.store-actions a:hover{background:var(--accent2);transform:translateY(-1px)}
 .mobile-get-app,.mobile-theme-switch,.mobile-wallet{display:none}
 .ticker{height:34px;display:flex;align-items:center;gap:11px;padding:0 max(22px,calc((100vw - 1500px)/2));background:#d91f30;color:#fff;font-size:9px;font-weight:700;letter-spacing:.4px}
 .ticker-mark{font:900 15px 'Barlow Condensed';letter-spacing:.8px}

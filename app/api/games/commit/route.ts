@@ -69,7 +69,13 @@ export async function POST(request: Request) {
     eq(gameRoundCommitments.userId, session.user.id),
   )).limit(1);
 
-  if (!existing || existing.game !== parsed.data.game || existing.consumedAt || existing.expiresAt <= new Date()) {
+  if (
+    !existing ||
+    existing.game !== parsed.data.game ||
+    (parsed.data.clientSeed !== undefined && existing.clientSeed !== parsed.data.clientSeed) ||
+    existing.consumedAt ||
+    existing.expiresAt <= new Date()
+  ) {
     return NextResponse.json({ error: "That round request has already been used. Prepare a new round." }, { status: 409 });
   }
   return NextResponse.json({ commitment: {

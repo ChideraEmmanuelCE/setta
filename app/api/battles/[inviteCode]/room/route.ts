@@ -390,6 +390,34 @@ export async function POST(request: Request, { params }: Context) {
           resultNumber = Number(match[1]);
           actual = match[2];
           sharedOutcome = `The shared number is ${resultNumber} (${actual}).`;
+        } else if (action.game === "Coin Flip") {
+          const match = firstResolution.outcome.match(/The coin landed on (HEADS|TAILS)\./);
+          if (!match) return { error: "The committed coin result could not be interpreted.", status: 500 as const };
+          sharedOutcome = `The coin landed on ${match[1]}.`;
+        } else if (action.game === "High or Low") {
+          const match = firstResolution.outcome.match(/The card was (\d+)\./);
+          if (!match) return { error: "The committed card result could not be interpreted.", status: 500 as const };
+          sharedOutcome = `The card was ${match[1]}.${match[1] === "7" ? " Seven is a push." : ""}`;
+        } else if (action.game === "Mystery Boxes") {
+          const match = firstResolution.outcome.match(/The reward box was Box (\d+);/);
+          if (!match) return { error: "The committed box result could not be interpreted.", status: 500 as const };
+          sharedOutcome = `The reward box was Box ${match[1]}.`;
+        } else if (action.game === "Safe Tiles") {
+          const match = firstResolution.outcome.match(/Tile (\d+) was/);
+          if (!match) return { error: "The committed tile result could not be interpreted.", status: 500 as const };
+          sharedOutcome = `The trap tile was ${match[1]}.`;
+        } else if (action.game === "Target Dice") {
+          const match = firstResolution.outcome.match(/The dice rolled ([1-6]) \+ ([1-6]) = (\d+)\./);
+          if (!match) return { error: "The committed dice result could not be interpreted.", status: 500 as const };
+          sharedOutcome = `The dice rolled ${match[1]} + ${match[2]} = ${match[3]}.`;
+        } else if (action.game === "Hot Seat Draw") {
+          const match = firstResolution.outcome.match(/Seat (\d+) is in the hot seat\./);
+          if (!match) return { error: "The committed seat result could not be interpreted.", status: 500 as const };
+          sharedOutcome = `Seat ${match[1]} is in the hot seat.`;
+        } else if (action.game === "Color Drop") {
+          const match = firstResolution.outcome.match(/The drop landed on (RED|BLUE|YELLOW|GREEN)\./);
+          if (!match) return { error: "The committed colour result could not be interpreted.", status: 500 as const };
+          sharedOutcome = `The drop landed on ${match[1]}.`;
         }
         const resolvedAt = new Date();
         const revealedResult = `${sharedOutcome} |P1|${commitmentHash}|${serverSeed}|${nonce}|${submissions[0]?.selection ?? "PROMPT"}`;

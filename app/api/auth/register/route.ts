@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { profiles, users, wallets } from "@/lib/db/schema";
 import { hashPassword } from "@/lib/auth/password";
+import { createDemoUser, demoModeEnabled } from "@/lib/demo-store";
 
 const registerSchema = z.object({
   displayName: z.string().trim().min(1).max(48),
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
 
   const displayName = parsed.data.displayName;
   const email = parsed.data.email.toLowerCase();
-  const passwordHash = await hashPassword(parsed.data.password);
+  const passwordHash = await hashPassword(parsed.data.password);\n  if (!db && demoModeEnabled) {\n    const user = createDemoUser({ name: displayName, email, passwordHash });\n    if (!user) return NextResponse.json({ error: "An account with that email already exists." }, { status: 409 });\n    return NextResponse.json({ created: true, mode: "DEMO", persistence: "PROCESS_MEMORY" }, { status: 201, headers: { "Cache-Control": "no-store" } });\n  }\n  if (!db) return NextResponse.json({ error: "Account registration is unavailable. Configure the database or enable local demo mode." }, { status: 503 });
   const userId = randomUUID();
   const base = (email.split("@")[0] || "player").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 15) || "player";
   const username = `${base}_${userId.replaceAll("-", "").slice(0, 6)}`;

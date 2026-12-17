@@ -45,6 +45,17 @@ export async function POST(request: Request) {
     )).limit(1);
 
     if (existing) {
+      // A request ID is an idempotency key, not permission to replay a
+      // different payload. Only an exact retry may receive the prior result.
+      const requestedSelection = input.game === "Even or Odd" ? input.selection : null;
+      if (
+        existing.game !== input.game ||
+        existing.commitmentId !== input.commitmentId ||
+        existing.selection !== requestedSelection
+      ) {
+        return { error: "This request ID was already used for a different game round. Prepare a new round.", status: 409 as const };
+      }
+
       const [commitment] = existing.commitmentId ? await tx.select({
         serverSeedHash: gameRoundCommitments.serverSeedHash,
         serverSeed: gameRoundCommitments.serverSeed,

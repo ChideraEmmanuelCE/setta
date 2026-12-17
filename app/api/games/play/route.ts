@@ -19,6 +19,7 @@ export async function GET() {
   const plays = await db.select({
     id: gamePlays.id, game: gamePlays.game, selection: gamePlays.selection,
     outcome: gamePlays.outcome, points: gamePlays.points, createdAt: gamePlays.createdAt,
+    commitmentId: gamePlays.commitmentId,
   }).from(gamePlays).where(eq(gamePlays.userId, session.user.id))
     .orderBy(desc(gamePlays.createdAt)).limit(20);
   return NextResponse.json({ plays });

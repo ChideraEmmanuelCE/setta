@@ -21,6 +21,30 @@ A mobile-first social competition platform for creator battles and interactive m
 
 For production, configure the same environment variables in the hosting provider and use the production callback URL `https://YOUR_DOMAIN/api/auth/callback/google`.
 
+## No-key local demo mode
+
+Setta includes an isolated, temporary demo backend so the product can be reviewed before the owner provisions provider accounts.
+
+1. Copy `.env.example` to `.env.local`.
+2. Set `SETTA_DEMO_MODE=true`.
+3. Leave `DATABASE_URL`, Google OAuth credentials, Sportmonks and LiveKit credentials blank.
+4. Run `npm install` and `npm run dev`.
+5. Create an account using the normal email/password form, then sign in.
+
+In this mode, email/password registration, session sign-in, creator profile edits, public battle creation/discovery/invites, battle start/end, room presence, chat, reactions, synchronized mini-game rounds, commit/reveal proofs, game history, XP progression, leaderboard and the read-only zero-balance wallet are backed by an isolated in-memory store. A development banner identifies the mode in the UI.
+
+**Demo mode limitations:** data exists only in the current Node.js process and is lost when the server restarts. It is not shared across separate server instances, browser deployments or multiple preview workers. Do not enable it in production, do not use real personal data, and do not treat demo activity as persistent user accounts or a live service. The development fallback secret is intentionally non-production and must never be used for real accounts.
+
+## Provider ownership and production cutover
+
+Provider credentials belong to the account owner or organisation that will operate Setta. The repository contains integration code and environment-variable names, not the provider's private keys. Before connecting a provider, decide who owns the account, who pays its bill, who can rotate/revoke keys, and who retains access if a developer relationship ends. Add secrets only to the authorised hosting project's environment settings.
+
+- **Neon PostgreSQL:** persistent users, profiles, battles, wallet ledger, rounds and community data. Run `npm run db:push` against the intended database after reviewing migrations.
+- **Auth.js:** email/password credentials are implemented; Google OAuth activates only after the owner supplies a Google OAuth client ID and secret and registers the exact callback URL.
+- **Sportmonks:** the live football feed only displays fixtures returned by the configured provider. No sample scores are substituted when disconnected. Additional sports require separate provider coverage/integrations.
+- **LiveKit/WebRTC:** battle rooms currently support persisted room state, chat, reactions, presence and turn-based synchronized game rounds. Live audio/video is not implemented as a working peer connection yet. It requires an owner-controlled LiveKit project, server credentials, participant-token endpoint, room permissions, client SDK and production network testing. A blank key must never be represented as a connected video room.
+- **Payments and withdrawals:** remain disabled. XP is non-cash and non-transferable. No deposits, wagers, cash prizes or withdrawals are enabled.
+
 ## Backend foundation
 
 - Auth.js route handlers and Google OAuth sign-in.

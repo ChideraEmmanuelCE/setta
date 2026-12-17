@@ -75,7 +75,7 @@ export default function LandingPage() {
   return (
     <main className={"setta-app " + theme}>
       <header className="topbar">
-        <Link href="/" className="brand" aria-label="Setta home"><span className="brand-symbol">S</span><span>setta</span></Link>
+        <Link href="/" className="brand" aria-label="Setta home"><span className="brand-symbol">S</span><span>Setta</span></Link>
         <nav className={"primary-nav"+(showMobileMenu?" is-open":"")} aria-label="Main navigation">
           <button className="nav-current" onClick={() => {setShowMobileMenu(false);window.scrollTo({top:0,behavior:"smooth"})}}>Home</button>
           <button onClick={() => {setShowMobileMenu(false);document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}}>Battles</button>
@@ -163,7 +163,7 @@ export default function LandingPage() {
               <div className="creator-card-actions"><button type="button" className={c.isFollowing ? "creator-follow-button is-following" : "creator-follow-button"} onClick={() => void toggleCreatorFollow(c.username, Boolean(c.isFollowing))}>{c.isFollowing ? "Following" : "Follow creator"}</button><Link href={"/creator/"+encodeURIComponent(c.username)}>View profile <ArrowUpRight size={13}/></Link></div>
             </article>)}</div> : <div className="discovery-empty"><div><Users size={20}/></div><strong>Creator profiles will appear here.</strong><p>Set up a public profile in Setta Studio to join the discovery list.</p><Link href="/studio">Set up your profile <ArrowRight size={14}/></Link></div>}
           </section>
-          <footer className="page-footer"><Link href="/" className="brand"><span className="brand-symbol">S</span><span>setta</span></Link><span>SPORTS. GAMES. COMMUNITY.</span><div><button onClick={openApp}>About</button><button onClick={openApp}>Help</button><button onClick={openApp}>Guidelines</button></div><small>© 2026 Setta</small></footer>
+          <footer className="page-footer"><Link href="/" className="brand"><span className="brand-symbol">S</span><span>Setta</span></Link><span>SPORTS. GAMES. COMMUNITY.</span><div><button onClick={openApp}>About</button><button onClick={openApp}>Help</button><button onClick={openApp}>Guidelines</button></div><small>© 2026 Setta</small></footer>
         </section>
 
         <aside className="right-column">

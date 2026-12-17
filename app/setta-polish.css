@@ -131,3 +131,24 @@
   .mobile-get-app{height:32px;padding-inline:8px;font-size:8px}
   .game-info>span{font-size:7px}
 }
+
+
+/* The game selector is a sports-style horizontal category rail, not a tile matrix. */
+.game-tabs{display:flex!important;grid-template-columns:none!important;gap:6px!important;overflow-x:auto;overflow-y:hidden;padding:2px 1px 9px;scrollbar-width:none}
+.game-tabs::-webkit-scrollbar{display:none}
+.game-tabs>button{display:flex!important;flex:0 0 auto;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:128px;min-height:43px!important;padding:7px 10px!important;text-align:left!important;border-radius:4px!important}
+.game-tabs>button>span{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border:1px solid var(--line);border-radius:50%;background:var(--surface3);color:var(--accent);font-size:9px!important;font-weight:900}
+.game-tabs>button>b{font-size:10px!important;line-height:1.2;text-align:left}
+.game-tabs>button>small{display:none!important}
+.game-art>svg{position:relative;z-index:1;color:var(--accent)}
+.game-art:before{display:none!important}
+.hero-photo{background-image:radial-gradient(ellipse at 78% 28%,rgba(227,38,54,.22),transparent 35%),linear-gradient(120deg,#15171b,#222329 55%,#17181c)!important}
+.battle-photo{background-image:radial-gradient(ellipse at 70% 35%,rgba(227,38,54,.22),transparent 40%),linear-gradient(135deg,#25262b,#15161a)!important}
+.welcome-spin-banner{display:flex;align-items:center;gap:12px;margin:0 0 20px;padding:13px 15px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface));}
+.welcome-spin-banner strong{flex:0 0 auto;color:var(--text);font-size:12px}
+.welcome-spin-banner span{color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:760px){
+  .game-tabs>button{min-width:116px;min-height:42px!important;padding:6px 8px!important}
+  .game-tabs>button>b{font-size:9px!important}
+  .welcome-spin-banner{align-items:flex-start;flex-direction:column;gap:3px}
+}

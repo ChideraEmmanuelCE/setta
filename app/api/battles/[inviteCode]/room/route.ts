@@ -158,7 +158,7 @@ export async function GET(_request: Request, { params }: Context) {
     .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(40);
   const fairnessHistory = resolvedSessions.map((resolved) => {
-    const proof = resolved.resultText?.match(/\\s\\|P1\\|([a-f0-9]{64})\\|([a-f0-9]{64})\\|(\\d+)$/i);
+    const proof = resolved.resultText?.match(/\s\|P1\|([a-f0-9]{64})\|([a-f0-9]{64})\|(\d+)$/i);
     return {
       roundNumber: resolved.roundNumber,
       game: resolved.game,

@@ -154,7 +154,8 @@ export function runDemoBattleAction(code:string,userId:string,action:{action:str
     if(round.submissions.has(userId))return {error:"Your selection for this round is already locked.",status:409 as const};
     round.submissions.set(userId,selection);
     if(round.submissions.size<battle.participants.length)return {waiting:true,roundNumber:round.roundNumber,submittedCount:round.submissions.size,participantCount:battle.participants.length};
-    const first=resolveCommittedRound({game:action.game as never,selection:choices.includes([...round.submissions.values()][0]??"")?[...round.submissions.values()][0]:undefined,serverSeed:round.serverSeed,clientSeed:round.clientSeed,nonce:round.nonce});
+    const firstSelection=[...round.submissions.values()][0];
+    const first=resolveCommittedRound({game:action.game as never,selection:typeof firstSelection==="string"&&choices.includes(firstSelection)?firstSelection:undefined,serverSeed:round.serverSeed,clientSeed:round.clientSeed,nonce:round.nonce});
     let shared=first.outcome;
     if(action.game==="Even or Odd"){const m=first.outcome.match(/The number was (\d+) \((EVEN|ODD)\)/);if(m)shared=`The shared number is ${m[1]} (${m[2]}).`;}
     else if(action.game==="Coin Flip"){const m=first.outcome.match(/The coin landed on (HEADS|TAILS)\./);if(m)shared=`The coin landed on ${m[1]}.`;}

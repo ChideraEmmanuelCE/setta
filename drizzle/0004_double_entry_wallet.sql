@@ -26,6 +26,20 @@ CREATE TABLE IF NOT EXISTS "wallet_ledger_entries" (
   "created_at" timestamptz NOT NULL DEFAULT now()
 );
 
+
+DO $
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'wallet_ledger_direction_check') THEN
+    ALTER TABLE "wallet_ledger_entries" ADD CONSTRAINT "wallet_ledger_direction_check" CHECK ("direction" IN ('DEBIT', 'CREDIT'));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'wallet_ledger_amount_positive_check') THEN
+    ALTER TABLE "wallet_ledger_entries" ADD CONSTRAINT "wallet_ledger_amount_positive_check" CHECK ("amount" > 0);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'wallet_ledger_balance_type_check') THEN
+    ALTER TABLE "wallet_ledger_entries" ADD CONSTRAINT "wallet_ledger_balance_type_check" CHECK ("balance_type" IN ('PLAYABLE_TOKENS', 'WITHDRAWABLE'));
+  END IF;
+END $;
+
 CREATE INDEX IF NOT EXISTS "wallet_ledger_user_created_idx"
   ON "wallet_ledger_entries" ("user_id", "created_at" DESC);
 CREATE INDEX IF NOT EXISTS "wallet_ledger_transaction_idx"

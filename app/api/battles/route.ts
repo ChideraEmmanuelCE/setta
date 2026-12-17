@@ -45,11 +45,11 @@ export async function GET() {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to create a battle." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
 
   const parsed = createBattleSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid battle details.", issues: parsed.error.flatten() }, { status: 400 });
   if (!db && demoModeEnabled) { const battle=createDemoBattle({hostId:session.user.id,...parsed.data}); return battle?NextResponse.json({battle,mode:"DEMO"},{status:201}):NextResponse.json({error:"Demo account not found."},{status:404}); }
+  if (!db) return NextResponse.json({error:"Database is not configured."},{status:503});
 
   const inviteCode = crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase();
   const battle = await db.transaction(async (tx) => {

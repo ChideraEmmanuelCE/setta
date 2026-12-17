@@ -219,15 +219,14 @@ export async function POST(request: Request, { params }: Context) {
         await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: expiredAt }).where(eq(battleRoundSessions.id, existingRound.id));
         await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + existingRound.roundNumber + " expired before all players submitted." });
       } else if (existingRound) {
-        let commitment = existingRound.resultText?.match(/^COMMIT\|([a-f0-9]{64})\|/i);
-        if (!commitment) {
+        let commitmentHash = existingRound.resultText?.match(/^COMMIT\|([a-f0-9]{64})\|/i)?.[1] ?? null;
+        if (!commitmentHash) {
           const serverSeed = randomBytes(32).toString("hex");
-          const commitmentHash = hashServerSeed(serverSeed);
+          commitmentHash = hashServerSeed(serverSeed);
           const encryptedSeed = encryptServerSeed(serverSeed);
           await tx.update(battleRoundSessions).set({ resultText: `COMMIT|${commitmentHash}|${encryptedSeed}` }).where(eq(battleRoundSessions.id, existingRound.id));
-          commitment = [`COMMIT|${commitmentHash}|${encryptedSeed}`, commitmentHash] as RegExpMatchArray;
         }
-        return { prepared: true, roundNumber: existingRound.roundNumber, commitmentHash: commitment[1] };
+        return { prepared: true, roundNumber: existingRound.roundNumber, commitmentHash };
       }
       const [last] = await tx.select({ value: count() }).from(battleRoundSessions).where(eq(battleRoundSessions.battleId, battle.id));
       const serverSeed = randomBytes(32).toString("hex");

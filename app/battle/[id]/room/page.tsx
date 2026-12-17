@@ -37,6 +37,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   const [gamePlaying,setGamePlaying] = useState(false);
   const [gameResult,setGameResult] = useState<RoomRound|null>(null);
   const [connectionState,setConnectionState] = useState<"CONNECTING"|"CONNECTED"|"RECONNECTING"|"OFFLINE">("CONNECTING");
+  const [proofStatus,setProofStatus] = useState<"idle"|"checking"|"verified"|"invalid">("idle");
   const pollInFlight = useRef(false);
   const isHost = !!session?.user?.id && !!room?.isHost;
   const isParticipant = !!session?.user?.id && !!room?.isParticipant;
@@ -139,6 +140,56 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   const startedAt=room?.battle.startsAt?new Date(room.battle.startsAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Not started";
   const remainingSeconds=room?.battle.startsAt&&clockNow?Math.max(0,Math.ceil((new Date(room.battle.startsAt).getTime()+room.battle.durationMinutes*60_000-clockNow)/1000)):null;
   const remainingTime=remainingSeconds===null?"--:--":`${String(Math.floor(remainingSeconds/60)).padStart(2,"0")}:${String(remainingSeconds%60).padStart(2,"0")}`;
+  const verifyFairnessProof = async () => {
+    const latest = room?.latestResolvedRound;
+    const proof = latest?.fairnessProof;
+    if (!latest || !proof || !globalThis.crypto?.subtle) {
+      setProofStatus("invalid");
+      return;
+    }
+    setProofStatus("checking");
+    try {
+      const encoder = new TextEncoder();
+      const seedBytes = encoder.encode(proof.serverSeed);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", seedBytes);
+      const hash = Array.from(new Uint8Array(hashBuffer), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      if (hash !== proof.serverSeedHash) throw new Error("Seed commitment mismatch");
+      const ranges = { "Even or Odd": 100, "Lucky Spin": 5, "Spin the Bottle": 8 };
+      const range = ranges[latest.game as keyof typeof ranges];
+      if (!range) throw new Error("Unknown game");
+      const key = await crypto.subtle.importKey("raw", seedBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const space = 2 ** 32;
+      const limit = space - (space % range);
+      let index = -1;
+      for (let counter = 0; counter < 128; counter++) {
+        const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(`${proof.clientSeed}:${proof.nonce}:${latest.game}:${counter}`)));
+        const value = digest[0] * 0x1000000 + digest[1] * 0x10000 + digest[2] * 0x100 + digest[3];
+        if (value < limit) { index = value % range; break; }
+      }
+      if (index < 0) throw new Error("Unable to derive result");
+      const prompts = [
+        "Give someone in the room a genuine compliment.",
+        "Name a song that matches your mood right now.",
+        "Tell the group about a small win from this week.",
+        "Describe your dream weekend in ten seconds.",
+        "Share one skill you wish you could master instantly.",
+        "Give your best sports commentator introduction.",
+        "Name a film you think everyone should watch.",
+        "Tell a short story about an unexpected good moment.",
+      ];
+      const wheel = ["No points this time", "5 experience points", "10 experience points", "15 experience points", "25 experience points"];
+      const expected = latest.game === "Even or Odd"
+        ? (() => { const number = index + 1; return `The shared number is ${number} (${number % 2 === 0 ? "EVEN" : "ODD"}).`; })()
+        : latest.game === "Lucky Spin"
+          ? `The wheel landed on: ${wheel[index]}.`
+          : prompts[index];
+      if (latest.resultText !== expected) throw new Error("Outcome does not match committed seed");
+      setProofStatus("verified");
+    } catch {
+      setProofStatus("invalid");
+    }
+  };
+
   const latestEvents=useMemo(()=>room?.events??[],[room?.events]);
 
   if(authStatus==="unauthenticated") return <main className="battle-room-shell"><div className="battle-room-gate"><span className="battle-room-mark">S</span><p className="battle-room-kicker">SETTA BATTLE ROOM</p><h1>Sign in to enter the room.</h1><p>Battle chat and controls are available to joined participants only.</p><Link href="/sign-in" className="battle-room-primary">Sign in to continue</Link></div></main>;
@@ -167,7 +218,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
             <div className="battle-room-stage-state"><CircleDot size={14}/>{live?"The match is live. Stay in the room for updates.":room.battle.status==="COMPLETED"?"This match has ended.":room.battle.status==="CANCELLED"?"The host cancelled this battle before it started.":"The room is open and waiting for the host to start."}</div>
             <div className="battle-room-stage-footer"><span><Users size={13}/>{room.participants.length} participants</span><span><Clock3 size={13}/>{live?`Time left: ${remainingTime}`:`Started: ${startedAt}`}</span></div>
           </div>
-          {room.latestResolvedRound&&<section className="battle-room-round-result battle-room-shared-result" aria-live="polite"><div><span className="battle-room-kicker">LATEST SHARED RESULT · ROUND {room.latestResolvedRound.roundNumber}</span><b>{room.latestResolvedRound.resultText||"Round completed."}</b><small>{room.latestResolvedRound.resolvedAt?new Date(room.latestResolvedRound.resolvedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Just completed"}</small>{room.latestResolvedRound.fairnessProof&&<details className="battle-room-proof"><summary>Verify fairness</summary><div><span>SHA-256 commitment</span><code>{room.latestResolvedRound.fairnessProof.serverSeedHash}</code><span>Revealed server seed</span><code>{room.latestResolvedRound.fairnessProof.serverSeed}</code><span>Client seed</span><code>{room.latestResolvedRound.fairnessProof.clientSeed}</code><span>Nonce</span><code>{room.latestResolvedRound.fairnessProof.nonce}</code><span>Algorithm</span><code>{room.latestResolvedRound.fairnessProof.algorithm}</code></div></details>}</div><strong>ROOM RESULT</strong></section>}
+          {room.latestResolvedRound&&<section className="battle-room-round-result battle-room-shared-result" aria-live="polite"><div><span className="battle-room-kicker">LATEST SHARED RESULT · ROUND {room.latestResolvedRound.roundNumber}</span><b>{room.latestResolvedRound.resultText||"Round completed."}</b><small>{room.latestResolvedRound.resolvedAt?new Date(room.latestResolvedRound.resolvedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Just completed"}</small>{room.latestResolvedRound.fairnessProof&&<details className="battle-room-proof"><summary>Verify fairness</summary><div><span>SHA-256 commitment</span><code>{room.latestResolvedRound.fairnessProof.serverSeedHash}</code><span>Revealed server seed</span><code>{room.latestResolvedRound.fairnessProof.serverSeed}</code><span>Client seed</span><code>{room.latestResolvedRound.fairnessProof.clientSeed}</code><span>Nonce</span><code>{room.latestResolvedRound.fairnessProof.nonce}</code><span>Algorithm</span><code>{room.latestResolvedRound.fairnessProof.algorithm}</code><button type="button" className="battle-room-proof-check" onClick={()=>void verifyFairnessProof()} disabled={proofStatus==="checking"}>{proofStatus==="checking"?"Checking…":proofStatus==="verified"?"Verified":proofStatus==="invalid"?"Verification failed":"Verify result"}</button>{proofStatus==="verified"&&<small className="battle-room-proof-valid">Seed and outcome independently verified in this browser.</small>}{proofStatus==="invalid"&&<small className="battle-room-proof-invalid">The commitment or derived outcome did not match.</small>}</div></details>}</div><strong>ROOM RESULT</strong></section>}
           <section className="battle-room-game"><div className="battle-room-section-head"><h2>Play this round</h2><span>{room.battle.game}</span></div><p>{room.battle.game==="Even or Odd"?"Choose even or odd. The shared number is revealed after every player submits.":room.battle.game==="Lucky Spin"?"Everyone joins the same spin. The server reveals one shared wheel result after all players are ready.":"Everyone joins the same prompt round. One prompt is revealed for the whole room after all players are ready."}</p>{room.battle.game==="Even or Odd"&&<div className="battle-room-game-choice"><button className={gameChoice==="EVEN"?"selected":""} onClick={()=>setGameChoice("EVEN")} disabled={!live||!isParticipant||gamePlaying}>EVEN</button><button className={gameChoice==="ODD"?"selected":""} onClick={()=>setGameChoice("ODD")} disabled={!live||!isParticipant||gamePlaying}>ODD</button></div>}{room.battle.game==="Lucky Spin"&&<div className="battle-room-game-note">One server-selected wheel result is shared by every participant in the round. Points are identical for all players.</div>}{room.battle.game==="Spin the Bottle"&&<div className="battle-room-game-note">One friendly prompt is revealed to the entire room after every participant submits.</div>}<button className="battle-room-primary battle-room-play" onClick={()=>void playBattleRound()} disabled={!live||!isParticipant||gamePlaying||!!room.activeRound?.hasSubmitted}>{gamePlaying?"Submitting…":room.activeRound?.hasSubmitted?"Submission saved":room.battle.game==="Lucky Spin"?"Join spin":room.battle.game==="Spin the Bottle"?"Join prompt":"Submit pick"}</button>{room.activeRound&&<div className="battle-room-round-wait"><div><b>ROUND {room.activeRound.roundNumber} IN PROGRESS</b><span>{room.activeRound.submittedCount} OF {room.activeRound.participantCount} PLAYERS READY</span></div><div className="battle-room-round-progress"><i style={{width:`${Math.min(100,room.activeRound.submittedCount/Math.max(1,room.activeRound.participantCount)*100)}%`}}/></div><p>{room.activeRound.hasSubmitted?"Your submission is locked. Waiting for the remaining players.":room.battle.game==="Even or Odd"?"Choose your answer and submit it. The round expires after 30 seconds if anyone is missing.":"Submit when you are ready. The shared result appears once everyone has joined the round."}</p>{room.activeRound.commitmentHash&&<div className="battle-room-active-commitment"><span>ROUND COMMITMENT · SHA-256</span><code>{room.activeRound.commitmentHash}</code></div>}</div>}{gameResult&&<div className="battle-room-round-result"><b>{gameResult.outcome}</b><strong>+{gameResult.points} PTS</strong></div>}</section>
           {room.matchSummary&&<section className="battle-room-match-summary" aria-live="polite"><div className="battle-room-match-summary-top"><span className="battle-room-kicker">MATCH COMPLETE</span><span>{room.matchSummary.roundsPlayed} ROUNDS PLAYED</span></div><h2>{!room.matchSummary.hasWinner?"No winner this match":room.matchSummary.isTie?"Match tied":room.matchSummary.winnerNames.length===1?room.matchSummary.winnerNames[0]+" wins":"Shared victory"}</h2><p>{!room.matchSummary.hasWinner?"No points were recorded before the match ended.":room.matchSummary.isTie?room.matchSummary.winnerNames.join(" and ")+" finished level on points.":room.matchSummary.winnerNames.join(", ")+" finished top of the scoreboard."}</p><div className="battle-room-match-summary-score"><strong>{room.matchSummary.winningScore}</strong><span>FINAL POINTS</span></div><small>{room.matchSummary.endedAt?"Ended "+new Date(room.matchSummary.endedAt).toLocaleString():"Match ended"}</small><div className="battle-room-summary-actions"><Link href={`/match/${encodeURIComponent(id)}`} className="battle-room-share-result">Share final result <Share2 size={14}/></Link></div></section>}
           <section className="battle-room-scoreboard"><div className="battle-room-section-head"><h2>Live scoreboard</h2><span>SERVER VERIFIED</span></div>{room.scores.map((score,index)=><div className="battle-room-score-row" key={score.username||index}><span>{score.username?<Link href={`/creator/${encodeURIComponent(score.username)}`} className="battle-room-profile-link">{score.displayName||"Setta player"}</Link>:score.displayName||"Setta player"}<small>{room.battle.format==="Open challenge"?"PLAYER":`SIDE ${score.side}`}</small></span><b>{score.points} <small>PTS</small></b></div>)}</section>

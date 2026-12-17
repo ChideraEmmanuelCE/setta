@@ -20,13 +20,18 @@ export type DemoResolvedBattleRound = {roundNumber:number;game:string;resultText
 export type DemoCommitment = {id:string;requestId:string;userId:string;game:string;serverSeed:string;serverSeedHash:string;clientSeed:string;nonce:number;expiresAt:Date;consumedAt:Date|null};
 export type DemoPlay = {id:string;requestId:string;commitmentId:string;userId:string;game:string;selection:string|null;outcome:string;points:number;createdAt:Date;fairness:{serverSeedHash:string;serverSeed:string;clientSeed:string;nonce:number;digest:string}};
 
+type DemoDraft = {id:string;creatorId:string;title:string;body:string;status:string;createdAt:Date;updatedAt:Date};
+type DemoAnnouncement = {id:string;creatorId:string;title:string;body:string;recipientCount:number;createdAt:Date};
+type DemoPost = {id:string;authorId:string;body:string;createdAt:Date};
 type DemoState = {
+  drafts:Map<string,DemoDraft[]>; announcements:Map<string,DemoAnnouncement[]>; posts:DemoPost[];
   users:Map<string,DemoUser>; emailToId:Map<string,string>; profiles:Map<string,DemoProfile>;
   battles:Map<string,DemoBattle>; commitments:Map<string,DemoCommitment>;
   commitmentByRequest:Map<string,string>; plays:Map<string,DemoPlay>;
 };
 const root = globalThis as typeof globalThis & { __settaDemoState?:DemoState };
 const state:DemoState = root.__settaDemoState ??= {
+  drafts:new Map(), announcements:new Map(), posts:[],
   users:new Map(), emailToId:new Map(), profiles:new Map(), battles:new Map(),
   commitments:new Map(), commitmentByRequest:new Map(), plays:new Map(),
 };

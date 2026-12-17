@@ -12,7 +12,7 @@ type SportmonksFixture = {
   scores?: { data?: SportmonksScore[] } | SportmonksScore[];
   state?: { name?: string; short_name?: string };
   league?: { name?: string };
-  time?: { elapsed?: number };
+  periods?: { data?: { minutes?: number; seconds?: number; ticking?: boolean; time_added?: number | null }[] } | { minutes?: number; seconds?: number; ticking?: boolean; time_added?: number | null }[];
 };
 
 function rows<T>(value: { data?: T[] } | T[] | undefined): T[] {
@@ -32,9 +32,9 @@ export async function GET() {
   }
 
   try {
-    const url = new URL("https://api.sportmonks.com/v3/football/livescores");
+    const url = new URL("https://api.sportmonks.com/v3/football/livescores/inplay");
     url.searchParams.set("api_token", token);
-    url.searchParams.set("include", "participants;scores;state;league;time");
+    url.searchParams.set("include", "participants;scores;state;league;periods");
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
       next: { revalidate: 20 },
@@ -70,7 +70,7 @@ export async function GET() {
         awayScore: currentScore(away),
         league: fixture.league?.name ?? "Football",
         status: fixture.state?.short_name ?? fixture.state?.name ?? "LIVE",
-        minute: fixture.time?.elapsed ?? null,
+        minute: activePeriod?.minutes ?? null,
         startingAt: fixture.starting_at ?? null,
       };
     }).filter((fixture) => fixture.id && fixture.home && fixture.away);

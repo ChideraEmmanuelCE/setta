@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gameRoundCommitments } from "@/lib/db/schema";
 import { encryptServerSeed, launchGames } from "@/lib/games/fairness";
+import { createDemoCommitment, demoModeEnabled } from "@/lib/demo-store";
 
 const commitSchema = z.object({
   game: z.enum(launchGames),

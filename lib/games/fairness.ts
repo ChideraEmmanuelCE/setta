@@ -5,7 +5,7 @@ export const launchGames = [
   "Safe Tiles", "Target Dice", "Hot Seat Draw", "Color Drop",
 ] as const;
 export type LaunchGame = typeof launchGames[number];
-export type GameSelection = "EVEN" | "ODD" | "HIGH" | "LOW" | "BOX_1" | "BOX_2" | "BOX_3" | "BOX_4" | "BOX_5" | "TILE_1" | "TILE_2" | "TILE_3" | "TILE_4" | "TILE_5" | "TILE_6" | "TILE_7" | "TILE_8" | "TILE_9" | "DICE_2" | "DICE_3" | "DICE_4" | "DICE_5" | "DICE_6" | "DICE_7" | "DICE_8" | "DICE_9" | "DICE_10" | "DICE_11" | "DICE_12" | "SEAT_1" | "SEAT_2" | "SEAT_3" | "SEAT_4" | "SEAT_5" | "SEAT_6" | "SEAT_7" | "SEAT_8" | "RED" | "BLUE" | "YELLOW" | "GREEN";
+export type GameSelection = "EVEN" | "ODD" | "HEADS" | "TAILS" | "HIGH" | "LOW" | "BOX_1" | "BOX_2" | "BOX_3" | "BOX_4" | "BOX_5" | "TILE_1" | "TILE_2" | "TILE_3" | "TILE_4" | "TILE_5" | "TILE_6" | "TILE_7" | "TILE_8" | "TILE_9" | "DICE_2" | "DICE_3" | "DICE_4" | "DICE_5" | "DICE_6" | "DICE_7" | "DICE_8" | "DICE_9" | "DICE_10" | "DICE_11" | "DICE_12" | "SEAT_1" | "SEAT_2" | "SEAT_3" | "SEAT_4" | "SEAT_5" | "SEAT_6" | "SEAT_7" | "SEAT_8" | "RED" | "BLUE" | "YELLOW" | "GREEN";
 
 const socialPrompts = [
   "Give someone in the room a genuine compliment.",

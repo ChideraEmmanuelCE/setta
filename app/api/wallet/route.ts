@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { walletLedgerEntries, wallets } from "@/lib/db/schema";
@@ -16,6 +16,24 @@ export async function GET() {
     currency: wallets.currency,
     updatedAt: wallets.updatedAt,
   }).from(wallets).where(eq(wallets.userId, session.user.id)).limit(1);
+
+  const ledgerTotals = await db.select({
+    balanceType: walletLedgerEntries.balanceType,
+    currency: walletLedgerEntries.currency,
+    net: sql<number>`coalesce(sum(case when ${walletLedgerEntries.direction} = 'CREDIT' then ${walletLedgerEntries.amount} else -${walletLedgerEntries.amount} end), 0)`,
+  }).from(walletLedgerEntries)
+    .where(eq(walletLedgerEntries.userId, session.user.id))
+    .groupBy(walletLedgerEntries.balanceType, walletLedgerEntries.currency);
+  const tokenTotals = ledgerTotals.filter((item) => item.balanceType === "PLAYABLE_TOKENS");
+  const expectedTokens = tokenTotals.reduce((total, item) => total + Number(item.net), 0);
+  const expectedEarnings = Number(ledgerTotals.find((item) => item.balanceType === "WITHDRAWABLE" && item.currency === (wallet?.currency ?? "NGN"))?.net ?? 0);
+  const walletCurrency = wallet?.currency ?? "NGN";
+  const tokenCurrencyMismatch = tokenTotals.some((item) => item.currency !== walletCurrency);
+  const reconciliationMatches = Number.isSafeInteger(expectedTokens)
+    && Number.isSafeInteger(expectedEarnings)
+    && expectedTokens === (wallet?.playableTokenBalance ?? 0)
+    && expectedEarnings === (wallet?.withdrawableBalanceMinor ?? 0)
+    && !tokenCurrencyMismatch;
 
   const entries = await db.select({
     id: walletLedgerEntries.id,
@@ -37,6 +55,11 @@ export async function GET() {
       updatedAt: wallet?.updatedAt ?? null,
     },
     entries,
+    reconciliation: {
+      status: reconciliationMatches ? "MATCH" : "MISMATCH",
+      ledgerPlayableTokens: expectedTokens,
+      ledgerCreatorEarningsMinor: expectedEarnings,
+    },
     fundingEnabled: false,
     withdrawalsEnabled: false,
   }, { headers: { "Cache-Control": "no-store" } });

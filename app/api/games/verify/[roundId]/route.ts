@@ -49,6 +49,7 @@ export async function GET(_request: Request, { params }: Context) {
     proof: {
       roundId: row.id,
       game: row.game,
+      selection: row.selection,
       serverSeedHash: row.serverSeedHash,
       serverSeed: revealedServerSeed,
       clientSeed: row.clientSeed,

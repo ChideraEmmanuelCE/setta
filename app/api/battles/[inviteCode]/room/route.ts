@@ -172,10 +172,37 @@ export async function POST(request: Request, { params }: Context) {
       if (action.game === "Even or Odd" || action.game === "Lucky Spin" || action.game === "Spin the Bottle") {
         if (action.game === "Even or Odd" && !action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
         const submittedSelection = action.game === "Even or Odd" ? action.selection! : action.game === "Lucky Spin" ? "SPIN" : "PROMPT";
-        const [replayedSubmission] = await tx.select({ roundNumber: battleRoundSessions.roundNumber, status: battleRoundSessions.status, resultNumber: battleRoundSessions.resultNumber, resultText: battleRoundSessions.resultText })
-          .from(battleRoundSubmissions).innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
-          .where(and(eq(battleRoundSubmissions.requestId, action.requestId), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
-        if (replayedSubmission) return { waiting: replayedSubmission.status === "OPEN", replayed: true, cancelled: replayedSubmission.status === "CANCELLED", roundNumber: replayedSubmission.roundNumber, resultNumber: replayedSubmission.resultNumber, outcome: replayedSubmission.resultText };
+        const [replayedSubmission] = await tx.select({
+          battleId: battleRoundSessions.battleId,
+          game: battleRoundSessions.game,
+          selection: battleRoundSubmissions.selection,
+          roundNumber: battleRoundSessions.roundNumber,
+          status: battleRoundSessions.status,
+          resultNumber: battleRoundSessions.resultNumber,
+          resultText: battleRoundSessions.resultText,
+        })
+          .from(battleRoundSubmissions)
+          .innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
+          .where(and(
+            eq(battleRoundSubmissions.requestId, action.requestId),
+            eq(battleRoundSubmissions.userId, session.user.id),
+          )).limit(1);
+        if (replayedSubmission) {
+          const sameRequest = replayedSubmission.battleId === battle.id
+            && replayedSubmission.game === action.game
+            && replayedSubmission.selection === submittedSelection;
+          if (!sameRequest) {
+            return { error: "This request ID was already used for a different round submission. Start a new round request.", status: 409 as const };
+          }
+          return {
+            waiting: replayedSubmission.status === "OPEN",
+            replayed: true,
+            cancelled: replayedSubmission.status === "CANCELLED",
+            roundNumber: replayedSubmission.roundNumber,
+            resultNumber: replayedSubmission.resultNumber,
+            outcome: replayedSubmission.resultText,
+          };
+        }
         const [recentRounds] = await tx.select({ value: count() }).from(battleRounds)
           .where(and(eq(battleRounds.battleId, battle.id), eq(battleRounds.userId, session.user.id), gte(battleRounds.createdAt, new Date(Date.now() - 60_000))));
         if (recentRounds.value >= 20) return { error: "You have played several rounds. Take a short break.", status: 429 as const };

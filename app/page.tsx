@@ -88,7 +88,7 @@ export default function LandingPage() {
           <button onClick={() => document.getElementById("creators")?.scrollIntoView({behavior:"smooth"})}><Users size={16}/>Players & creators</button>
           <div className="side-rule"/>
           <div className="side-label">YOUR SETTA</div>
-          <button onClick={() => window.location.assign("/wallet")}><Activity size={16}/>My activity</button>
+          <button onClick={() => window.location.assign("/games")}><Activity size={16}/>My activity</button>
           <button onClick={() => window.location.assign("/community")}><Compass size={16}/>Following & community</button>
           <div className="side-download">
             <div className="side-download-title">The game starts in your browser.</div>

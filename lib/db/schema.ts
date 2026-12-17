@@ -54,6 +54,7 @@ export const battles = pgTable("battles", {
   hostId: text("host_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   title: varchar("title", { length: 72 }).notNull(),
   game: varchar("game", { length: 32 }).notNull(),
+  category: varchar("category", { length: 32 }).notNull().default("Community"),
   format: varchar("format", { length: 24 }).notNull().default("1 vs 1"),
   visibility: varchar("visibility", { length: 16 }).notNull().default("PUBLIC"),
   durationMinutes: integer("duration_minutes").notNull().default(5),

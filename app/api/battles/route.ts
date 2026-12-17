@@ -3,7 +3,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { battleParticipants, battles, profiles } from "@/lib/db/schema";
-import { desc, eq, sql } from "drizzle-orm";
+import { count, desc, eq, sql } from "drizzle-orm";
 
 const createBattleSchema = z.object({
   title: z.string().trim().min(3).max(72),
@@ -23,8 +23,17 @@ export async function GET() {
     status: battles.status,
     createdAt: battles.createdAt,
     hostName: sql<string>`CASE WHEN ${profiles.isPublic} THEN ${profiles.displayName} ELSE 'Setta creator' END`,
-  }).from(battles).leftJoin(profiles, eq(battles.hostId, profiles.userId)).where(eq(battles.status, "OPEN")).orderBy(desc(battles.createdAt)).limit(50);
-  return NextResponse.json({ battles: rows });
+    participantCount: count(battleParticipants.userId),
+  }).from(battles)
+    .leftJoin(profiles, eq(battles.hostId, profiles.userId))
+    .leftJoin(battleParticipants, eq(battleParticipants.battleId, battles.id))
+    .where(eq(battles.status, "OPEN"))
+    .groupBy(battles.id, profiles.displayName, profiles.isPublic)
+    .orderBy(desc(battles.createdAt)).limit(50);
+  return NextResponse.json({ battles: rows.map((battle) => ({
+    ...battle,
+    capacity: battle.format === "2 vs 2" ? 4 : battle.format === "Open challenge" ? 20 : 2,
+  })) });
 }
 
 export async function POST(request: Request) {

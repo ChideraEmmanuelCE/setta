@@ -3,11 +3,12 @@ import { desc, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { walletLedgerEntries, wallets } from "@/lib/db/schema";
+import { demoModeEnabled } from "@/lib/demo-store";
 
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+  if (!db && demoModeEnabled) return NextResponse.json({balance:0,wallet:{playableTokenBalance:0,withdrawableBalanceMinor:0,currency:"NGN",updatedAt:null},entries:[],reconciliation:{status:"MATCH",ledgerPlayableTokens:0,ledgerCreatorEarningsMinor:0},fundingEnabled:false,withdrawalsEnabled:false,mode:"DEMO"});\n  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
 
   const [wallet] = await db.select({
     legacyBalance: wallets.balance,

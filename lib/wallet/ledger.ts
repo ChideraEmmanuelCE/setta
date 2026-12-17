@@ -1,0 +1,98 @@
+import { and, eq, gte, sql } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { walletLedgerEntries, walletTransactions, wallets } from "@/lib/db/schema";
+
+export type WalletBalanceType = "PLAYABLE_TOKENS" | "WITHDRAWABLE";
+export type LedgerDirection = "DEBIT" | "CREDIT";
+export type WalletLedgerInput = {
+  userId: string | null;
+  accountCode: string;
+  balanceType: WalletBalanceType;
+  direction: LedgerDirection;
+  amount: number;
+  currency: string;
+};
+export type WalletTransactionInput = {
+  idempotencyKey: string;
+  referenceType: string;
+  referenceId?: string;
+  description: string;
+  entries: WalletLedgerInput[];
+};
+
+function assertBalanced(entries: WalletLedgerInput[]) {
+  if (entries.length < 2) throw new Error("A wallet transaction requires at least two ledger entries.");
+  const totals = new Map<string, { debit: number; credit: number; count: number }>();
+  for (const entry of entries) {
+    if (!Number.isSafeInteger(entry.amount) || entry.amount <= 0) throw new Error("Ledger amounts must be positive safe integers.");
+    if (!/^[A-Z]{3}$/.test(entry.currency)) throw new Error("Ledger currency must be a three-letter code.");
+    const total = totals.get(entry.currency) ?? { debit: 0, credit: 0, count: 0 };
+    total[entry.direction === "DEBIT" ? "debit" : "credit"] += entry.amount;
+    total.count += 1;
+    totals.set(entry.currency, total);
+  }
+  for (const [currency, total] of totals) {
+    if (total.count < 2 || total.debit <= 0 || total.debit !== total.credit) {
+      throw new Error(`Ledger entries are not balanced for ${currency}.`);
+    }
+  }
+}
+
+export async function postWalletTransaction(input: WalletTransactionInput) {
+  if (!db) throw new Error("Database is not configured.");
+  if (!input.idempotencyKey || input.idempotencyKey.length > 96) throw new Error("A valid idempotency key is required.");
+  assertBalanced(input.entries);
+
+  return db.transaction(async (tx) => {
+    const [created] = await tx.insert(walletTransactions).values({
+      idempotencyKey: input.idempotencyKey,
+      referenceType: input.referenceType,
+      referenceId: input.referenceId,
+      description: input.description,
+      status: "POSTED",
+    }).onConflictDoNothing().returning();
+
+    if (!created) {
+      const [existing] = await tx.select().from(walletTransactions)
+        .where(eq(walletTransactions.idempotencyKey, input.idempotencyKey)).limit(1);
+      return { transaction: existing, replayed: true };
+    }
+
+    await tx.insert(walletLedgerEntries).values(input.entries.map((entry, index) => ({
+      transactionId: created.id,
+      userId: entry.userId,
+      accountCode: entry.accountCode,
+      balanceType: entry.balanceType,
+      direction: entry.direction,
+      amount: entry.amount,
+      currency: entry.currency,
+      idempotencyKey: `${input.idempotencyKey}:${index}`,
+    })));
+
+    const balanceDeltas = new Map<string, { userId: string; balanceType: WalletBalanceType; currency: string; delta: number }>();
+    for (const entry of input.entries) {
+      if (!entry.userId) continue;
+      const key = `${entry.userId}:${entry.balanceType}:${entry.currency}`;
+      const current = balanceDeltas.get(key) ?? { userId: entry.userId, balanceType: entry.balanceType, currency: entry.currency, delta: 0 };
+      current.delta += entry.direction === "CREDIT" ? entry.amount : -entry.amount;
+      balanceDeltas.set(key, current);
+    }
+
+    for (const change of balanceDeltas.values()) {
+      if (change.delta === 0) continue;
+      const balanceColumn = change.balanceType === "PLAYABLE_TOKENS" ? wallets.playableTokenBalance : wallets.withdrawableBalanceMinor;
+      const filters = [
+        eq(wallets.userId, change.userId),
+        ...(change.balanceType === "WITHDRAWABLE" ? [eq(wallets.currency, change.currency)] : []),
+        ...(change.delta < 0 ? [gte(balanceColumn, -change.delta)] : []),
+      ];
+      const [updated] = await tx.update(wallets).set({
+        [change.balanceType === "PLAYABLE_TOKENS" ? "playableTokenBalance" : "withdrawableBalanceMinor"]: sql`${balanceColumn} + ${change.delta}`,
+        updatedAt: new Date(),
+      }).where(and(...filters)).returning({ userId: wallets.userId });
+      if (!updated) throw new Error("Wallet balance is missing, currency does not match, or the debit exceeds the available balance.");
+    }
+
+    return { transaction: created, replayed: false };
+  });
+}

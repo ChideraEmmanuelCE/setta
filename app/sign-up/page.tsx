@@ -7,7 +7,7 @@ export default async function SignUpPage(){
   const session=await auth();
   if(session?.user)redirect("/battles");
   return <main className="auth-shell">
-    <header className="auth-nav"><Link href="/" className="public-match-brand"><span>S</span> setta.</Link><span>CREATE ACCOUNT</span></header>
+    <header className="auth-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><span>CREATE ACCOUNT</span></header>
     <section className="auth-main">
       <div className="auth-kicker">JOIN THE COMMUNITY</div>
       <h1>Your game.<br/><em>Your people.</em></h1>

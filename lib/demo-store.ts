@@ -211,3 +211,5 @@ export function setDemoPostReaction(postId:string,userId:string,active:boolean){
 export function getDemoPostReaction(postId:string,userId:string){const set=state.reactions.get(postId)??new Set<string>();return {isReacted:set.has(userId),reactionCount:set.size};}
 export function listDemoComments(postId:string){return (state.comments.get(postId)??[]).sort((a,b)=>a.createdAt.getTime()-b.createdAt.getTime()).map(comment=>({...comment,displayName:getDemoProfile(comment.authorId)?.displayName??"Setta player"}));}
 export function createDemoComment(postId:string,authorId:string,body:string){const comment:DemoComment={id:randomUUID(),authorId,body,createdAt:new Date()};const comments=state.comments.get(postId)??[];comments.push(comment);state.comments.set(postId,comments);return {...comment,displayName:getDemoProfile(authorId)?.displayName??"Setta player"};}
+
+export function getDemoPlayById(id:string){return [...state.plays.values()].find(play=>play.id===id)??null;}

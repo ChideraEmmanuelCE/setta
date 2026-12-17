@@ -20,6 +20,7 @@ export async function POST(request: Request) {
   const parsed = commitSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Choose a valid launch game." }, { status: 400 });
   if (!db && demoModeEnabled) { const commitment=createDemoCommitment({userId:session.user.id,game:parsed.data.game,requestId:parsed.data.requestId??randomUUID(),clientSeed:parsed.data.clientSeed??randomBytes(16).toString("hex")}); if(!commitment)return NextResponse.json({error:"That round request has already been used. Prepare a new round."},{status:409}); const {serverSeed:_serverSeed,...publicCommitment}=commitment; void _serverSeed; return NextResponse.json({commitment:publicCommitment,mode:"DEMO"},{status:201}); }
+  if (!db) return NextResponse.json({error:"Database is not configured. Enable local demo mode to preview games."},{status:503});
 
   const [recent] = await db.select({ total: count() }).from(gameRoundCommitments)
     .where(and(eq(gameRoundCommitments.userId, session.user.id), gte(gameRoundCommitments.createdAt, new Date(Date.now() - 60_000))));

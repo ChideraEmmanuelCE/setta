@@ -43,6 +43,7 @@ export default function GamesPage(){
   const [selectedGame,setSelectedGame]=useState<GameName>("Even or Odd");
   const [selectedChoice,setSelectedChoice]=useState<string>("");
   const [history,setHistory]=useState<Play[]>([]);
+  const [totalXp,setTotalXp]=useState(0);
   const [result,setResult]=useState<Play|null>(null);
   const [commitment,setCommitment]=useState<Commitment|null>(null);
   const [loading,setLoading]=useState(false);
@@ -52,7 +53,7 @@ export default function GamesPage(){
 
   const loadHistory=useCallback(async()=>{
     if(status!=="authenticated"){setHistoryLoading(false);return;}
-    try{const response=await fetch("/api/games/play",{cache:"no-store"});const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Game history could not be loaded.");setHistory(Array.isArray(payload.plays)?payload.plays:[]);}
+    try{const response=await fetch("/api/games/play",{cache:"no-store"});const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Game history could not be loaded.");setHistory(Array.isArray(payload.plays)?payload.plays:[]);setTotalXp(Number(payload.totalXp)||0);}
     catch(reason){setError(reason instanceof Error?reason.message:"Game history could not be loaded.");}
     finally{setHistoryLoading(false);}
   },[status]);
@@ -75,7 +76,6 @@ export default function GamesPage(){
     finally{setLoading(false);}
   };
   const changeGame=(game:GameName)=>{setSelectedGame(game);setSelectedChoice("");setCommitment(null);setResult(null);setError("");};
-  const totalXp=history.reduce((sum,item)=>sum+item.points,0);
 
   return <main className="games-shell">
     <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></header>

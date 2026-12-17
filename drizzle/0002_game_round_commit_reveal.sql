@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS "game_round_commitments" (
   "server_seed_hash" varchar(64) NOT NULL,
   "server_seed" varchar(64) NOT NULL,
   "client_seed" varchar(64) NOT NULL,
-  "nonce" integer NOT NULL,
+  "nonce" bigint NOT NULL,
   "expires_at" timestamptz NOT NULL DEFAULT (now() + interval '5 minutes'),
   "consumed_at" timestamptz,
   "created_at" timestamptz NOT NULL DEFAULT now()

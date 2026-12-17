@@ -5,10 +5,10 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gameRoundCommitments } from "@/lib/db/schema";
-import { encryptServerSeed } from "@/lib/games/fairness";
+import { encryptServerSeed, launchGames } from "@/lib/games/fairness";
 
 const commitSchema = z.object({
-  game: z.enum(["Even or Odd", "Spin the Bottle", "Lucky Spin"]),
+  game: z.enum(launchGames),
   requestId: z.string().uuid().optional(),
   clientSeed: z.string().trim().min(1).max(64).optional(),
 });

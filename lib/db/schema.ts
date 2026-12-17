@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
-  bigint, bigint, boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar,
+  bigint, boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar,
 } from "drizzle-orm/pg-core";
 
 // Auth.js adapter tables. Keep these names and columns aligned with @auth/neon-adapter.

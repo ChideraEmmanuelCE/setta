@@ -100,6 +100,35 @@ export const walletLedgerEntries = pgTable("wallet_ledger_entries", {
   idempotencyKey: varchar("idempotency_key", { length: 128 }).notNull().unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+export const walletAccounts = pgTable("wallet_accounts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").references(() => users.id, { onDelete: "restrict" }),
+  accountType: varchar("account_type", { length: 24 }).notNull(),
+  currency: varchar("currency", { length: 8 }).notNull().default("SETTA"),
+  status: varchar("status", { length: 16 }).notNull().default("ACTIVE"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("wallet_accounts_owner_type_currency_unique").on(t.userId, t.accountType, t.currency)]);
+
+export const walletTransactions = pgTable("wallet_transactions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  idempotencyKey: varchar("idempotency_key", { length: 96 }).notNull().unique(),
+  referenceType: varchar("reference_type", { length: 32 }).notNull(),
+  referenceId: varchar("reference_id", { length: 96 }).notNull(),
+  status: varchar("status", { length: 16 }).notNull().default("POSTED"),
+  description: varchar("description", { length: 180 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const walletLedgerEntries = pgTable("wallet_ledger_entries", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  transactionId: uuid("transaction_id").notNull().references(() => walletTransactions.id, { onDelete: "restrict" }),
+  accountId: uuid("account_id").notNull().references(() => walletAccounts.id, { onDelete: "restrict" }),
+  direction: varchar("direction", { length: 8 }).notNull(),
+  amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
+  currency: varchar("currency", { length: 8 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const tokenLedger = pgTable("token_ledger", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

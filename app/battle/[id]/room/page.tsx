@@ -52,6 +52,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   const [proofStatuses,setProofStatuses] = useState<Record<number,"checking"|"verified"|"invalid">>({});
   const pollInFlight = useRef(false);
   useEffect(()=>{setProofStatuses({});},[room?.latestResolvedRound?.roundNumber]);
+  useEffect(()=>{if(room?.battle.game){const choices=battleGameChoices[room.battle.game]??[];setGameChoice(choices[0]?.value??"");}},[room?.battle.game]);
   const isHost = !!session?.user?.id && !!room?.isHost;
   const isParticipant = !!session?.user?.id && !!room?.isParticipant;
   const live = room?.battle.status === "LIVE";

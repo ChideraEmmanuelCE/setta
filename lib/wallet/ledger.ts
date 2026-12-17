@@ -28,6 +28,9 @@ function assertBalanced(entries: WalletLedgerInput[]) {
     if (!/^[A-Z]{3}$/.test(entry.currency)) throw new Error("Ledger currency must be a three-letter code.");
     const total = totals.get(entry.currency) ?? { debit: 0, credit: 0, count: 0 };
     total[entry.direction === "DEBIT" ? "debit" : "credit"] += entry.amount;
+    if (!Number.isSafeInteger(total.debit) || !Number.isSafeInteger(total.credit)) {
+      throw new Error("Ledger totals exceed the supported safe-integer range.");
+    }
     total.count += 1;
     totals.set(entry.currency, total);
   }
@@ -93,6 +96,7 @@ export async function postWalletTransaction(input: WalletTransactionInput) {
       const key = `${entry.userId}:${entry.balanceType}:${entry.currency}`;
       const current = balanceDeltas.get(key) ?? { userId: entry.userId, balanceType: entry.balanceType, currency: entry.currency, delta: 0 };
       current.delta += entry.direction === "CREDIT" ? entry.amount : -entry.amount;
+      if (!Number.isSafeInteger(current.delta)) throw new Error("Wallet balance change exceeds the supported safe-integer range.");
       balanceDeltas.set(key, current);
     }
 

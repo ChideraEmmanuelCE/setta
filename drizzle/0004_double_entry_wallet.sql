@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS "wallet_ledger_entries" (
   "transaction_id" uuid NOT NULL REFERENCES "wallet_transactions"("id") ON DELETE RESTRICT,
   "user_id" text REFERENCES "users"("id") ON DELETE RESTRICT,
   "account_code" varchar(32) NOT NULL,
-  "balance_type" varchar(24) NOT NULL,
+  "balance_type" varchar(24) NOT NULL CHECK ("balance_type" IN ('PLAYABLE_TOKENS', 'WITHDRAWABLE')),
   "direction" varchar(6) NOT NULL CHECK ("direction" IN ('DEBIT', 'CREDIT')),
   "amount" bigint NOT NULL CHECK ("amount" > 0),
   "currency" varchar(3) NOT NULL,
@@ -66,6 +66,11 @@ END;
 $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS "wallet_ledger_balanced" ON "wallet_ledger_entries";
+
+DROP TRIGGER IF EXISTS "wallet_transactions_immutable" ON "wallet_transactions";
+CREATE TRIGGER "wallet_transactions_immutable"
+  BEFORE UPDATE OR DELETE ON "wallet_transactions"
+  FOR EACH ROW EXECUTE FUNCTION setta_reject_wallet_ledger_mutation();
 CREATE CONSTRAINT TRIGGER "wallet_ledger_balanced"
   AFTER INSERT ON "wallet_ledger_entries"
   DEFERRABLE INITIALLY DEFERRED

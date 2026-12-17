@@ -636,3 +636,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   .creator-card-actions { gap: 6px; }
   .creator-follow-button { padding: 0 9px; font-size: 10px; }
 }
+
+.game-odds{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 16px;padding:9px 10px;border:1px solid var(--line);background:var(--surface)}
+.game-odds>span{color:var(--muted);font-size:7px;font-weight:900;letter-spacing:.8px}
+.game-odds>strong{color:var(--accent);font-size:8px;font-weight:900;text-align:right}

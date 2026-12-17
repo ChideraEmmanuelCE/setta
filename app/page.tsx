@@ -23,6 +23,7 @@ type BattlePreview = {
   inviteCode: string;
   title: string;
   game: string;
+  category: string;
   format: string;
   status: string;
   createdAt: string;
@@ -117,7 +118,7 @@ export default function LandingPage() {
             <div className="section-heading"><div><div className="eyebrow">FIND YOUR NEXT MATCHUP</div><h2>Open battles</h2><p className="creator-section-intro">Join a community challenge or create one with your own rules.</p></div><Link className="section-link" href="/battles">Explore battles <ArrowRight size={15}/></Link></div>
             {battleLoading ? <div className="discovery-empty">Loading open challenges…</div> : openBattles.length ? <div className="open-battle-grid">{openBattles.map((battle) => <article className="open-battle-card" key={battle.inviteCode}>
               <div className="open-battle-top"><span className="open-battle-status"><i/> OPEN CHALLENGE</span><small>{battle.format}</small></div>
-              <h3>{battle.title}</h3><p>{battle.game} · Hosted by {battle.hostName}</p>
+              <h3>{battle.title}</h3><p>{battle.category} · {battle.game} · Hosted by {battle.hostName}</p>
               <div className="open-battle-bottom"><span><Users size={13}/>{battle.participantCount}/{battle.capacity} players</span><Link href={"/battle/"+encodeURIComponent(battle.inviteCode)}>View challenge <ArrowUpRight size={13}/></Link></div>
             </article>)}</div> : <div className="discovery-empty"><div><Swords size={20}/></div><strong>No open battles just yet.</strong><p>Be the first to set up a challenge and invite your community.</p><Link href="/battles">Create a battle <ArrowRight size={14}/></Link></div>}
           </section>

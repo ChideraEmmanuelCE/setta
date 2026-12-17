@@ -1,0 +1,2 @@
+ALTER TABLE "battles"
+  ADD COLUMN IF NOT EXISTS "visibility" varchar(16) NOT NULL DEFAULT 'PUBLIC';

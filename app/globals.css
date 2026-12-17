@@ -361,3 +361,48 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .game-history-empty svg{color:var(--accent)}
 .game-history-empty strong{color:var(--text);font-size:11px}
 .game-history-empty p{max-width:240px;margin:0;line-height:1.6}
+
+
+/* Public creator portrait treatments */
+.public-creator-avatar{overflow:hidden;display:grid;place-items:center;background:var(--surface2);color:var(--muted)}
+.public-creator-avatar img{width:100%;height:100%;object-fit:cover}
+.public-creator-related-avatar{overflow:hidden;display:grid;place-items:center;background:var(--surface2);color:var(--muted)}
+.public-creator-related-avatar img{width:100%;height:100%;object-fit:cover}
+
+/* Community leaderboard */
+.leaderboard-shell{min-height:100vh;background:var(--page);color:var(--text)}
+.leaderboard-nav{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1040px)/2));border-bottom:1px solid var(--line);background:var(--surface)}
+.leaderboard-back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;font-weight:800}
+.leaderboard-main{width:min(920px,calc(100% - 40px));margin:0 auto;padding:54px 0 70px}
+.leaderboard-heading>span{color:var(--accent);font-size:9px;font-weight:900;letter-spacing:1.8px}
+.leaderboard-heading h1{margin:12px 0;font-size:clamp(42px,7vw,70px);line-height:.95;letter-spacing:-2px}
+.leaderboard-heading h1 em{color:var(--accent);font-style:normal}
+.leaderboard-heading>p{max-width:510px;color:var(--muted);font-size:12px;line-height:1.7}
+.leaderboard-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:34px;padding:14px 16px;border:1px solid var(--line);background:var(--surface)}
+.leaderboard-list-head>div{display:flex;align-items:center;gap:9px;font-size:12px}
+.leaderboard-list-head svg{color:var(--accent)}
+.leaderboard-list-head>span{color:var(--muted);font-size:7px;font-weight:900;letter-spacing:1px}
+.leaderboard-list{border:1px solid var(--line);border-top:0;background:var(--surface)}
+.leaderboard-row{display:grid;grid-template-columns:38px 48px minmax(0,1fr) 95px 24px;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line)}
+.leaderboard-row:first-child{border-top:0}
+.leaderboard-rank{display:grid;place-items:center;color:var(--muted);font:800 13px 'Barlow Condensed'}
+.leaderboard-rank.top-rank{color:var(--accent)}
+.leaderboard-avatar{width:44px;height:44px;overflow:hidden;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface2);color:var(--muted)}
+.leaderboard-avatar img{width:100%;height:100%;object-fit:cover}
+.leaderboard-person{display:grid;gap:4px;min-width:0}
+.leaderboard-person strong{font-size:11px}
+.leaderboard-person small{overflow:hidden;color:var(--muted);font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.leaderboard-followers{display:grid;gap:3px;text-align:right}
+.leaderboard-followers b{font:800 18px 'Barlow Condensed'}
+.leaderboard-followers small{color:var(--muted);font-size:6px;font-weight:900;letter-spacing:.8px}
+.leaderboard-row>a{display:grid;place-items:center;color:var(--accent)}
+.leaderboard-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 18px;border:1px solid var(--line);border-top:0;background:var(--surface);color:var(--muted);font-size:10px;text-align:center}
+.leaderboard-empty svg{color:var(--accent)}
+.leaderboard-empty strong{color:var(--text);font-size:13px}
+.leaderboard-empty p{margin:0}
+.leaderboard-empty a{display:inline-flex;align-items:center;gap:5px;margin-top:5px;color:var(--accent);font-weight:900}
+.leaderboard-note{margin-top:12px;color:var(--muted);font-size:8px;line-height:1.6}
+.leaderboard-footer{display:flex;align-items:center;justify-content:space-between;padding:18px max(22px,calc((100vw - 1040px)/2));border-top:1px solid var(--line);color:var(--muted);font-size:8px}
+.leaderboard-footer>a{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.leaderboard-footer>span{letter-spacing:1px}
+@media(max-width:760px){.leaderboard-nav{height:58px;padding:0 16px}.leaderboard-main{width:calc(100% - 28px);padding:35px 0 45px}.leaderboard-row{grid-template-columns:25px 40px minmax(0,1fr) 65px 18px;gap:8px;padding:11px 9px}.leaderboard-avatar{width:38px;height:38px}.leaderboard-person strong{font-size:10px}.leaderboard-person small{font-size:7px}.leaderboard-followers b{font-size:16px}.leaderboard-list-head>span{font-size:6px}.leaderboard-footer{padding:15px 14px}.leaderboard-footer>span{font-size:6px}}

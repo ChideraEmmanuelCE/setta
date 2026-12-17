@@ -16,6 +16,7 @@ export async function GET(_request: Request, { params }: Context) {
     inviteCode: battles.inviteCode,
     title: battles.title,
     game: battles.game,
+    category: battles.category,
     format: battles.format,
     durationMinutes: battles.durationMinutes,
     status: battles.status,

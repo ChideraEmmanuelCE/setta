@@ -36,19 +36,17 @@ export async function POST(request: Request) {
 
   const result = await db.transaction(async (tx) => {
     const [existing] = await tx.select({
-      id: gamePlays.id, game: gamePlays.game, selection: gamePlays.selection,
+      id: gamePlays.id, userId: gamePlays.userId, game: gamePlays.game, selection: gamePlays.selection,
       outcome: gamePlays.outcome, points: gamePlays.points, createdAt: gamePlays.createdAt,
       commitmentId: gamePlays.commitmentId,
-    }).from(gamePlays).where(and(
-      eq(gamePlays.requestId, input.requestId),
-      eq(gamePlays.userId, session.user.id),
-    )).limit(1);
+    }).from(gamePlays).where(eq(gamePlays.requestId, input.requestId)).limit(1);
 
     if (existing) {
       // A request ID is an idempotency key, not permission to replay a
       // different payload. Only an exact retry may receive the prior result.
       const requestedSelection = input.game === "Even or Odd" ? input.selection : null;
       if (
+        existing.userId !== session.user.id ||
         existing.game !== input.game ||
         existing.commitmentId !== input.commitmentId ||
         existing.selection !== requestedSelection

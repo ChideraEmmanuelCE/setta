@@ -8,8 +8,7 @@ import { demoModeEnabled } from "@/lib/demo-store";
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  if (!db && demoModeEnabled) return NextResponse.json({notifications:[],unreadCount:0,mode:"DEMO"});
-  if (!db && demoModeEnabled) { const body=await request.json().catch(()=>null) as {id?:string;markAllRead?:boolean}|null; if(!body||(!body.id&&body.markAllRead!==true))return NextResponse.json({error:"Provide a notification ID or markAllRead: true."},{status:400}); return NextResponse.json({updated:0,mode:"DEMO"}); }
+  if (!db && demoModeEnabled) return NextResponse.json({ notifications: [], unreadCount: 0, mode: "DEMO" });
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const items = await db.select().from(notifications)
     .where(eq(notifications.userId, session.user.id))
@@ -20,11 +19,12 @@ export async function GET() {
 export async function PATCH(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const body = await request.json().catch(() => null) as { id?: string; markAllRead?: boolean } | null;
   if (!body || (!body.id && body.markAllRead !== true)) {
     return NextResponse.json({ error: "Provide a notification ID or markAllRead: true." }, { status: 400 });
   }
+  if (!db && demoModeEnabled) return NextResponse.json({ updated: 0, mode: "DEMO" });
+  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const now = new Date();
   if (body.markAllRead) {
     const updated = await db.update(notifications).set({ readAt: now })

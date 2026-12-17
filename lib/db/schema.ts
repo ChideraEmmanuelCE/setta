@@ -147,9 +147,23 @@ export const battleEvents = pgTable("battle_events", {
 });
 
 
+export const gameRoundCommitments = pgTable("game_round_commitments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  requestId: varchar("request_id", { length: 36 }).notNull().unique(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  game: varchar("game", { length: 32 }).notNull(),
+  serverSeedHash: varchar("server_seed_hash", { length: 64 }).notNull(),
+  serverSeed: varchar("server_seed", { length: 64 }).notNull(),
+  clientSeed: varchar("client_seed", { length: 64 }).notNull(),
+  nonce: integer("nonce").notNull(),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const gamePlays = pgTable("game_plays", {
   id: uuid("id").defaultRandom().primaryKey(),
   requestId: varchar("request_id", { length: 36 }).notNull().unique(),
+  commitmentId: uuid("commitment_id").references(() => gameRoundCommitments.id, { onDelete: "set null" }).unique(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   game: varchar("game", { length: 32 }).notNull(),
   selection: varchar("selection", { length: 24 }),

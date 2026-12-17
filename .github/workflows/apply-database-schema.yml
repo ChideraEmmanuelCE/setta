@@ -25,3 +25,14 @@ jobs:
             exit 1
           fi
           npm run db:push
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Apply database safeguards
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0002_game_round_commit_reveal.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0003_email_password_auth.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0004_double_entry_wallet.sql

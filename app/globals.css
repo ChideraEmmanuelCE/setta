@@ -601,3 +601,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 @media(max-width:760px){.wallet-nav{height:58px;padding:0 16px}.wallet-main{width:calc(100% - 28px);padding:34px 0 45px}.wallet-balance-grid{grid-template-columns:1fr}.wallet-controls{flex-wrap:wrap}.wallet-controls>div{flex-basis:100%}.wallet-footer{padding:15px 14px}.wallet-footer>span{font-size:6px}}
 
 @media(max-width:760px){.mobile-wallet{display:grid;place-items:center;width:32px;height:31px;border:1px solid var(--line);border-radius:3px;background:var(--surface2);color:var(--text)}}
+
+.game-history-actions{display:grid;justify-items:end;gap:4px}
+.game-history-actions>a{color:var(--accent);font-size:7px;font-weight:900}

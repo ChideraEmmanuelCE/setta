@@ -3,14 +3,16 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { gamePlays, gameRoundCommitments } from "@/lib/db/schema";
+import { demoModeEnabled, getDemoPlayById } from "@/lib/demo-store";
 import { decryptServerSeed, hashServerSeed, launchGames, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
 
 type Context = { params: Promise<{ roundId: string }> };
 
 export async function GET(_request: Request, { params }: Context) {
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const { roundId } = await params;
   if (!z.string().uuid().safeParse(roundId).success) return NextResponse.json({ error: "Invalid round identifier." }, { status: 400 });
+  if (!db && demoModeEnabled) { const row=getDemoPlayById(roundId); if(!row)return NextResponse.json({error:"This round has no stored fairness proof."},{status:404}); const seedHashValid=hashServerSeed(row.fairness.serverSeed)===row.fairness.serverSeedHash; const resolved=resolveCommittedRound({game:row.game as LaunchGame,selection:row.selection??undefined,serverSeed:row.fairness.serverSeed,clientSeed:row.fairness.clientSeed,nonce:row.fairness.nonce}); const outcomeValid=resolved.outcome===row.outcome&&resolved.points===row.points; return NextResponse.json({valid:seedHashValid&&outcomeValid,checks:{seedHashValid,outcomeValid},proof:{roundId:row.id,game:row.game,selection:row.selection,serverSeedHash:row.fairness.serverSeedHash,serverSeed:row.fairness.serverSeed,clientSeed:row.fairness.clientSeed,nonce:row.fairness.nonce,digest:resolved.digest,outcome:row.outcome,points:row.points},mode:"DEMO"},{headers:{"Cache-Control":"no-store"}}); }
+  if (!db) return NextResponse.json({error:"Database is not configured."},{status:503});
   const [row] = await db.select({
     id: gamePlays.id,
     game: gamePlays.game,

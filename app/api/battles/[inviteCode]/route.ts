@@ -8,7 +8,6 @@ import { demoModeEnabled, getDemoBattle, getDemoProfile, joinDemoBattle } from "
 type Context = { params: Promise<{ inviteCode: string }> };
 
 export async function GET(_request: Request, { params }: Context) {
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const session = await auth();
   const { inviteCode } = await params;
   if (!db && demoModeEnabled) { const battle=getDemoBattle(inviteCode); if(!battle)return NextResponse.json({error:"Invitation not found."},{status:404}); return NextResponse.json({battle:{id:battle.id,inviteCode:battle.inviteCode,title:battle.title,game:battle.game,category:battle.category,format:battle.format,durationMinutes:battle.durationMinutes,status:battle.status,createdAt:battle.createdAt,participantCount:battle.participants.length,capacity:battle.format==="2 vs 2"?4:battle.format==="Open challenge"?20:2,isHost:session?.user?.id===battle.hostId}}); }
@@ -38,9 +37,9 @@ export async function GET(_request: Request, { params }: Context) {
 export async function POST(_request: Request, { params }: Context) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to join this battle." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const { inviteCode } = await params;
   if (!db && demoModeEnabled) { const result=joinDemoBattle(inviteCode,session.user.id); return "error" in result ? NextResponse.json({error:result.error},{status:result.status}) : NextResponse.json({...result,mode:"DEMO"}); }
+  if (!db) return NextResponse.json({error:"Database is not configured."},{status:503});
   const result = await db.transaction(async (tx) => {
     const [battle] = await tx.select().from(battles)
       .where(and(eq(battles.inviteCode, inviteCode.toUpperCase()), eq(battles.status, "OPEN")))

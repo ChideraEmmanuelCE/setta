@@ -179,6 +179,9 @@ export async function POST(request: Request, { params }: Context) {
 
     const action = parsed.data;
     if (action.action === "HEARTBEAT") {
+      if (battle.status !== "OPEN" && battle.status !== "LIVE") {
+        return { error: "Presence updates are closed for this battle.", status: 409 as const };
+      }
       await tx.update(battleParticipants).set({ lastSeenAt: new Date() })
         .where(and(eq(battleParticipants.battleId, battle.id), eq(battleParticipants.userId, session.user.id)));
       return { ok: true };
@@ -234,7 +237,16 @@ export async function POST(request: Request, { params }: Context) {
           .from(battleRoundSubmissions).innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
           .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSubmissions.userId, session.user.id), eq(battleRoundSessions.status, "OPEN")))
           .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
-        if (prior) return { waiting: true, alreadySubmitted: true, roundNumber: (await tx.select({ roundNumber: battleRoundSessions.roundNumber }).from(battleRoundSessions).where(eq(battleRoundSessions.id, prior.roundId)).limit(1))[0]?.roundNumber };
+        if (prior) {
+          if (prior.selection !== submittedSelection) {
+            return { error: "Your selection for this round is already locked. It cannot be changed after submission.", status: 409 as const };
+          }
+          return {
+            waiting: true,
+            alreadySubmitted: true,
+            roundNumber: (await tx.select({ roundNumber: battleRoundSessions.roundNumber }).from(battleRoundSessions).where(eq(battleRoundSessions.id, prior.roundId)).limit(1))[0]?.roundNumber,
+          };
+        }
         const [openRound] = await tx.select().from(battleRoundSessions)
           .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
           .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);

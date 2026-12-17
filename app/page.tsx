@@ -5,9 +5,16 @@ import Link from "next/link";
 import { Activity, ArrowRight, ArrowUpRight, Compass, Coins, Gamepad2, Home, Menu, Moon, Sun, Swords, Trophy, Users, UserRound, X } from "lucide-react";
 
 const games = [
-  { name: "Even or Odd", category: "QUICK PICK", detail: "Choose a side. Reveal the number.", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "number-art" },
-  { name: "Spin the Bottle", category: "SOCIAL GAME", detail: "Bring the room together with a random prompt.", art: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=85", tone: "social-art" },
-  { name: "Lucky Spin", category: "WHEEL GAME", detail: "Spin for a progression XP result.", art: "https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85", tone: "spin-art" },
+  { name:"Even or Odd",category:"QUICK PICK",detail:"Call the parity. Reveal the number.",art:"https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85",tone:"number-art" },
+  { name:"Spin the Bottle",category:"SOCIAL GAME",detail:"Bring the room together with a random prompt.",art:"https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=85",tone:"social-art" },
+  { name:"Lucky Spin",category:"WHEEL GAME",detail:"Spin five slices for a progression XP result.",art:"https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85",tone:"spin-art" },
+  { name:"Coin Flip",category:"QUICK GUESS",detail:"Heads or tails? Make your call before the reveal.",art:"https://images.unsplash.com/photo-1621768216002-5ac171876625?auto=format&fit=crop&w=900&q=85",tone:"coin-art" },
+  { name:"High or Low",category:"CARD GUESS",detail:"Predict the card value and test your read.",art:"https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85",tone:"card-art" },
+  { name:"Mystery Boxes",category:"HIDDEN REWARD",detail:"Pick one sealed box and reveal the winning box.",art:"https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=85",tone:"box-art" },
+  { name:"Safe Tiles",category:"PICK & REVEAL",detail:"Choose a tile. Avoid the hidden trap.",art:"https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=900&q=85",tone:"tile-art" },
+  { name:"Target Dice",category:"DICE CHALLENGE",detail:"Call the total before two dice are revealed.",art:"https://images.unsplash.com/photo-1606503153255-59d8b8b821a2?auto=format&fit=crop&w=900&q=85",tone:"dice-art" },
+  { name:"Hot Seat Draw",category:"SOCIAL DRAW",detail:"Choose a seat and see if the draw picks you.",art:"https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=85",tone:"seat-art" },
+  { name:"Color Drop",category:"COLOUR PICK",detail:"Choose a colour before the drop lands.",art:"https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=900&q=85",tone:"color-art" },
 ];
 
 type CreatorPreview = {
@@ -137,7 +144,7 @@ export default function LandingPage() {
             </article>)}</div> : <div className="discovery-empty"><div><Swords size={20}/></div><strong>No open battles just yet.</strong><p>Be the first to set up a challenge and invite your community.</p><Link href="/battles">Create a battle <ArrowRight size={14}/></Link></div>}
           </section>
           <section className="section-block" id="games">
-            <div className="section-heading"><div><div className="eyebrow">THE FIRST THREE GAMES</div><h2>Quick games</h2><p className="creator-section-intro">Short social rounds. Results are saved to your Setta XP record.</p></div><Link className="section-link" href="/games">Open game room <ArrowRight size={15}/></Link></div>
+            <div className="section-heading"><div><div className="eyebrow">TEN GAMES TO PLAY</div><h2>Quick games</h2><p className="creator-section-intro">Ten distinct quick games. Results are saved to your Setta XP record.</p></div><Link className="section-link" href="/games">Open game room <ArrowRight size={15}/></Link></div>
             <div className="game-grid">{games.map(g=><Link className="game-card" key={g.name} href={"/games?game="+encodeURIComponent(g.name)}><div className="game-art" style={{backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.74),transparent 72%),url('"+g.art+"')"}}><span>{g.category}</span></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Open game <ArrowUpRight size={14} aria-hidden="true"/></span></div></Link>)}</div>
           </section>
 

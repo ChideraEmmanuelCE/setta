@@ -12,7 +12,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .setta-app{--bg:#101113;--surface:#18191c;--surface2:#202125;--surface3:#28292d;--line:#303136;--text:#f4f4f5;--muted:#9a9ba2;--soft:#c4c5ca;--accent:#e32636;--accent2:#ff4a55;--accent-ink:#fff;--shadow:0 16px 45px #0004;min-height:100vh;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
 .setta-app.light{color-scheme:light;--bg:#f2f2f3;--surface:#fff;--surface2:#f8f8f9;--surface3:#ededf0;--line:#dedee2;--text:#17181b;--muted:#74757d;--soft:#52535b;--accent:#df1e30;--accent2:#f03c4d;--accent-ink:#fff;--shadow:0 14px 40px #17181b12}
 .topbar{height:66px;display:flex;align-items:center;gap:30px;padding:0 max(22px,calc((100vw - 1500px)/2));border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:50}
-.brand{display:flex;align-items:center;gap:9px;font:800 26px 'Barlow Condensed';letter-spacing:-.5px;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:9px;font:800 26px 'DM Sans',sans-serif;letter-spacing:-.6px;text-transform:none}
 .brand-symbol{width:30px;height:30px;display:grid;place-items:center;background:var(--accent);color:#fff;font:900 23px 'Barlow Condensed';transform:skew(-8deg)}
 .primary-nav{height:100%;display:flex;align-items:center;justify-content:center;gap:27px;flex:1}
 .primary-nav button,.primary-nav>a,.login-link{height:100%;position:relative;padding:0;background:transparent;border:0;color:var(--muted);font-size:12px;font-weight:700}
@@ -640,3 +640,58 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .game-odds{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 16px;padding:9px 10px;border:1px solid var(--line);background:var(--surface)}
 .game-odds>span{color:var(--muted);font-size:7px;font-weight:900;letter-spacing:.8px}
 .game-odds>strong{color:var(--accent);font-size:8px;font-weight:900;text-align:right}
+
+
+/* One consistent Setta wordmark across every route. */
+.brand,
+.public-match-brand,
+.studio-brand,
+.community-brand,
+.moderation-brand,
+.invite-brand,
+.battle-room-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text, #f5f5f5);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.6px;
+  text-transform: none;
+  text-decoration: none;
+}
+.brand-symbol,
+.public-match-brand > span,
+.studio-brand > span,
+.community-brand > span,
+.moderation-brand > span,
+.invite-brand > .invite-mark,
+.battle-room-brand > .battle-room-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--accent, #e23b43);
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.4px;
+  transform: none;
+}
+.page-footer .brand { font-size: 18px; }
+.page-footer .brand-symbol { width: 24px; height: 24px; flex-basis: 24px; font-size: 13px; }
+@media (max-width: 760px) {
+  .brand, .public-match-brand, .studio-brand, .community-brand,
+  .moderation-brand, .invite-brand, .battle-room-brand { font-size: 19px; }
+  .brand-symbol, .public-match-brand > span, .studio-brand > span,
+  .community-brand > span, .moderation-brand > span,
+  .invite-brand > .invite-mark, .battle-room-brand > .battle-room-mark {
+    flex-basis: 27px; width: 27px; height: 27px;
+  }
+}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { count, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { follows, profiles, users } from "@/lib/db/schema";
+import { demoModeEnabled, listDemoProfiles, getDemoUser } from "@/lib/demo-store";
 
 export async function GET() {
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });

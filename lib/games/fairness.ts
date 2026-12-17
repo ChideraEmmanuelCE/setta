@@ -36,6 +36,8 @@ export function encryptServerSeed(serverSeed: string): string {
 }
 
 export function decryptServerSeed(encryptedSeed: string): string {
+  // Backward compatibility for pre-encryption preview rounds.
+  if (/^[a-f0-9]{64}$/i.test(encryptedSeed)) return encryptedSeed;
   const [version, ivHex, tagHex, ciphertextHex] = encryptedSeed.split(".");
   if (version !== "v1" || !ivHex || !tagHex || !ciphertextHex) throw new Error("Invalid encrypted server seed.");
   const decipher = createDecipheriv("aes-256-gcm", seedEncryptionKey(), Buffer.from(ivHex, "hex"));

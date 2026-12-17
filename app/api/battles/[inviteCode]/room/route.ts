@@ -172,7 +172,7 @@ export async function GET(_request: Request, { params }: Context) {
 
   const { hostId, ...publicBattle } = battle;
   const safeParticipants = participants.map(({ userId, lastSeenAt, isPublic, ...participant }) => ({ ...participant, username: isPublic ? participant.username : null, isHost: userId === hostId, presence: Date.now() - lastSeenAt.getTime() < 45_000 ? "ONLINE" : "AWAY" }));
-  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.map(({ username, isPublic, ...round }) => ({ ...round, username: isPublic ? username : null })).reverse(), activeRound: roundState, latestResolvedRound: publicLatestResolvedRound, matchSummary, events: events.reverse() });
+  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.map(({ username, isPublic, ...round }) => ({ ...round, username: isPublic ? username : null })).reverse(), activeRound: roundState, latestResolvedRound: publicLatestResolvedRound, matchSummary, events: events.filter((event) => event.eventType !== "ROUND_READY").reverse() });
 }
 
 export async function POST(request: Request, { params }: Context) {
@@ -226,6 +226,11 @@ export async function POST(request: Request, { params }: Context) {
           const encryptedSeed = encryptServerSeed(serverSeed);
           await tx.update(battleRoundSessions).set({ resultText: `COMMIT|${commitmentHash}|${encryptedSeed}` }).where(eq(battleRoundSessions.id, existingRound.id));
         }
+        const [alreadyReady] = await tx.select({ id: battleEvents.id }).from(battleEvents)
+          .where(and(eq(battleEvents.battleId, battle.id), eq(battleEvents.userId, session.user.id), eq(battleEvents.eventType, "ROUND_READY"), eq(battleEvents.body, existingRound.id))).limit(1);
+        if (!alreadyReady) {
+          await tx.insert(battleEvents).values({ battleId: battle.id, userId: session.user.id, eventType: "ROUND_READY", body: existingRound.id });
+        }
         return { prepared: true, roundNumber: existingRound.roundNumber, commitmentHash };
       }
       const [last] = await tx.select({ value: count() }).from(battleRoundSessions).where(eq(battleRoundSessions.battleId, battle.id));
@@ -238,6 +243,7 @@ export async function POST(request: Request, { params }: Context) {
         game: battle.game,
         resultText: `COMMIT|${commitmentHash}|${encryptedSeed}`,
       }).returning();
+      await tx.insert(battleEvents).values({ battleId: battle.id, userId: session.user.id, eventType: "ROUND_READY", body: created.id });
       return { prepared: true, roundNumber: created.roundNumber, commitmentHash };
     }
     if (action.action === "PLAY_ROUND") {
@@ -305,6 +311,9 @@ export async function POST(request: Request, { params }: Context) {
           .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
           .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
         if (!round) return { error: "Prepare the next round first so every player can see its fairness commitment.", status: 409 as const };
+        const [roundReady] = await tx.select({ id: battleEvents.id }).from(battleEvents)
+          .where(and(eq(battleEvents.battleId, battle.id), eq(battleEvents.userId, session.user.id), eq(battleEvents.eventType, "ROUND_READY"), eq(battleEvents.body, round.id))).limit(1);
+        if (!roundReady) return { error: "Review the round commitment before submitting your choice.", status: 409 as const };
         await tx.insert(battleRoundSubmissions).values({ roundId: round.id, userId: session.user.id, requestId: action.requestId, selection: submittedSelection });
         const [submitted] = await tx.select({ value: count() }).from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const [total] = await tx.select({ value: count() }).from(battleParticipants).where(eq(battleParticipants.battleId, battle.id));

@@ -80,16 +80,22 @@ export async function postWalletTransaction(input: WalletTransactionInput) {
 
     for (const change of balanceDeltas.values()) {
       if (change.delta === 0) continue;
-      const balanceColumn = change.balanceType === "PLAYABLE_TOKENS" ? wallets.playableTokenBalance : wallets.withdrawableBalanceMinor;
-      const filters = [
-        eq(wallets.userId, change.userId),
-        ...(change.balanceType === "WITHDRAWABLE" ? [eq(wallets.currency, change.currency)] : []),
-        ...(change.delta < 0 ? [gte(balanceColumn, -change.delta)] : []),
-      ];
-      const [updated] = await tx.update(wallets).set({
-        [change.balanceType === "PLAYABLE_TOKENS" ? "playableTokenBalance" : "withdrawableBalanceMinor"]: sql`${balanceColumn} + ${change.delta}`,
-        updatedAt: new Date(),
-      }).where(and(...filters)).returning({ userId: wallets.userId });
+      const [updated] = change.balanceType === "PLAYABLE_TOKENS"
+        ? await tx.update(wallets).set({
+            playableTokenBalance: sql`${wallets.playableTokenBalance} + ${change.delta}`,
+            updatedAt: new Date(),
+          }).where(and(
+            eq(wallets.userId, change.userId),
+            ...(change.delta < 0 ? [gte(wallets.playableTokenBalance, -change.delta)] : []),
+          )).returning({ userId: wallets.userId })
+        : await tx.update(wallets).set({
+            withdrawableBalanceMinor: sql`${wallets.withdrawableBalanceMinor} + ${change.delta}`,
+            updatedAt: new Date(),
+          }).where(and(
+            eq(wallets.userId, change.userId),
+            eq(wallets.currency, change.currency),
+            ...(change.delta < 0 ? [gte(wallets.withdrawableBalanceMinor, -change.delta)] : []),
+          )).returning({ userId: wallets.userId });
       if (!updated) throw new Error("Wallet balance is missing, currency does not match, or the debit exceeds the available balance.");
     }
 

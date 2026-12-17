@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
-  bigint, boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar,
+  bigint, bigint, boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar,
 } from "drizzle-orm/pg-core";
 
 // Auth.js adapter tables. Keep these names and columns aligned with @auth/neon-adapter.
@@ -182,7 +182,7 @@ export const gameRoundCommitments = pgTable("game_round_commitments", {
   serverSeedHash: varchar("server_seed_hash", { length: 64 }).notNull(),
   serverSeed: varchar("server_seed", { length: 64 }).notNull(),
   clientSeed: varchar("client_seed", { length: 64 }).notNull(),
-  nonce: integer("nonce").notNull(),
+  nonce: bigint("nonce", { mode: "number" }).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   consumedAt: timestamp("consumed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

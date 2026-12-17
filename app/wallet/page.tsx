@@ -10,6 +10,7 @@ type WalletData = {
   entries:{id:string;accountCode:string;balanceType:string;direction:string;amount:number;currency:string;createdAt:string}[];
   fundingEnabled:boolean;
   withdrawalsEnabled:boolean;
+  reconciliation:{status:"MATCH"|"MISMATCH";ledgerPlayableTokens:number;ledgerCreatorEarningsMinor:number};
 };
 
 export default function WalletPage(){
@@ -37,6 +38,7 @@ export default function WalletPage(){
           <article className="wallet-balance-card"><span><Coins size={15}/> PLAYABLE TOKENS</span><strong>{data.wallet.playableTokenBalance.toLocaleString()}</strong><small>Used for eligible Setta activities when token play is enabled.</small></article>
           <article className="wallet-balance-card"><span><CreditCard size={15}/> CREATOR EARNINGS</span><strong>{formatMinor(data.wallet.withdrawableBalanceMinor,data.wallet.currency)}</strong><small>Withdrawable balance is separate from playable tokens.</small></article>
         </div>
+        <div className={`wallet-reconciliation ${data.reconciliation.status==="MATCH"?"is-matched":"is-mismatched"}`} role="status"><span>{data.reconciliation.status==="MATCH"?"LEDGER RECONCILED":"LEDGER CHECK REQUIRED"}</span><p>{data.reconciliation.status==="MATCH"?"Your displayed balances match the net totals in your transaction ledger.":"The displayed wallet balances do not match the ledger totals. Wallet movement is disabled while this needs investigation."}</p></div>
         <div className="wallet-controls"><div><LockKeyhole size={16}/><span><strong>Funding and withdrawals are not enabled yet.</strong><small>Payment gateway, KYC and regulatory settings must be approved before money can move.</small></span></div><button disabled>Fund wallet</button><button disabled>Withdraw</button></div>
         <section className="wallet-history"><div className="wallet-history-head"><div><span>ACCOUNT ACTIVITY</span><h2>Ledger history</h2></div><span>{data.entries.length} ENTRIES</span></div>
           {data.entries.length?<div className="wallet-entry-list">{data.entries.map(entry=><article key={entry.id}><div><strong>{entry.balanceType==="PLAYABLE_TOKENS"?"Playable tokens":"Creator earnings"}</strong><small><Clock3 size={11}/>{new Date(entry.createdAt).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · {entry.accountCode}</small></div><b className={entry.direction==="CREDIT"?"credit":"debit"}>{entry.direction==="CREDIT"?"+":"−"}{entry.balanceType==="PLAYABLE_TOKENS"?entry.amount.toLocaleString()+" tokens":formatMinor(entry.amount,entry.currency)}</b></article>)}</div>:<div className="wallet-empty"><WalletIcon size={22}/><strong>No ledger entries yet.</strong><p>Verified transactions will appear here once wallet funding and creator settlement are enabled.</p></div>}

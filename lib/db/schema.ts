@@ -156,6 +156,7 @@ export const gameRoundCommitments = pgTable("game_round_commitments", {
   serverSeed: varchar("server_seed", { length: 64 }).notNull(),
   clientSeed: varchar("client_seed", { length: 64 }).notNull(),
   nonce: integer("nonce").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   consumedAt: timestamp("consumed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

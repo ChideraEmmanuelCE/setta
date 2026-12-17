@@ -77,7 +77,7 @@ export default function VerifyGameRoundPage({params}:{params:Promise<{roundId:st
   },[roundId]);
   const valid=!!data?.valid&&browserVerified===true;
   return <main className="verify-shell">
-    <header className="verify-nav"><Link href="/" className="public-match-brand"><span>S</span> setta.</Link><Link href="/games" className="verify-back"><ArrowLeft size={14}/> Game room</Link></header>
+    <header className="verify-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/games" className="verify-back"><ArrowLeft size={14}/> Game room</Link></header>
     <section className="verify-main">
       <div className="verify-kicker"><ShieldCheck size={15}/> SETTA FAIRNESS CHECK</div>
       <h1>Verify this<br/><em>round.</em></h1>

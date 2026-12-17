@@ -134,7 +134,7 @@ export default function CommunityPage(){
   if(status!=="authenticated")return <main className="community-shell"><div className="community-access"><span>SETTA COMMUNITY</span><h1>Your creator circle starts here.</h1><p>Sign in to follow creators, see their updates and join the conversation.</p><button onClick={()=>signIn("google",{callbackUrl:"/community"})}>Sign in to continue <ArrowUpRight size={15}/></button></div></main>;
 
   return <main className="community-shell">
-    <header className="community-topbar"><Link href="/workspace" className="community-brand"><span>S</span> setta.</Link><Link href="/workspace" className="community-back"><ArrowLeft size={14}/> Workspace</Link></header>
+    <header className="community-topbar"><Link href="/workspace" className="community-brand"><span>S</span> Setta</Link><Link href="/workspace" className="community-back"><ArrowLeft size={14}/> Workspace</Link></header>
     <div className="community-layout">
       <section className="community-main">
         <div className="community-heading"><div><span>YOUR CREATOR CIRCLE</span><h1>Community feed<span>.</span></h1><p>Updates from creators you follow, in one place.</p></div><button className="community-refresh" onClick={()=>void loadFeed()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>

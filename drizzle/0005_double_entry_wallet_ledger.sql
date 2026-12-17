@@ -43,3 +43,30 @@ DROP TRIGGER IF EXISTS "wallet_ledger_entries_immutable" ON "wallet_ledger_entri
 CREATE TRIGGER "wallet_ledger_entries_immutable"
   BEFORE UPDATE OR DELETE ON "wallet_ledger_entries"
   FOR EACH ROW EXECUTE FUNCTION prevent_wallet_ledger_mutation();
+
+CREATE OR REPLACE FUNCTION enforce_wallet_transaction_balance()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  mismatch_count integer;
+BEGIN
+  SELECT count(*) INTO mismatch_count
+  FROM (
+    SELECT currency,
+      COALESCE(sum(amount_minor) FILTER (WHERE direction = 'DEBIT'), 0) AS debits,
+      COALESCE(sum(amount_minor) FILTER (WHERE direction = 'CREDIT'), 0) AS credits
+    FROM wallet_ledger_entries
+    WHERE transaction_id = NEW.transaction_id
+    GROUP BY currency
+  ) balances
+  WHERE debits <> credits;
+  IF mismatch_count > 0 THEN
+    RAISE EXCEPTION 'wallet transaction % is not balanced by currency', NEW.transaction_id;
+  END IF;
+  RETURN NULL;
+END;
+$$;
+DROP TRIGGER IF EXISTS "wallet_transaction_balance_check" ON "wallet_ledger_entries";
+CREATE CONSTRAINT TRIGGER "wallet_transaction_balance_check"
+  AFTER INSERT ON "wallet_ledger_entries"
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION enforce_wallet_transaction_balance();

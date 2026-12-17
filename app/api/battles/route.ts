@@ -3,12 +3,13 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { battleParticipants, battles, profiles } from "@/lib/db/schema";
-import { count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 
 const createBattleSchema = z.object({
   title: z.string().trim().min(3).max(72),
   game: z.enum(["Even or Odd", "Spin the Bottle", "Lucky Spin"]),
   format: z.enum(["1 vs 1", "2 vs 2", "Open challenge"]).default("1 vs 1"),
+  visibility: z.enum(["PUBLIC", "INVITE_ONLY"]).default("PUBLIC"),
   durationMinutes: z.number().int().min(3).max(15),
 });
 
@@ -27,7 +28,7 @@ export async function GET() {
   }).from(battles)
     .leftJoin(profiles, eq(battles.hostId, profiles.userId))
     .leftJoin(battleParticipants, eq(battleParticipants.battleId, battles.id))
-    .where(eq(battles.status, "OPEN"))
+    .where(and(eq(battles.status, "OPEN"), eq(battles.visibility, "PUBLIC")))
     .groupBy(battles.id, profiles.displayName, profiles.isPublic)
     .orderBy(desc(battles.createdAt)).limit(50);
   return NextResponse.json({ battles: rows.map((battle) => ({
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
       title: parsed.data.title,
       game: parsed.data.game,
       format: parsed.data.format,
+      visibility: parsed.data.visibility,
       durationMinutes: parsed.data.durationMinutes,
       status: "OPEN",
     }).returning();

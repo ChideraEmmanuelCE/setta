@@ -32,6 +32,7 @@ export default function BattlesPage() {
   const [title, setTitle] = useState("");
   const [game, setGame] = useState(games[0]);
   const [format, setFormat] = useState(formats[0]);
+  const [visibility, setVisibility] = useState<"PUBLIC" | "INVITE_ONLY">("PUBLIC");
   const [durationMinutes, setDurationMinutes] = useState(5);
 
   const loadBattles = useCallback(async (quiet = false) => {
@@ -60,7 +61,7 @@ export default function BattlesPage() {
       const response = await fetch("/api/battles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, game, format, durationMinutes }),
+        body: JSON.stringify({ title, game, format, visibility, durationMinutes }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Your battle could not be created.");
@@ -85,6 +86,7 @@ export default function BattlesPage() {
             <label>Challenge title<input value={title} onChange={event => setTitle(event.target.value)} minLength={3} maxLength={72} required placeholder="e.g. Friday night showdown"/></label>
             <label>Game<select value={game} onChange={event => setGame(event.target.value)}>{games.map(item => <option key={item}>{item}</option>)}</select></label>
             <label>Battle format<select value={format} onChange={event => setFormat(event.target.value)}>{formats.map(item => <option key={item}>{item}</option>)}</select></label>
+            <label>Visibility<select value={visibility} onChange={event => setVisibility(event.target.value as "PUBLIC" | "INVITE_ONLY")}><option value="PUBLIC">Public · listed in discovery</option><option value="INVITE_ONLY">Invite only · link access</option></select></label>
             <label>Duration<select value={durationMinutes} onChange={event => setDurationMinutes(Number(event.target.value))}>{[3,5,10,15].map(value => <option value={value} key={value}>{value} minutes</option>)}</select></label>
             <button className="battle-submit" type="submit" disabled={creating}>{creating ? "Creating challenge…" : "Create battle"} <ArrowUpRight size={16}/></button>
           </form> : status === "loading" ? <div className="battle-auth-note">Checking your Setta account…</div> : <div className="battle-auth-note"><p>Sign in to host a challenge and invite other players.</p><Link href="/sign-in">Sign in to create a battle <ArrowUpRight size={14}/></Link></div>}
@@ -100,7 +102,7 @@ export default function BattlesPage() {
             <div className="battle-list-meta"><span><Users size={13}/>{battle.participantCount} / {battle.capacity} players</span><span><Clock3 size={13}/>{new Date(battle.createdAt).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span></div>
             <Link href={"/battle/"+encodeURIComponent(battle.inviteCode)}>View challenge <ArrowRight size={14}/></Link>
           </article>)}</div> : <div className="battle-list-empty"><Swords size={22}/><strong>No open challenges yet</strong><p>Create the first room and share its invitation link with your opponent.</p></div>}
-          <div className="battle-open-foot">Open rooms are loaded from Setta. Joining is recorded against your signed-in profile.</div>
+          <div className="battle-open-foot">Only public rooms appear in discovery. Invite-only rooms are accessible through their private invitation links.</div>
         </section>
       </div>
     </section>

@@ -136,7 +136,7 @@ export async function GET(_request: Request, { params }: Context) {
   const [latestResolvedRound] = await db.select({ roundNumber: battleRoundSessions.roundNumber, game: battleRoundSessions.game, resultText: battleRoundSessions.resultText, resolvedAt: battleRoundSessions.resolvedAt })
     .from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
-  const revealedProof = latestResolvedRound?.resultText?.match(/\s\|P1\|([a-f0-9]{64})\|([a-f0-9]{64})\|(\d+)$/i);
+  const revealedProof = latestResolvedRound?.resultText?.match(/\s\|P1\|([a-f0-9]{64})\|([a-f0-9]{64})\|(\d+)(?:\|([A-Z0-9_]+))?$/i);
   const publicLatestResolvedRound = latestResolvedRound ? {
     ...latestResolvedRound,
     resultText: revealedProof ? latestResolvedRound.resultText!.slice(0, latestResolvedRound.resultText!.lastIndexOf(" |P1|")) : latestResolvedRound.resultText,
@@ -146,6 +146,8 @@ export async function GET(_request: Request, { params }: Context) {
       nonce: Number(revealedProof[3]),
       clientSeed: `${battle.id}:${latestResolvedRound.roundNumber}`,
       algorithm: "HMAC-SHA256",
+        selection: proof[4] && proof[4] !== "PROMPT" && proof[4] !== "SPIN" ? proof[4] : null,
+      selection: revealedProof[4] && revealedProof[4] !== "PROMPT" && revealedProof[4] !== "SPIN" ? revealedProof[4] : null,
     } : null,
   } : null;
 
@@ -390,7 +392,7 @@ export async function POST(request: Request, { params }: Context) {
           sharedOutcome = `The shared number is ${resultNumber} (${actual}).`;
         }
         const resolvedAt = new Date();
-        const revealedResult = `${sharedOutcome} |P1|${commitmentHash}|${serverSeed}|${nonce}`;
+        const revealedResult = `${sharedOutcome} |P1|${commitmentHash}|${serverSeed}|${nonce}|${submissions[0]?.selection ?? "PROMPT"}`;
         await tx.update(battleRoundSessions).set({ resultNumber, resultText: revealedResult, status: "RESOLVED", resolvedAt }).where(eq(battleRoundSessions.id, round.id));
         for (const submission of submissions) {
           const playerResolution = resolveCommittedRound({

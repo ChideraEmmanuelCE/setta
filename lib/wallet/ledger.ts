@@ -26,6 +26,10 @@ function assertBalanced(entries: WalletLedgerInput[]) {
   for (const entry of entries) {
     if (!Number.isSafeInteger(entry.amount) || entry.amount <= 0) throw new Error("Ledger amounts must be positive safe integers.");
     if (!/^[A-Z]{3}$/.test(entry.currency)) throw new Error("Ledger currency must be a three-letter code.");
+    if (!/^[A-Z0-9_]{1,32}$/.test(entry.accountCode)) throw new Error("Ledger account codes must be uppercase identifiers.");
+    if (entry.balanceType !== "PLAYABLE_TOKENS" && entry.balanceType !== "WITHDRAWABLE") throw new Error("Unsupported wallet balance type.");
+    if (entry.direction !== "DEBIT" && entry.direction !== "CREDIT") throw new Error("Unsupported ledger direction.");
+    if (entry.userId !== null && !entry.userId.trim()) throw new Error("Ledger user IDs cannot be blank.");
     const total = totals.get(entry.currency) ?? { debit: 0, credit: 0, count: 0 };
     total[entry.direction === "DEBIT" ? "debit" : "credit"] += entry.amount;
     if (!Number.isSafeInteger(total.debit) || !Number.isSafeInteger(total.credit)) {

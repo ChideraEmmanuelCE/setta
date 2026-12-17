@@ -738,3 +738,25 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .battle-room-proof > div span:not(:first-child) {
   margin-top: 8px;
 }
+
+
+.battle-room-proof-check {
+  justify-self: start;
+  min-height: 30px;
+  margin-top: 10px;
+  padding: 0 10px;
+  border: 1px solid var(--battle-line, rgba(255,255,255,.14));
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+.battle-room-proof-check:disabled { cursor: wait; opacity: .6; }
+.battle-room-proof-valid,
+.battle-room-proof-invalid {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.battle-room-proof-valid { color: #35b987; }
+.battle-room-proof-invalid { color: #e36b70; }

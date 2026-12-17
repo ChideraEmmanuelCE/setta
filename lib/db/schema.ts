@@ -182,7 +182,7 @@ export const gameRoundCommitments = pgTable("game_round_commitments", {
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   game: varchar("game", { length: 32 }).notNull(),
   serverSeedHash: varchar("server_seed_hash", { length: 64 }).notNull(),
-  serverSeed: varchar("server_seed", { length: 64 }).notNull(),
+  serverSeed: varchar("server_seed", { length: 160 }).notNull(),
   clientSeed: varchar("client_seed", { length: 64 }).notNull(),
   nonce: bigint("nonce", { mode: "number" }).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),

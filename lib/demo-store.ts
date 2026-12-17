@@ -23,15 +23,16 @@ export type DemoPlay = {id:string;requestId:string;commitmentId:string;userId:st
 type DemoDraft = {id:string;creatorId:string;title:string;body:string;status:string;createdAt:Date;updatedAt:Date};
 type DemoAnnouncement = {id:string;creatorId:string;title:string;body:string;recipientCount:number;createdAt:Date};
 type DemoPost = {id:string;authorId:string;body:string;createdAt:Date};
+type DemoComment = {id:string;authorId:string;body:string;createdAt:Date};
 type DemoState = {
-  drafts:Map<string,DemoDraft[]>; announcements:Map<string,DemoAnnouncement[]>; posts:DemoPost[]; follows:Map<string,Set<string>>;
+  drafts:Map<string,DemoDraft[]>; announcements:Map<string,DemoAnnouncement[]>; posts:DemoPost[]; follows:Map<string,Set<string>>; reactions:Map<string,Set<string>>; comments:Map<string,DemoComment[]>;
   users:Map<string,DemoUser>; emailToId:Map<string,string>; profiles:Map<string,DemoProfile>;
   battles:Map<string,DemoBattle>; commitments:Map<string,DemoCommitment>;
   commitmentByRequest:Map<string,string>; plays:Map<string,DemoPlay>;
 };
 const root = globalThis as typeof globalThis & { __settaDemoState?:DemoState };
 const state:DemoState = root.__settaDemoState ??= {
-  drafts:new Map(), announcements:new Map(), posts:[], follows:new Map(),
+  drafts:new Map(), announcements:new Map(), posts:[], follows:new Map(), reactions:new Map(), comments:new Map(),
   users:new Map(), emailToId:new Map(), profiles:new Map(), battles:new Map(),
   commitments:new Map(), commitmentByRequest:new Map(), plays:new Map(),
 };
@@ -204,3 +205,9 @@ export function demoFollowerCount(creatorId:string){let total=0;for(const follow
 export function isDemoFollowing(followerId:string,creatorId:string){return state.follows.get(followerId)?.has(creatorId)??false;}
 export function followDemoCreator(followerId:string,creatorId:string){if(followerId===creatorId)return false;const set=state.follows.get(followerId)??new Set<string>();set.add(creatorId);state.follows.set(followerId,set);return true;}
 export function unfollowDemoCreator(followerId:string,creatorId:string){const set=state.follows.get(followerId);if(!set)return false;const changed=set.delete(creatorId);state.follows.set(followerId,set);return changed;}
+
+export function getDemoPost(id:string){return state.posts.find(post=>post.id===id)??null;}
+export function setDemoPostReaction(postId:string,userId:string,active:boolean){const set=state.reactions.get(postId)??new Set<string>();if(active)set.add(userId);else set.delete(userId);state.reactions.set(postId,set);return {isReacted:set.has(userId),reactionCount:set.size};}
+export function getDemoPostReaction(postId:string,userId:string){const set=state.reactions.get(postId)??new Set<string>();return {isReacted:set.has(userId),reactionCount:set.size};}
+export function listDemoComments(postId:string){return (state.comments.get(postId)??[]).sort((a,b)=>a.createdAt.getTime()-b.createdAt.getTime()).map(comment=>({...comment,displayName:getDemoProfile(comment.authorId)?.displayName??"Setta player"}));}
+export function createDemoComment(postId:string,authorId:string,body:string){const comment:DemoComment={id:randomUUID(),authorId,body,createdAt:new Date()};const comments=state.comments.get(postId)??[];comments.push(comment);state.comments.set(postId,comments);return {...comment,displayName:getDemoProfile(authorId)?.displayName??"Setta player"};}

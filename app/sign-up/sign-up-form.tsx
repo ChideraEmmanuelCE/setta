@@ -16,7 +16,7 @@ export function SignUpForm(){
       const response=await fetch("/api/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({displayName,email,password})});
       const payload=await response.json();
       if(!response.ok)throw new Error(payload.error||"Your account could not be created.");
-      const result=await signIn("credentials",{email,password,redirect:false,callbackUrl:"/battles"});
+      const result=await signIn("credentials",{email,password,redirect:false,callbackUrl:"/games?game=Lucky%20Spin&welcome=1"});
       if(result?.error)throw new Error("Your account was created, but automatic sign-in failed. Please sign in.");
       window.location.assign(result?.url||"/battles");
     }catch(reason){setError(reason instanceof Error?reason.message:"Your account could not be created.");setBusy(false)}

@@ -55,6 +55,24 @@ export async function postWalletTransaction(input: WalletTransactionInput) {
     if (!created) {
       const [existing] = await tx.select().from(walletTransactions)
         .where(eq(walletTransactions.idempotencyKey, input.idempotencyKey)).limit(1);
+      if (!existing) throw new Error("The idempotent wallet transaction could not be retrieved.");
+      const existingEntries = await tx.select({
+        userId: walletLedgerEntries.userId,
+        accountCode: walletLedgerEntries.accountCode,
+        balanceType: walletLedgerEntries.balanceType,
+        direction: walletLedgerEntries.direction,
+        amount: walletLedgerEntries.amount,
+        currency: walletLedgerEntries.currency,
+      }).from(walletLedgerEntries).where(eq(walletLedgerEntries.transactionId, existing.id));
+      const canonicalEntries = (entries: WalletLedgerInput[]) => entries
+        .map((entry) => JSON.stringify([entry.userId, entry.accountCode, entry.balanceType, entry.direction, entry.amount, entry.currency]))
+        .sort()
+        .join("|");
+      const sameTransaction = existing.referenceType === input.referenceType
+        && (existing.referenceId ?? null) === (input.referenceId ?? null)
+        && existing.description === input.description
+        && canonicalEntries(existingEntries) === canonicalEntries(input.entries);
+      if (!sameTransaction) throw new Error("This idempotency key was already used for a different wallet transaction.");
       return { transaction: existing, replayed: true };
     }
 

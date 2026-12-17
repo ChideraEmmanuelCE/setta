@@ -149,7 +149,7 @@ export default function CreatorStudioPage() {
   return <main className="studio-shell">
     <header className="studio-topbar">
       <Link href="/workspace" className="studio-brand"><span>S</span> Setta</Link>
-      <Link href="/workspace" className="studio-back"><ArrowLeft size={14}/> Back to workspace</Link>
+      <div className="studio-nav-actions"><Link href="/integrations" className="studio-back">Provider setup <ArrowUpRight size={13}/></Link><Link href="/workspace" className="studio-back"><ArrowLeft size={14}/> Back to workspace</Link></div>
     </header>
     <div className="studio-content">
       <div className="studio-heading">

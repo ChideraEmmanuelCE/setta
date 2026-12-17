@@ -7,7 +7,7 @@ export function getAccountReadiness(): AccountReadiness {
   const databaseReady = Boolean(process.env.DATABASE_URL);
   const demoReady = process.env.NODE_ENV !== "production" &&
     process.env.SETTA_DEMO_MODE === "true" && !databaseReady;
-  const secretReady = Boolean(process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || demoReady);
+  const secretReady = Boolean(process.env.AUTH_SECRET || demoReady);
 
   if (!databaseReady && !demoReady) {
     return {

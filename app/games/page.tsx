@@ -20,11 +20,11 @@ const gameOptions = [
 
 type GameName = typeof gameOptions[number]["name"];
 
-function GameArtwork({game}:{game:GameName}){
+function GameArtwork({game,rotation}:{game:GameName;rotation:number}){
   return <div className={`game-artwork game-artwork-${game.toLowerCase().replaceAll(" ","-")}`} aria-hidden="true">
     {game==="Even or Odd"&&<div className="game-art-numbers"><b>24</b><b>37</b></div>}
     {game==="Spin the Bottle"&&<div className="game-art-bottle"><RotateCw size={38}/></div>}
-    {game==="Lucky Spin"&&<div className="game-art-wheel"><span>5</span><span>10</span><span>15</span><span>25</span><span>XP</span></div>}
+    {game==="Lucky Spin"&&<div className="game-art-wheel" style={{transform:`rotate(${rotation}deg)`}}><span>0 XP</span><span>5 XP</span><span>10 XP</span><span>15 XP</span><span>25 XP</span></div>}
     {game==="Coin Flip"&&<div className="game-art-coin"><Coins size={43}/><b> S </b></div>}
     {game==="High or Low"&&<div className="game-art-cards"><b><span>8</span><Spade size={18}/></b><b><span>K</span><Spade size={18}/></b></div>}
     {game==="Mystery Boxes"&&<div className="game-art-boxes">{[1,2,3,4,5].map(n=><span key={n}><Gift size={18}/></span>)}</div>}
@@ -46,6 +46,8 @@ export default function GamesPage(){
   const [totalXp,setTotalXp]=useState(0);
   const [result,setResult]=useState<Play|null>(null);
   const [commitment,setCommitment]=useState<Commitment|null>(null);
+  const [wheelRotation,setWheelRotation]=useState(0);
+  const [welcomeSpin,setWelcomeSpin]=useState(false);
   const [loading,setLoading]=useState(false);
   const [historyLoading,setHistoryLoading]=useState(true);
   const [error,setError]=useState("");
@@ -57,7 +59,7 @@ export default function GamesPage(){
     catch(reason){setError(reason instanceof Error?reason.message:"Game history could not be loaded.");}
     finally{setHistoryLoading(false);}
   },[status]);
-  useEffect(()=>{const requested=new URLSearchParams(window.location.search).get("game");const match=gameOptions.find(item=>item.name===requested);if(match)setSelectedGame(match.name);},[]);
+  useEffect(()=>{const params=new URLSearchParams(window.location.search);const requested=params.get("game");const match=gameOptions.find(item=>item.name===requested);if(match)setSelectedGame(match.name);if(params.get("welcome")==="1")setWelcomeSpin(true);},[]);
   useEffect(()=>{void loadHistory();},[loadHistory]);
 
   const prepareRound=async()=>{
@@ -71,7 +73,7 @@ export default function GamesPage(){
     if(!commitment)return;
     if(activeGame.choices.length&&!choice){setError("Choose an option before revealing the result.");return;}
     setLoading(true);setError("");
-    try{const body={game:selectedGame,commitmentId:commitment.id,requestId:commitment.requestId,...(choice?{selection:choice}:{})};const response=await fetch("/api/games/play",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const payload=await response.json();if(!response.ok)throw new Error(payload.error||"This round could not be resolved.");setResult({...payload.play,fairness:payload.fairness||null});setCommitment(null);await loadHistory();}
+    try{const body={game:selectedGame,commitmentId:commitment.id,requestId:commitment.requestId,...(choice?{selection:choice}:{})};const response=await fetch("/api/games/play",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const payload=await response.json();if(!response.ok)throw new Error(payload.error||"This round could not be resolved.");if(selectedGame==="Lucky Spin"){const prizeIndex=payload.play.points===25?4:payload.play.points===15?3:payload.play.points===10?2:payload.play.points===5?1:0;setWheelRotation(current=>current+1800-(prizeIndex*72+36));}setResult({...payload.play,fairness:payload.fairness||null});setCommitment(null);await loadHistory();}
     catch(reason){setError(reason instanceof Error?reason.message:"This round could not be resolved.");}
     finally{setLoading(false);}
   };
@@ -87,7 +89,7 @@ export default function GamesPage(){
           <div className="game-tabs">{gameOptions.map(item=><button key={item.name} className={selectedGame===item.name?"is-selected":""} onClick={()=>changeGame(item.name)}><span>{item.icon}</span><b>{item.name}</b><small>{item.category}</small></button>)}</div>
           <div className="game-active">
             <div className="game-active-top"><span>{activeGame.category}</span><span><ShieldCheck size={13}/> COMMIT–REVEAL</span></div>
-            <h2>{selectedGame}</h2><p>{activeGame.description}</p><GameArtwork game={selectedGame}/>
+            <h2>{selectedGame}</h2><p>{activeGame.description}</p><GameArtwork game={selectedGame} rotation={wheelRotation}/>
             <div className="game-odds"><span>ROUND PROBABILITY</span><strong>{activeGame.odds}</strong></div>
             {status==="authenticated"?<>
               {!commitment&&!result&&<button className="game-play-button" onClick={()=>void prepareRound()} disabled={loading}>{loading?"Preparing secure round…":"Prepare round"} <ShieldCheck size={16}/></button>}

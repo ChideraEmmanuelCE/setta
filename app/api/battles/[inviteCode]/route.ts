@@ -51,7 +51,15 @@ export async function POST(_request: Request, { params }: Context) {
       .where(and(eq(battleParticipants.battleId, battle.id), eq(battleParticipants.userId, session.user.id))).limit(1);
     if (existing) return { battleId: battle.id, joined: true };
     if (participantTotal.total >= capacity) return { error: "This battle is full.", status: 409 as const };
-    await tx.insert(battleParticipants).values({ battleId: battle.id, userId: session.user.id, side: "B" }).onConflictDoNothing();
+    let side: "A" | "B" = "B";
+    if (battle.format !== "1 vs 1") {
+      const [sideA] = await tx.select({ total: count() }).from(battleParticipants)
+        .where(and(eq(battleParticipants.battleId, battle.id), eq(battleParticipants.side, "A")));
+      const [sideB] = await tx.select({ total: count() }).from(battleParticipants)
+        .where(and(eq(battleParticipants.battleId, battle.id), eq(battleParticipants.side, "B")));
+      side = sideA.total < sideB.total ? "A" : "B";
+    }
+    await tx.insert(battleParticipants).values({ battleId: battle.id, userId: session.user.id, side }).onConflictDoNothing();
     await tx.insert(notifications).values({ userId: battle.hostId, type: "BATTLE_JOINED", title: "A player joined your battle", body: `Someone joined “${battle.title}”.` });
     return { battleId: battle.id, joined: true };
   });

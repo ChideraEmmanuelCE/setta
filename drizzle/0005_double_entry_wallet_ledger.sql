@@ -70,3 +70,21 @@ CREATE CONSTRAINT TRIGGER "wallet_transaction_balance_check"
   AFTER INSERT ON "wallet_ledger_entries"
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW EXECUTE FUNCTION enforce_wallet_transaction_balance();
+
+ALTER TABLE "wallet_accounts"
+  ADD CONSTRAINT "wallet_accounts_type_check"
+  CHECK ("account_type" IN ('PLAYABLE_TOKENS','CREATOR_EARNINGS','PLATFORM_CLEARING','PAYMENT_CLEARING'));
+ALTER TABLE "wallet_transactions"
+  ADD CONSTRAINT "wallet_transactions_status_check"
+  CHECK ("status" IN ('PENDING','POSTED','REVERSED','FAILED'));
+
+CREATE OR REPLACE FUNCTION prevent_wallet_transaction_mutation()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'wallet transaction headers are immutable';
+END;
+$$;
+DROP TRIGGER IF EXISTS "wallet_transactions_immutable" ON "wallet_transactions";
+CREATE TRIGGER "wallet_transactions_immutable"
+  BEFORE UPDATE OR DELETE ON "wallet_transactions"
+  FOR EACH ROW EXECUTE FUNCTION prevent_wallet_transaction_mutation();

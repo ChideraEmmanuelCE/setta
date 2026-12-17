@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleHelp, Clock3, Gamepad2, RotateCw, ShieldCheck, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleHelp, Clock3, Coins, Dices, Gift, Gamepad2, Grid3X3, Palette, RotateCw, ShieldCheck, Spade, Target, Trophy, Users } from "lucide-react";
 
 const gameOptions = [
   { name:"Even or Odd",category:"QUICK PICK",description:"Call whether the hidden number from 1 to 100 is even or odd.",odds:"50% EVEN · 50% ODD",icon:"01",choices:[["EVEN","Even","Numbers divisible by two"],["ODD","Odd","Numbers not divisible by two"]] },
@@ -19,6 +19,21 @@ const gameOptions = [
 ] as const;
 
 type GameName = typeof gameOptions[number]["name"];
+
+function GameArtwork({game}:{game:GameName}){
+  return <div className={`game-artwork game-artwork-${game.toLowerCase().replaceAll(" ","-")}`} aria-hidden="true">
+    {game==="Even or Odd"&&<div className="game-art-numbers"><b>24</b><b>37</b></div>}
+    {game==="Spin the Bottle"&&<div className="game-art-bottle"><RotateCw size={38}/></div>}
+    {game==="Lucky Spin"&&<div className="game-art-wheel"><span>5</span><span>10</span><span>15</span><span>25</span><span>XP</span></div>}
+    {game==="Coin Flip"&&<div className="game-art-coin"><Coins size={43}/><b> S </b></div>}
+    {game==="High or Low"&&<div className="game-art-cards"><b><span>8</span><Spade size={18}/></b><b><span>K</span><Spade size={18}/></b></div>}
+    {game==="Mystery Boxes"&&<div className="game-art-boxes">{[1,2,3,4,5].map(n=><span key={n}><Gift size={18}/></span>)}</div>}
+    {game==="Safe Tiles"&&<div className="game-art-tiles">{Array.from({length:9},(_,n)=><span key={n}>{n===4?<Target size={14}/>:<i/>}</span>)}</div>}
+    {game==="Target Dice"&&<div className="game-art-dice"><Dices size={48}/><b>7</b></div>}
+    {game==="Hot Seat Draw"&&<div className="game-art-seats">{Array.from({length:8},(_,n)=><span key={n}><Users size={15}/></span>)}</div>}
+    {game==="Color Drop"&&<div className="game-art-colors"><i/><i/><i/><i/></div>}
+  </div>;
+}
 type Commitment = {id:string;requestId:string;game:GameName;serverSeedHash:string;clientSeed:string;nonce:number};
 type FairnessProof = {serverSeedHash:string;serverSeed:string;clientSeed:string;nonce:number;digest:string};
 type Play = {id:string;game:string;selection:string|null;outcome:string;points:number;createdAt:string;commitmentId?:string|null;fairness:FairnessProof|null};
@@ -72,7 +87,7 @@ export default function GamesPage(){
           <div className="game-tabs">{gameOptions.map(item=><button key={item.name} className={selectedGame===item.name?"is-selected":""} onClick={()=>changeGame(item.name)}><span>{item.icon}</span><b>{item.name}</b><small>{item.category}</small></button>)}</div>
           <div className="game-active">
             <div className="game-active-top"><span>{activeGame.category}</span><span><ShieldCheck size={13}/> COMMIT–REVEAL</span></div>
-            <h2>{selectedGame}</h2><p>{activeGame.description}</p>
+            <h2>{selectedGame}</h2><p>{activeGame.description}</p><GameArtwork game={selectedGame}/>
             <div className="game-odds"><span>ROUND PROBABILITY</span><strong>{activeGame.odds}</strong></div>
             {status==="authenticated"?<>
               {!commitment&&!result&&<button className="game-play-button" onClick={()=>void prepareRound()} disabled={loading}>{loading?"Preparing secure round…":"Prepare round"} <ShieldCheck size={16}/></button>}

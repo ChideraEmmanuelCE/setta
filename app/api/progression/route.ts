@@ -11,6 +11,7 @@ export async function GET() {
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Sign in to view your progression." }, { status: 401 });
   }
+  if (!db && demoModeEnabled) { const plays=listDemoPlays(session.user.id); return NextResponse.json({progression:calculateProgression({totalXp:plays.reduce((n,p)=>n+p.points,0),roundsPlayed:plays.length,bestRound:plays.reduce((n,p)=>Math.max(n,p.points),0)}),mode:"DEMO"}); }
   if (!db) {
     return NextResponse.json({ error: "Progression is temporarily unavailable." }, { status: 503 });
   }

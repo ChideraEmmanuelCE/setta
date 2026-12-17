@@ -11,6 +11,7 @@ export async function GET(_request: Request, { params }: Context) {
   const session = await auth();
   const { inviteCode } = await params;
   if (!db && demoModeEnabled) { const battle=getDemoBattle(inviteCode); if(!battle)return NextResponse.json({error:"Invitation not found."},{status:404}); return NextResponse.json({battle:{id:battle.id,inviteCode:battle.inviteCode,title:battle.title,game:battle.game,category:battle.category,format:battle.format,durationMinutes:battle.durationMinutes,status:battle.status,createdAt:battle.createdAt,participantCount:battle.participants.length,capacity:battle.format==="2 vs 2"?4:battle.format==="Open challenge"?20:2,isHost:session?.user?.id===battle.hostId}}); }
+  if (!db) return NextResponse.json({error:"Database is not configured."},{status:503});
   const [battle] = await db.select({
     id: battles.id,
     hostId: battles.hostId,

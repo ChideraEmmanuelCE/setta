@@ -15,3 +15,5 @@ ALTER TABLE "game_plays"
   ADD COLUMN IF NOT EXISTS "commitment_id" uuid REFERENCES "game_round_commitments"("id") ON DELETE SET NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS "game_plays_commitment_id_unique" ON "game_plays" ("commitment_id");
 CREATE INDEX IF NOT EXISTS "game_round_commitments_user_created_idx" ON "game_round_commitments" ("user_id", "created_at");
+
+ALTER TABLE "game_round_commitments" ALTER COLUMN "nonce" TYPE bigint;

@@ -244,7 +244,15 @@ export async function POST(request: Request, { params }: Context) {
       if (battle.status !== "OPEN") return { error: "This battle is not open.", status: 409 as const };
       const [total] = await tx.select({ value: count() }).from(battleParticipants)
         .where(eq(battleParticipants.battleId, battle.id));
-      if (total.value < 2) return { error: "At least two participants are required to start.", status: 409 as const };
+      const minimumParticipants = battle.format === "2 vs 2" ? 4 : 2;
+      if (total.value < minimumParticipants) {
+        return {
+          error: battle.format === "2 vs 2"
+            ? "A 2 vs 2 battle needs four participants before it can start."
+            : "At least two participants are required to start.",
+          status: 409 as const,
+        };
+      }
       await tx.update(battles).set({ status: "LIVE", startsAt: new Date() }).where(eq(battles.id, battle.id));
       await tx.insert(battleEvents).values({ battleId: battle.id, userId: session.user.id, eventType: "SYSTEM", body: "The host started the battle." });
       return { ok: true };

@@ -775,3 +775,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .battle-room-game-choice-many{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .battle-room-game-choice-many button{min-width:0;min-height:42px;padding:8px 5px;font-size:10px}
 @media(max-width:520px){.game-choice-grid-dense{grid-template-columns:repeat(3,minmax(0,1fr))}.battle-room-game-choice-many{grid-template-columns:repeat(3,minmax(0,1fr))}.game-tabs button>b{font-size:8px}.game-tabs button>small{font-size:5.5px}}
+
+.game-choice-grid-colors{grid-template-columns:repeat(4,minmax(0,1fr))}
+.game-choice-grid-colors button{min-height:74px;justify-items:center;align-content:center;text-align:center}
+.game-choice-red strong{color:#d64a4a}.game-choice-blue strong{color:#477ed8}.game-choice-yellow strong{color:#c69a20}.game-choice-green strong{color:#3c9b69}
+.game-choice-red.is-picked{background:rgba(214,74,74,.1)}.game-choice-blue.is-picked{background:rgba(71,126,216,.1)}.game-choice-yellow.is-picked{background:rgba(198,154,32,.12)}.game-choice-green.is-picked{background:rgba(60,155,105,.1)}
+.game-choice-box_1,.game-choice-box_2,.game-choice-box_3,.game-choice-box_4,.game-choice-box_5{min-height:84px!important}
+@media(max-width:520px){.game-choice-grid-colors{grid-template-columns:repeat(2,minmax(0,1fr))}}

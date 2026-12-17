@@ -26,14 +26,14 @@ export function hashServerSeed(serverSeed: string): string {
 }
 
 function fairIndex(serverSeed:string,clientSeed:string,nonce:number,game:LaunchGame,range:number){
-  const space=1n<<64n;
-  const limit=space-(space%BigInt(range));
+  const space=2**32;
+  const limit=space-(space%range);
   for(let counter=0;counter<128;counter++){
     const digest=createHmac("sha256",serverSeed)
       .update(`${clientSeed}:${nonce}:${game}:${counter}`,"utf8")
       .digest("hex");
-    const value=BigInt("0x"+digest.slice(0,16));
-    if(value<limit)return {index:Number(value%BigInt(range)),digest};
+    const value=Number.parseInt(digest.slice(0,8),16);
+    if(value<limit)return {index:value%range,digest};
   }
   throw new Error("Unable to derive an unbiased game result.");
 }

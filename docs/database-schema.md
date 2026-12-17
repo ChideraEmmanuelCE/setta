@@ -6,7 +6,7 @@ Setta uses Neon PostgreSQL with Drizzle ORM.
 
 The repository includes a manual GitHub Actions workflow at **Actions → Apply Setta database schema → Run workflow**.
 
-Before running it, add a repository or organization Actions secret named `DATABASE_URL` containing the Neon pooled connection string. The workflow runs `npm run db:push` against that database, then applies the idempotent SQL safeguards in migrations `0002` through `0004`.
+Before running it, add a repository or organization Actions secret named `DATABASE_URL` containing the Neon pooled connection string. The workflow runs `npm run db:push` against that database, then applies the idempotent SQL safeguards in migrations `0002` through `0005`.
 
 For local development, set `DATABASE_URL` in your local environment and run:
 

@@ -74,7 +74,14 @@ export async function postWalletTransaction(input: WalletTransactionInput) {
         amount: walletLedgerEntries.amount,
         currency: walletLedgerEntries.currency,
       }).from(walletLedgerEntries).where(eq(walletLedgerEntries.transactionId, existing.id));
-      const canonicalEntries = (entries: WalletLedgerInput[]) => entries
+      const canonicalEntries = (entries: Array<{
+        userId: string | null;
+        accountCode: string;
+        balanceType: string;
+        direction: string;
+        amount: number;
+        currency: string;
+      }>) => entries
         .map((entry) => JSON.stringify([entry.userId, entry.accountCode, entry.balanceType, entry.direction, entry.amount, entry.currency]))
         .sort()
         .join("|");

@@ -108,7 +108,7 @@ export default function LandingPage() {
             <div className="hero-photo" style={{backgroundImage:"linear-gradient(90deg,rgba(8,9,11,.94) 0%,rgba(8,9,11,.72) 42%,rgba(8,9,11,.06) 100%),url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1600&q=90')"}}/>
             <div className="hero-copy"><div className="hero-kicker"><span className="red-pin"/> SETTA GAME CENTRE</div><h2>FIND YOUR<br/><span>NEXT GAME.</span></h2><p>Discover open battles, play social games and meet creators from the Setta community.</p>
               <div className="hero-live-meta">BATTLES <span className="hero-meta-divider"/> SOCIAL GAMES · CREATORS · COMMUNITY</div>
-              <button onClick={openApp} className="hero-button">Explore games <ArrowUpRight size={15} aria-hidden="true"/></button>
+              <Link href="/games" className="hero-button">Explore games <ArrowUpRight size={15} aria-hidden="true"/></Link>
             </div>
             <div className="hero-tag">YOUR GAME. YOUR COMMUNITY. <span>SETTA</span></div>
           </section>

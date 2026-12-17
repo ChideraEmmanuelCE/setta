@@ -3,6 +3,7 @@ import { and, count, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { battleParticipants, battles, notifications } from "@/lib/db/schema";
+import { demoModeEnabled, getDemoBattle, getDemoProfile, joinDemoBattle } from "@/lib/demo-store";
 
 type Context = { params: Promise<{ inviteCode: string }> };
 

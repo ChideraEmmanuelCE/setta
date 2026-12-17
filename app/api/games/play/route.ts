@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, count, desc, eq, gte } from "drizzle-orm";
+import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -23,7 +23,9 @@ export async function GET() {
     commitmentId: gamePlays.commitmentId,
   }).from(gamePlays).where(eq(gamePlays.userId, session.user.id))
     .orderBy(desc(gamePlays.createdAt)).limit(20);
-  return NextResponse.json({ plays });
+  const [totals] = await db.select({ totalXp: sql<number>`coalesce(sum(${gamePlays.points}), 0)` })
+    .from(gamePlays).where(eq(gamePlays.userId, session.user.id));
+  return NextResponse.json({ plays, totalXp: Number(totals.totalXp) || 0 });
 }
 
 export async function POST(request: Request) {

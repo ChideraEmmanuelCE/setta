@@ -1,35 +1,16 @@
-import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { and, count, desc, eq, gte } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { gamePlays } from "@/lib/db/schema";
+import { gamePlays, gameRoundCommitments } from "@/lib/db/schema";
+import { resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
 
 const playSchema = z.discriminatedUnion("game", [
-  z.object({ game: z.literal("Even or Odd"), selection: z.enum(["EVEN", "ODD"]), requestId: z.string().uuid() }),
-  z.object({ game: z.literal("Lucky Spin"), requestId: z.string().uuid() }),
-  z.object({ game: z.literal("Spin the Bottle"), requestId: z.string().uuid() }),
+  z.object({ game: z.literal("Even or Odd"), selection: z.enum(["EVEN", "ODD"]), commitmentId: z.string().uuid(), requestId: z.string().uuid() }),
+  z.object({ game: z.literal("Lucky Spin"), commitmentId: z.string().uuid(), requestId: z.string().uuid() }),
+  z.object({ game: z.literal("Spin the Bottle"), commitmentId: z.string().uuid(), requestId: z.string().uuid() }),
 ]);
-
-const socialPrompts = [
-  "Give someone in the room a genuine compliment.",
-  "Name a song that matches your mood right now.",
-  "Tell the group about a small win from this week.",
-  "Describe your dream weekend in ten seconds.",
-  "Share one skill you wish you could master instantly.",
-  "Give your best sports commentator introduction.",
-  "Name a film you think everyone should watch.",
-  "Tell a short story about an unexpected good moment.",
-];
-
-const wheel = [
-  { label: "No points this time", points: 0 },
-  { label: "5 experience points", points: 5 },
-  { label: "10 experience points", points: 10 },
-  { label: "15 experience points", points: 15 },
-  { label: "25 experience points", points: 25 },
-];
 
 export async function GET() {
   const session = await auth();
@@ -49,53 +30,92 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
 
   const parsed = playSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Choose a valid game and submit a valid play request." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Prepare a round first, then submit a valid game choice." }, { status: 400 });
   const input = parsed.data;
 
   const result = await db.transaction(async (tx) => {
     const [existing] = await tx.select({
       id: gamePlays.id, game: gamePlays.game, selection: gamePlays.selection,
       outcome: gamePlays.outcome, points: gamePlays.points, createdAt: gamePlays.createdAt,
-    }).from(gamePlays).where(and(eq(gamePlays.requestId, input.requestId), eq(gamePlays.userId, session.user.id))).limit(1);
-    if (existing) return { play: existing, replayed: true };
+      commitmentId: gamePlays.commitmentId,
+    }).from(gamePlays).where(and(
+      eq(gamePlays.requestId, input.requestId),
+      eq(gamePlays.userId, session.user.id),
+    )).limit(1);
+
+    if (existing) {
+      const [commitment] = existing.commitmentId ? await tx.select({
+        serverSeedHash: gameRoundCommitments.serverSeedHash,
+        serverSeed: gameRoundCommitments.serverSeed,
+        clientSeed: gameRoundCommitments.clientSeed,
+        nonce: gameRoundCommitments.nonce,
+      }).from(gameRoundCommitments).where(eq(gameRoundCommitments.id, existing.commitmentId)).limit(1) : [];
+      return {
+        play: existing,
+        fairness: commitment ? {
+          ...commitment,
+          digest: resolveCommittedRound({
+            game: existing.game as LaunchGame,
+            selection: existing.selection === "EVEN" || existing.selection === "ODD" ? existing.selection : undefined,
+            serverSeed: commitment.serverSeed,
+            clientSeed: commitment.clientSeed,
+            nonce: commitment.nonce,
+          }).digest,
+        } : null,
+        replayed: true,
+      };
+    }
 
     const [recent] = await tx.select({ total: count() }).from(gamePlays)
       .where(and(eq(gamePlays.userId, session.user.id), gte(gamePlays.createdAt, new Date(Date.now() - 60_000))));
     if (recent.total >= 10) return { error: "You've played several rounds. Wait a moment and try again.", status: 429 as const };
 
-    let outcome = "";
-    let points = 0;
-    let selection: string | null = null;
+    const [commitment] = await tx.select().from(gameRoundCommitments)
+      .where(and(
+        eq(gameRoundCommitments.id, input.commitmentId),
+        eq(gameRoundCommitments.userId, session.user.id),
+        eq(gameRoundCommitments.game, input.game),
+      )).for("update").limit(1);
+    if (!commitment) return { error: "This round commitment was not found. Prepare a new round.", status: 404 as const };
+    if (commitment.consumedAt) return { error: "This round commitment has already been used. Prepare a new round.", status: 409 as const };
 
-    if (input.game === "Even or Odd") {
-      selection = input.selection;
-      const number = randomInt(1, 101);
-      const actual = number % 2 === 0 ? "EVEN" : "ODD";
-      const correct = actual === input.selection;
-      points = correct ? 10 : 0;
-      outcome = `The number was ${number} (${actual}). ${correct ? "Correct call — 10 experience points." : "Not this round — try again."}`;
-    } else if (input.game === "Lucky Spin") {
-      const prize = wheel[randomInt(0, wheel.length)];
-      points = prize.points;
-      outcome = `The wheel landed on: ${prize.label}.`;
-    } else {
-      outcome = socialPrompts[randomInt(0, socialPrompts.length)];
-    }
+    const resolved = resolveCommittedRound({
+      game: input.game,
+      selection: input.game === "Even or Odd" ? input.selection : undefined,
+      serverSeed: commitment.serverSeed,
+      clientSeed: commitment.clientSeed,
+      nonce: commitment.nonce,
+    });
 
     const [created] = await tx.insert(gamePlays).values({
-      requestId: input.requestId, userId: session.user.id, game: input.game,
-      selection, outcome, points,
+      requestId: input.requestId,
+      commitmentId: commitment.id,
+      userId: session.user.id,
+      game: input.game,
+      selection: resolved.selection,
+      outcome: resolved.outcome,
+      points: resolved.points,
     }).onConflictDoNothing().returning({
       id: gamePlays.id, game: gamePlays.game, selection: gamePlays.selection,
       outcome: gamePlays.outcome, points: gamePlays.points, createdAt: gamePlays.createdAt,
     });
 
-    if (created) return { play: created, replayed: false };
-    const [replay] = await tx.select({
-      id: gamePlays.id, game: gamePlays.game, selection: gamePlays.selection,
-      outcome: gamePlays.outcome, points: gamePlays.points, createdAt: gamePlays.createdAt,
-    }).from(gamePlays).where(and(eq(gamePlays.requestId, input.requestId), eq(gamePlays.userId, session.user.id))).limit(1);
-    return { play: replay, replayed: true };
+    if (!created) return { error: "This play request has already been processed. Refresh your game history.", status: 409 as const };
+
+    await tx.update(gameRoundCommitments).set({ consumedAt: new Date() })
+      .where(eq(gameRoundCommitments.id, commitment.id));
+
+    return {
+      play: created,
+      fairness: {
+        serverSeedHash: commitment.serverSeedHash,
+        serverSeed: commitment.serverSeed,
+        clientSeed: commitment.clientSeed,
+        nonce: commitment.nonce,
+        digest: resolved.digest,
+      },
+      replayed: false,
+    };
   });
 
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });

@@ -77,7 +77,7 @@ export function joinDemoBattle(code:string,userId:string) {
 }
 export function createDemoCommitment(input:{userId:string;game:string;requestId:string;clientSeed:string}) {
   const existingId=state.commitmentByRequest.get(input.requestId);
-  if(existingId){const old=state.commitments.get(existingId);if(old&&old.userId===input.userId&&old.game===input.game&&!old.consumedAt&&old.expiresAt>Date.now())return old;return null;}
+  if(existingId){const old=state.commitments.get(existingId);if(old&&old.userId===input.userId&&old.game===input.game&&!old.consumedAt&&old.expiresAt.getTime()>Date.now())return old;return null;}
   const serverSeed=randomBytes(32).toString("hex");
   const item:DemoCommitment={id:randomUUID(),...input,serverSeed,serverSeedHash:createHash("sha256").update(serverSeed).digest("hex"),nonce:Date.now(),expiresAt:new Date(Date.now()+5*60_000),consumedAt:null};
   state.commitments.set(item.id,item);state.commitmentByRequest.set(input.requestId,item.id);return item;
@@ -102,7 +102,6 @@ export function getDemoBattleRoom(code:string,userId:string) {
     battle.activeRound=null;
   }
   const participants=battle.participants.map(p=>({side:p.side,joinedAt:p.joinedAt,displayName:getDemoProfile(p.userId)?.displayName??"Setta player",username:getDemoProfile(p.userId)?.isPublic?getDemoProfile(p.userId)?.username??null:null,isHost:p.userId===battle.hostId,presence:Date.now()-p.lastSeenAt.getTime()<45_000?"ONLINE" as const:"AWAY" as const}));
-  const scores=participants.map(p=>({username:p.username,displayName:p.displayName,side:p.side,points:battle.rounds.filter(r=>getDemoProfile(battle.participants.find(x=>x.side===p.side&&getDemoProfile(x.userId)?.displayName===p.displayName)?.userId??"")?.displayName===p.displayName).reduce((n,r)=>n+r.points,0)}));
   const active=battle.activeRound;
   const activeRound=active?{id:active.id,roundNumber:active.roundNumber,game:active.game,status:"OPEN",submittedCount:active.submissions.size,readyCount:active.ready.size,participantCount:battle.participants.length,hasSubmitted:active.submissions.has(userId),hasReviewed:active.ready.has(userId),createdAt:active.createdAt,commitmentHash:active.serverSeedHash}:null;
   const latest=battle.resolvedRounds[battle.resolvedRounds.length-1]??null;

@@ -143,41 +143,40 @@ export default function LandingPage() {
             <div className="hero-tag">YOUR GAME. YOUR COMMUNITY. <span>SETTA</span></div>
           </section>
 
-          <section className="section-block sports-lobby">
-<div className="section-heading"><div><div className="eyebrow">PICK YOUR SPORT</div><h2>Sports & challenges</h2></div><button onClick={openApp}>Open full game centre <ArrowRight size={15} aria-hidden="true"/></button></div>
-<div className="sport-category-grid">{sportCategories.map(s=><button key={s.key} className={"sport-category "+(activeSport===s.key?"sport-category-active":"")} onClick={()=>{setActiveSport(s.key);setShowAllFixtures(false);setSelectedMarket("All")}}><span className="sport-category-image" style={{backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.12)),url('"+s.image+"')"}}/><span className="sport-category-copy"><s.Icon size={15}/><b>{s.name}</b><small>10 matchups</small></span></button>)}</div>
-<div className="sport-board-heading"><div><span className="eyebrow">SETTA COMMUNITY SERIES</span><h3>{activeCategory.name} challenges</h3><p>Explore sample matchups and choose a prediction format to try in the app.</p></div><span className="preview-count">10 PREVIEWS</span></div>
-<div className="market-scroll" aria-label="Challenge formats"><button className={selectedMarket==="All"?"market-active":""} onClick={()=>setSelectedMarket("All")}>All formats</button>{activeCategory.markets.map(m=><button key={m} className={selectedMarket===m?"market-active":""} onClick={()=>setSelectedMarket(m)}>{m}</button>)}</div>
-<div className="fixture-list">{visibleFixtures.map(f=><article className="fixture-card" key={f.id}><div className="fixture-image" style={{backgroundImage:"url('"+f.image+"')"}}><span>{activeCategory.name.toUpperCase()}</span></div><div className="fixture-main"><div className="fixture-league">{f.league}<span>{f.time}</span>{f.status === "LIVE" && <span className="fixture-live-badge"><i className="live-indicator" aria-hidden="true"/>LIVE NOW</span>}</div><div className="fixture-teams"><div className="fixture-team"><img src={f.homeFlag} alt=""/><b>{f.home}</b></div><strong>{f.score}</strong><div className="fixture-team"><img src={f.awayFlag} alt=""/><b>{f.away}</b></div></div><div className="fixture-desc">{f.label}</div><div className="fixture-markets">{(selectedMarket==="All"?f.markets.slice(0,4):[selectedMarket]).map(m=><span key={m}>{m}</span>)}</div></div><button className="fixture-cta" onClick={openApp}>View <ArrowUpRight size={14}/></button></article>)}</div>
-<div className="fixture-more"><span>Showing {visibleFixtures.length} of 10 {activeCategory.name.toLowerCase()} matchups</span><button onClick={()=>setShowAllFixtures(!showAllFixtures)}>{showAllFixtures?"Show less":"See more"} <ArrowRight size={14}/></button></div>{showAllFixtures && <div className="sport-app-prompt"><div><span className="eyebrow">THE FULL SETTA EXPERIENCE</span><h4>More matches. More ways to play.</h4><p>Open the Setta app to join community challenges, follow creators and track your XP progress.</p></div><button onClick={openApp}>Get the app <ArrowUpRight size={15}/></button></div>}
-<p className="sports-disclaimer">Illustrative community matchups and prediction formats, not live fixtures or bookmaker odds. Setta challenges use progression-only XP with no cash value.</p>
-</section>
-<section className="section-block">
-            <div className="section-heading"><div><div className="eyebrow">FAST. SOCIAL. FUN.</div><h2>Quick games</h2></div><button onClick={openApp}>Game library <ArrowRight size={15} aria-hidden="true"/></button></div>
-            <div className="game-grid">{games.map(g=><button className="game-card" key={g.name} onClick={openApp}><div className="game-art" style={{backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.74),transparent 72%),url('"+g.art+"')"}}><span>{g.category}</span></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Play in app <ArrowUpRight size={14} aria-hidden="true"/></span></div></button>)}</div>
+          <section className="section-block battle-discovery" id="battles">
+            <div className="section-heading"><div><div className="eyebrow">FIND YOUR NEXT MATCHUP</div><h2>Open battles</h2><p className="creator-section-intro">Join a community challenge or create one with your own rules.</p></div><Link className="section-link" href="/battles">Explore battles <ArrowRight size={15}/></Link></div>
+            {battleLoading ? <div className="discovery-empty">Loading open challenges…</div> : openBattles.length ? <div className="open-battle-grid">{openBattles.map((battle) => <article className="open-battle-card" key={battle.inviteCode}>
+              <div className="open-battle-top"><span className="open-battle-status"><i/> OPEN CHALLENGE</span><small>{battle.format}</small></div>
+              <h3>{battle.title}</h3><p>{battle.game} · Hosted by {battle.hostName}</p>
+              <div className="open-battle-bottom"><span><Users size={13}/>{battle.participantCount}/{battle.capacity} players</span><Link href={"/battle/"+encodeURIComponent(battle.inviteCode)}>View challenge <ArrowUpRight size={13}/></Link></div>
+            </article>)}</div> : <div className="discovery-empty"><div><Swords size={20}/></div><strong>No open battles just yet.</strong><p>Be the first to set up a challenge and invite your community.</p><Link href="/battles">Create a battle <ArrowRight size={14}/></Link></div>}
+          </section>
+          <section className="section-block" id="games">
+            <div className="section-heading"><div><div className="eyebrow">THE FIRST THREE GAMES</div><h2>Quick games</h2><p className="creator-section-intro">Short social rounds. Results are saved to your Setta XP record.</p></div><Link className="section-link" href="/games">Open game room <ArrowRight size={15}/></Link></div>
+            <div className="game-grid">{games.map(g=><Link className="game-card" key={g.name} href={"/games?game="+encodeURIComponent(g.name)}><div className="game-art" style={{backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.74),transparent 72%),url('"+g.art+"')"}}><span>{g.category}</span></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Open game <ArrowUpRight size={14} aria-hidden="true"/></span></div></Link>)}</div>
           </section>
 
           <section className="section-block battle-section">
-            <div className="section-heading"><div><div className="eyebrow">COMMUNITY COMPETITION</div><h2>Creator battles</h2></div><button onClick={openApp}>See battles <ArrowRight size={15} aria-hidden="true"/></button></div>
+            <div className="section-heading"><div><div className="eyebrow">CREATOR COMPETITION</div><h2>Make it a head-to-head.</h2></div><Link className="section-link" href="/battles">Create a battle <ArrowRight size={15}/></Link></div>
             <div className="battle-feature">
               <div className="battle-photo" style={{backgroundImage:"url('https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1000&q=85')"}}/>
-              <div className="battle-content"><span className="battle-label">COMMUNITY MATCHUP</span><h3>Bring your people.<br/>Back your side.</h3><p>Create a battle, invite your community and compete together.</p><button onClick={openApp}>Start a battle <ArrowUpRight size={15} aria-hidden="true"/></button></div>
+              <div className="battle-content"><span className="battle-label">YOUR COMMUNITY. YOUR CHALLENGE.</span><h3>Bring your people.<br/>Play it out.</h3><p>Create a room, invite an opponent and compete across Setta’s launch games.</p><Link href="/battles">Build a challenge <ArrowUpRight size={15}/></Link></div>
               <div className="battle-number">S / 02</div>
             </div>
           </section>
 
-          <section className="section-block creators-section">
-            <div className="section-heading"><div><div className="eyebrow">MEET THE COMMUNITY</div><h2>Players & creators</h2><p className="creator-section-intro">Discover the people behind the challenges, follow their progress and find your next opponent.</p></div><button onClick={openApp}>View leaderboard <ArrowRight size={15} aria-hidden="true"/></button></div>
-            <div className="creator-preview-note"><span className="creator-note-dot"/><span>PLAYER SPOTLIGHT</span><small>Preview profiles · sample stats</small></div>
-            <div className="creator-grid">{creators.map((c)=><article className="creator-card" key={c.handle}>
-              <button className="creator-profile-open" onClick={openApp} aria-label={"Open "+c.name+"'s profile"}>
-                <div className="creator-cover"><img src={c.image} alt={c.name}/><span className="creator-rank">RANK #{c.rank}</span><span className="creator-country"><img src={c.flag} alt={c.country+" flag"}/>{c.country}</span></div>
-                <div className="creator-details"><div className="creator-name-line"><b>{c.name}</b><span className="creator-xp">{c.xp} XP</span></div><small>{c.handle}</small><span className="creator-specialty">{c.specialty}</span>
-                  <div className="creator-stats"><span><b>{c.wins}</b><small>WINS</small></span><span><b>{c.battles}</b><small>BATTLES</small></span><span><b>{c.supporters}</b><small>SUPPORTERS</small></span></div>
+          <section className="section-block creators-section" id="creators">
+            <div className="section-heading"><div><div className="eyebrow">MEET THE COMMUNITY</div><h2>Players & creators</h2><p className="creator-section-intro">Real public profiles from the Setta community. Follow creators, explore their records and find your next opponent.</p></div><Link className="section-link" href="/leaderboard">Leaderboard <ArrowRight size={15}/></Link></div>
+            <div className="creator-preview-note"><span className="creator-note-dot"/><span>PUBLIC CREATOR PROFILES</span><small>Live community data</small></div>
+            {creatorLoading ? <div className="discovery-empty">Loading creator profiles…</div> : creatorProfiles.length ? <div className="creator-grid">{creatorProfiles.map((c,index)=><article className="creator-card" key={c.username}>
+              <Link className="creator-profile-open" href={"/creator/"+encodeURIComponent(c.username)} aria-label={"Open "+c.displayName+"'s profile"}>
+                <div className="creator-cover">{c.image ? <img src={c.image} alt={c.displayName+" profile photo"}/> : <div className="creator-avatar-empty"><UserRound size={32}/></div>}<span className="creator-rank">#{String(index+1).padStart(2,"0")} DISCOVERED</span><span className="creator-country">{c.location || "Setta member"}</span></div>
+                <div className="creator-details"><div className="creator-name-line"><b>{c.displayName}</b><span className="creator-xp">{c.followerCount.toLocaleString()} followers</span></div><small>@{c.username}</small><span className="creator-specialty">{c.category}</span>
+                  <div className="creator-stats"><span><b>{c.followerCount.toLocaleString()}</b><small>FOLLOWERS</small></span><span><b>PUBLIC</b><small>PROFILE</small></span><span><b>SETTA</b><small>MEMBER</small></span></div>
                 </div>
-              </button>
-              <div className="creator-card-actions"><span><Trophy size={12}/> COMMUNITY RANKING</span><button onClick={openApp}>View profile <ArrowUpRight size={13}/></button></div>
-            </article>)}</div>
+              </Link>
+              <div className="creator-card-actions"><span><Users size={12}/> COMMUNITY MEMBER</span><Link href={"/creator/"+encodeURIComponent(c.username)}>View profile <ArrowUpRight size={13}/></Link></div>
+            </article>)}</div> : <div className="discovery-empty"><div><Users size={20}/></div><strong>Creator profiles will appear here.</strong><p>Set up a public profile in Setta Studio to join the discovery list.</p><Link href="/studio">Set up your profile <ArrowRight size={14}/></Link></div>}
           </section>
           <footer className="page-footer"><Link href="/" className="brand"><span className="brand-symbol">S</span><span>setta</span></Link><span>SPORTS. GAMES. COMMUNITY.</span><div><button onClick={openApp}>About</button><button onClick={openApp}>Help</button><button onClick={openApp}>Guidelines</button></div><small>© 2026 Setta</small></footer>
         </section>

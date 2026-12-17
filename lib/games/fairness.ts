@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 
 export type LaunchGame = "Even or Odd" | "Spin the Bottle" | "Lucky Spin";
 
@@ -20,6 +20,31 @@ const wheel = [
   { label: "15 experience points", points: 15 },
   { label: "25 experience points", points: 25 },
 ];
+
+
+function seedEncryptionKey(): Buffer {
+  const material = process.env.SETTA_SEED_ENCRYPTION_KEY || process.env.AUTH_SECRET;
+  if (!material) throw new Error("Set SETTA_SEED_ENCRYPTION_KEY or AUTH_SECRET before enabling committed game rounds.");
+  return createHash("sha256").update(material, "utf8").digest();
+}
+
+export function encryptServerSeed(serverSeed: string): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", seedEncryptionKey(), iv);
+  const ciphertext = Buffer.concat([cipher.update(serverSeed, "utf8"), cipher.final()]);
+  return `v1.${iv.toString("hex")}.${cipher.getAuthTag().toString("hex")}.${ciphertext.toString("hex")}`;
+}
+
+export function decryptServerSeed(encryptedSeed: string): string {
+  const [version, ivHex, tagHex, ciphertextHex] = encryptedSeed.split(".");
+  if (version !== "v1" || !ivHex || !tagHex || !ciphertextHex) throw new Error("Invalid encrypted server seed.");
+  const decipher = createDecipheriv("aes-256-gcm", seedEncryptionKey(), Buffer.from(ivHex, "hex"));
+  decipher.setAuthTag(Buffer.from(tagHex, "hex"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(ciphertextHex, "hex")),
+    decipher.final(),
+  ]).toString("utf8");
+}
 
 export function hashServerSeed(serverSeed: string): string {
   return createHash("sha256").update(serverSeed, "utf8").digest("hex");

@@ -78,13 +78,30 @@ ALTER TABLE "wallet_transactions"
   ADD CONSTRAINT "wallet_transactions_status_check"
   CHECK ("status" IN ('PENDING','POSTED','REVERSED','FAILED'));
 
-CREATE OR REPLACE FUNCTION prevent_wallet_transaction_mutation()
-RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION protect_wallet_transaction_header()
+RETURNS trigger LANGUAGE plpgsql AS $
 BEGIN
-  RAISE EXCEPTION 'wallet transaction headers are immutable';
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'wallet transaction headers cannot be deleted';
+  END IF;
+  IF NEW.idempotency_key IS DISTINCT FROM OLD.idempotency_key
+    OR NEW.reference_type IS DISTINCT FROM OLD.reference_type
+    OR NEW.reference_id IS DISTINCT FROM OLD.reference_id
+    OR NEW.description IS DISTINCT FROM OLD.description
+    OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+    RAISE EXCEPTION 'wallet transaction identity fields are immutable';
+  END IF;
+  IF NOT (
+    (OLD.status = 'PENDING' AND NEW.status IN ('POSTED','FAILED'))
+    OR (OLD.status = 'POSTED' AND NEW.status = 'REVERSED')
+    OR OLD.status = NEW.status
+  ) THEN
+    RAISE EXCEPTION 'invalid wallet transaction status transition';
+  END IF;
+  RETURN NEW;
 END;
-$$;
+$;
 DROP TRIGGER IF EXISTS "wallet_transactions_immutable" ON "wallet_transactions";
 CREATE TRIGGER "wallet_transactions_immutable"
   BEFORE UPDATE OR DELETE ON "wallet_transactions"
-  FOR EACH ROW EXECUTE FUNCTION prevent_wallet_transaction_mutation();
+  FOR EACH ROW EXECUTE FUNCTION protect_wallet_transaction_header();

@@ -134,6 +134,7 @@ export async function postWalletTransaction(input: WalletTransactionInput) {
             updatedAt: new Date(),
           }).where(and(
             eq(wallets.userId, change.userId),
+            eq(wallets.currency, change.currency),
             ...(change.delta < 0 ? [gte(wallets.playableTokenBalance, -change.delta)] : []),
           )).returning({ userId: wallets.userId })
         : await tx.update(wallets).set({

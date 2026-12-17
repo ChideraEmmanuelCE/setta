@@ -3,6 +3,7 @@
 import { type FormEvent, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { LiveBattleMedia } from "@/components/live-battle-media";
 import { ArrowLeft, Check, CircleDot, Clock3, Flame, Heart, MessageCircle, Send, Share2, ShieldCheck, Swords, Users, Zap } from "lucide-react";
 
 type RoomEvent = { id:string; eventType:string; body:string; createdAt:string; displayName:string|null };
@@ -232,6 +233,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
         <div><p className="battle-room-kicker"><span/> LIVE MATCH ENVIRONMENT</p><h1>{room.battle.title}</h1><p>{room.battle.game} <i/> {room.battle.format} <i/> {room.battle.durationMinutes} minutes</p></div>
         <div className={`battle-room-status ${live?"is-live":room.battle.status==="COMPLETED"?"is-complete":""}`}><span/>{room.battle.status}</div>
       </section>
+      <LiveBattleMedia />
       <div className="battle-room-grid">
         <section className="battle-room-main">
           <div className="battle-room-stage">

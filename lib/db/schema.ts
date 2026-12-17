@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
-  boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar,
+  bigint, boolean, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar,
 } from "drizzle-orm/pg-core";
 
 // Auth.js adapter tables. Keep these names and columns aligned with @auth/neon-adapter.
@@ -72,7 +72,33 @@ export const battleParticipants = pgTable("battle_participants", {
 export const wallets = pgTable("wallets", {
   userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   balance: integer("balance").notNull().default(0),
+  playableTokenBalance: bigint("playable_token_balance", { mode: "number" }).notNull().default(0),
+  withdrawableBalanceMinor: bigint("withdrawable_balance_minor", { mode: "number" }).notNull().default(0),
+  currency: varchar("currency", { length: 3 }).notNull().default("NGN"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const walletTransactions = pgTable("wallet_transactions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  idempotencyKey: varchar("idempotency_key", { length: 96 }).notNull().unique(),
+  referenceType: varchar("reference_type", { length: 32 }).notNull(),
+  referenceId: varchar("reference_id", { length: 96 }),
+  status: varchar("status", { length: 16 }).notNull().default("POSTED"),
+  description: varchar("description", { length: 160 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const walletLedgerEntries = pgTable("wallet_ledger_entries", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  transactionId: uuid("transaction_id").notNull().references(() => walletTransactions.id, { onDelete: "restrict" }),
+  userId: text("user_id").references(() => users.id, { onDelete: "restrict" }),
+  accountCode: varchar("account_code", { length: 32 }).notNull(),
+  balanceType: varchar("balance_type", { length: 24 }).notNull(),
+  direction: varchar("direction", { length: 6 }).notNull(),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  currency: varchar("currency", { length: 3 }).notNull(),
+  idempotencyKey: varchar("idempotency_key", { length: 128 }).notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 export const tokenLedger = pgTable("token_ledger", {
   id: uuid("id").defaultRandom().primaryKey(),

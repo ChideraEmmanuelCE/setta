@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleHelp, Clock3, Gamepad2, RotateCw, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleHelp, Clock3, Gamepad2, RotateCw, ShieldCheck, Trophy } from "lucide-react";
 
 const gameOptions = [
   { name: "Even or Odd", category: "QUICK PICK", description: "Call the parity of a server-generated number between 1 and 100.", odds: "50% EVEN · 50% ODD", icon: "01" },
@@ -86,7 +86,7 @@ export default function GamesPage() {
   const totalXp = history.reduce((sum,item)=>sum+item.points,0);
 
   return <main className="games-shell">
-    <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> setta.</Link><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></header>
+    <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></header>
     <section className="games-main">
       <div className="games-heading"><span>SETTA GAME ROOM</span><h1>Play a quick<br/><em>round.</em></h1><p>Three launch games. Every round is committed before play, then revealed for independent verification.</p></div>
       <div className="games-layout">
@@ -109,7 +109,7 @@ export default function GamesPage() {
         <aside className="game-history-panel">
           <div className="game-history-head"><div><span>YOUR PROGRESS</span><h2>Recent rounds</h2></div><Trophy size={18}/></div>
           <div className="game-xp-total"><span>TOTAL XP EARNED IN HISTORY</span><strong>{totalXp.toLocaleString()} <small>XP</small></strong></div>
-          {historyLoading?<div className="game-history-empty">Loading your rounds…</div>:history.length?<div className="game-history-list">{history.slice(0,10).map(item=><article key={item.id}><div><strong>{item.game}</strong><small><Clock3 size={11}/>{new Date(item.createdAt).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></div><div className="game-history-actions"><b className={item.points>0?"has-xp":""}>{item.points>0?"+":""}{item.points} XP</b>{item.commitmentId&&<Link href={"/games/verify/"+item.id}>Verify</Link>}</div></article>)}</div>:<div className="game-history-empty"><Sparkles size={20}/><strong>Your first round starts here.</strong><p>Complete a game to see your activity and XP record.</p></div>}
+          {historyLoading?<div className="game-history-empty">Loading your rounds…</div>:history.length?<div className="game-history-list">{history.slice(0,10).map(item=><article key={item.id}><div><strong>{item.game}</strong><small><Clock3 size={11}/>{new Date(item.createdAt).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></div><div className="game-history-actions"><b className={item.points>0?"has-xp":""}>{item.points>0?"+":""}{item.points} XP</b>{item.commitmentId&&<Link href={"/games/verify/"+item.id}>Verify</Link>}</div></article>)}</div>:<div className="game-history-empty"><Gamepad2 size={20}/><strong>Your first round starts here.</strong><p>Complete a game to see your activity and XP record.</p></div>}
         </aside>
       </div>
     </section>

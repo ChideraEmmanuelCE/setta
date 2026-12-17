@@ -19,7 +19,7 @@ type Battle = {
   capacity: number;
 };
 
-const games = ["Even or Odd", "Spin the Bottle", "Lucky Spin"];
+const games = ["Even or Odd", "Spin the Bottle", "Lucky Spin", "Coin Flip", "High or Low", "Mystery Boxes", "Safe Tiles", "Target Dice", "Hot Seat Draw", "Color Drop"];
 const formats = ["1 vs 1", "2 vs 2", "Open challenge"];
 const categories = ["Creator challenge", "Sports", "Gaming", "Music", "Lifestyle", "Trivia"];
 

@@ -32,8 +32,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
         },
         async authorize(credentials) {
           const parsed = credentialsSchema.safeParse(credentials);
-          if (!parsed.success || !db) return null;
+          if (!parsed.success) return null;
           const email = parsed.data.email.toLowerCase();
+          if (!db && demoModeEnabled) {
+            const demoUser = findDemoUserByEmail(email);
+            if (!demoUser || !(await verifyPassword(parsed.data.password, demoUser.passwordHash))) return null;
+            return { id: demoUser.id, name: demoUser.name, email: demoUser.email, image: null };
+          }
+          if (!db) return null;
           const [user] = await db.select({
             id: users.id,
             name: users.name,

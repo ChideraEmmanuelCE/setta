@@ -47,7 +47,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
   return (
     <main className="invite-page">
       <header className="invite-nav">
-        <Link href="/" className="invite-brand"><span className="invite-mark">S</span> setta<span>.</span></Link>
+        <Link href="/" className="invite-brand"><span className="invite-mark">S</span> Setta</Link>
         <span className="invite-preview">INVITATION PREVIEW</span>
       </header>
       <section className="invite-main">

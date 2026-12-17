@@ -55,6 +55,7 @@ export const battles = pgTable("battles", {
   title: varchar("title", { length: 72 }).notNull(),
   game: varchar("game", { length: 32 }).notNull(),
   format: varchar("format", { length: 24 }).notNull().default("1 vs 1"),
+  visibility: varchar("visibility", { length: 16 }).notNull().default("PUBLIC"),
   durationMinutes: integer("duration_minutes").notNull().default(5),
   status: varchar("status", { length: 16 }).notNull().default("OPEN"),
   startsAt: timestamp("starts_at", { withTimezone: true }),

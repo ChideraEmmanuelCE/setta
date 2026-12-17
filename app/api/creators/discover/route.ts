@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { and, count, desc, eq, ilike, or } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { follows, profiles } from "@/lib/db/schema";
+import { follows, profiles, users } from "@/lib/db/schema";
 
 export async function GET(request: NextRequest) {
   if (!db) return NextResponse.json({ error: "Creator discovery is temporarily unavailable." }, { status: 503 });
@@ -34,11 +34,13 @@ export async function GET(request: NextRequest) {
       bio: profiles.bio,
       category: profiles.category,
       location: profiles.location,
+      image: users.image,
       followerCount: count(follows.followerId),
     }).from(profiles)
+      .innerJoin(users, eq(users.id, profiles.userId))
       .leftJoin(follows, eq(follows.creatorId, profiles.userId))
       .where(and(...filters))
-      .groupBy(profiles.userId)
+      .groupBy(profiles.userId, users.image)
       .orderBy(desc(count(follows.followerId)), desc(profiles.createdAt))
       .limit(limit + 1)
       .offset(offset),

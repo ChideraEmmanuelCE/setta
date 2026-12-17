@@ -9,7 +9,7 @@ export default async function SignInPage() {
   const googleReady = Boolean(process.env.DATABASE_URL && process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
 
   return <main className="auth-shell">
-    <header className="auth-nav"><Link href="/" className="public-match-brand"><span>S</span> setta.</Link><span>ACCOUNT ACCESS</span></header>
+    <header className="auth-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><span>ACCOUNT ACCESS</span></header>
     <section className="auth-main">
       <div className="auth-kicker">YOUR SETTA ACCOUNT</div>
       <h1>Good to have<br/><em>you here.</em></h1>

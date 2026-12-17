@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { and, asc, count, desc, eq, gte, sum } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
-import { decryptServerSeed, encryptServerSeed, hashServerSeed, launchGames, resolveCommittedRound } from "@/lib/games/fairness";
+import { decryptServerSeed, encryptServerSeed, getGameSelections, hashServerSeed, launchGames, resolveCommittedRound } from "@/lib/games/fairness";
 import { db } from "@/lib/db";
 import { battleEvents, battleParticipants, battleRoundSessions, battleRoundSubmissions, battleRounds, battles, profiles } from "@/lib/db/schema";
 
@@ -280,9 +280,12 @@ export async function POST(request: Request, { params }: Context) {
     if (action.action === "PLAY_ROUND") {
       if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };
       if (action.game !== battle.game) return { error: "That game does not match this battle.", status: 400 as const };
-      if (action.game === "Even or Odd" || action.game === "Lucky Spin" || action.game === "Spin the Bottle") {
-        if (action.game === "Even or Odd" && !action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
-        const submittedSelection = action.game === "Even or Odd" ? action.selection! : action.game === "Lucky Spin" ? "SPIN" : "PROMPT";
+      if ((launchGames as readonly string[]).includes(action.game)) {
+        const allowedSelections = getGameSelections(action.game);
+        if (allowedSelections.length && !action.selection) return { error: "Choose an option before playing this round.", status: 400 as const };
+        if (allowedSelections.length && !allowedSelections.includes(action.selection ?? "")) return { error: "That choice is not available for this game.", status: 400 as const };
+        if (!allowedSelections.length && action.selection) return { error: "This game does not accept a player choice.", status: 400 as const };
+        const submittedSelection = action.selection ?? (action.game === "Lucky Spin" ? "SPIN" : "PROMPT");
         const [replayedSubmission] = await tx.select({
           userId: battleRoundSubmissions.userId,
           battleId: battleRoundSessions.battleId,
@@ -371,7 +374,7 @@ export async function POST(request: Request, { params }: Context) {
           .from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const firstResolution = resolveCommittedRound({
           game: action.game,
-          selection: submissions[0]?.selection ?? undefined,
+          selection: getGameSelections(action.game).includes(submissions[0]?.selection ?? "") ? submissions[0]?.selection ?? undefined : undefined,
           serverSeed,
           clientSeed,
           nonce,
@@ -392,7 +395,7 @@ export async function POST(request: Request, { params }: Context) {
         for (const submission of submissions) {
           const playerResolution = resolveCommittedRound({
             game: action.game,
-            selection: submission.selection ?? undefined,
+            selection: getGameSelections(action.game).includes(submission.selection ?? "") ? submission.selection ?? undefined : undefined,
             serverSeed,
             clientSeed,
             nonce,

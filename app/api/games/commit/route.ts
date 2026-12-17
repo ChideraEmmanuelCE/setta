@@ -17,8 +17,6 @@ const commitSchema = z.object({
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to prepare a game round." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
-
   const parsed = commitSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Choose a valid launch game." }, { status: 400 });
   if (!db && demoModeEnabled) { const commitment=createDemoCommitment({userId:session.user.id,game:parsed.data.game,requestId:parsed.data.requestId??randomUUID(),clientSeed:parsed.data.clientSeed??randomBytes(16).toString("hex")}); if(!commitment)return NextResponse.json({error:"That round request has already been used. Prepare a new round."},{status:409}); const {serverSeed:_serverSeed,...publicCommitment}=commitment; void _serverSeed; return NextResponse.json({commitment:publicCommitment,mode:"DEMO"},{status:201}); }

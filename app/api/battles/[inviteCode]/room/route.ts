@@ -14,6 +14,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("CANCEL") }),
   z.object({ action: z.literal("END") }),
   z.object({ action: z.literal("HEARTBEAT") }),
+  z.object({ action: z.literal("PREPARE_ROUND") }),
   z.object({ action: z.literal("CHAT"), body: z.string().trim().min(1).max(240) }),
   z.object({ action: z.literal("REACTION"), body: z.enum(["CLAP", "FIRE", "HEART", "GG"]) }),
   z.object({ action: z.literal("PLAY_ROUND"), game: z.enum(["Even or Odd", "Lucky Spin", "Spin the Bottle"]), selection: z.enum(["EVEN", "ODD"]).optional(), requestId: z.string().uuid() }),
@@ -73,10 +74,10 @@ export async function GET(_request: Request, { params }: Context) {
   }).from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
   let activeRoundExpired = false;
-  if (activeRound && Date.now() - activeRound.createdAt.getTime() > 30_000) {
+  if (activeRound && Date.now() - activeRound.createdAt.getTime() > 60_000) {
     await db.transaction(async (tx) => {
       const [current] = await tx.select().from(battleRoundSessions).where(eq(battleRoundSessions.id, activeRound!.id)).for("update").limit(1);
-      if (current?.status === "OPEN" && Date.now() - current.createdAt.getTime() > 30_000) {
+      if (current?.status === "OPEN" && Date.now() - current.createdAt.getTime() > 60_000) {
         const expiredAt = new Date();
         await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: expiredAt }).where(eq(battleRoundSessions.id, current.id));
         await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + current.roundNumber + " expired because not every player submitted in time." });
@@ -208,6 +209,38 @@ export async function POST(request: Request, { params }: Context) {
         .where(and(eq(battleParticipants.battleId, battle.id), eq(battleParticipants.userId, session.user.id)));
       return { ok: true };
     }
+    if (action.action === "PREPARE_ROUND") {
+      if (battle.status !== "LIVE") return { error: "Rounds can only be prepared while the battle is live.", status: 409 as const };
+      const [existingRound] = await tx.select().from(battleRoundSessions)
+        .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
+        .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
+      if (existingRound && Date.now() - existingRound.createdAt.getTime() > 60_000) {
+        const expiredAt = new Date();
+        await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: expiredAt }).where(eq(battleRoundSessions.id, existingRound.id));
+        await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + existingRound.roundNumber + " expired before all players submitted." });
+      } else if (existingRound) {
+        let commitment = existingRound.resultText?.match(/^COMMIT\\|([a-f0-9]{64})\\|/i);
+        if (!commitment) {
+          const serverSeed = randomBytes(32).toString("hex");
+          const commitmentHash = hashServerSeed(serverSeed);
+          const encryptedSeed = encryptServerSeed(serverSeed);
+          await tx.update(battleRoundSessions).set({ resultText: `COMMIT|${commitmentHash}|${encryptedSeed}` }).where(eq(battleRoundSessions.id, existingRound.id));
+          commitment = [`COMMIT|${commitmentHash}|${encryptedSeed}`, commitmentHash] as RegExpMatchArray;
+        }
+        return { prepared: true, roundNumber: existingRound.roundNumber, commitmentHash: commitment[1] };
+      }
+      const [last] = await tx.select({ value: count() }).from(battleRoundSessions).where(eq(battleRoundSessions.battleId, battle.id));
+      const serverSeed = randomBytes(32).toString("hex");
+      const commitmentHash = hashServerSeed(serverSeed);
+      const encryptedSeed = encryptServerSeed(serverSeed);
+      const [created] = await tx.insert(battleRoundSessions).values({
+        battleId: battle.id,
+        roundNumber: last.value + 1,
+        game: battle.game,
+        resultText: `COMMIT|${commitmentHash}|${encryptedSeed}`,
+      }).returning();
+      return { prepared: true, roundNumber: created.roundNumber, commitmentHash };
+    }
     if (action.action === "PLAY_ROUND") {
       if (battle.status !== "LIVE") return { error: "Rounds can only be played while the battle is live.", status: 409 as const };
       if (action.game !== battle.game) return { error: "That game does not match this battle.", status: 400 as const };
@@ -250,7 +283,7 @@ export async function POST(request: Request, { params }: Context) {
         const [staleRound] = await tx.select().from(battleRoundSessions)
           .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
           .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
-        if (staleRound && Date.now() - staleRound.createdAt.getTime() > 30_000) {
+        if (staleRound && Date.now() - staleRound.createdAt.getTime() > 60_000) {
           const expiredAt = new Date();
           await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: expiredAt }).where(eq(battleRoundSessions.id, staleRound.id));
           await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + staleRound.roundNumber + " expired because not every player submitted in time." });
@@ -269,30 +302,10 @@ export async function POST(request: Request, { params }: Context) {
             roundNumber: (await tx.select({ roundNumber: battleRoundSessions.roundNumber }).from(battleRoundSessions).where(eq(battleRoundSessions.id, prior.roundId)).limit(1))[0]?.roundNumber,
           };
         }
-        const [openRound] = await tx.select().from(battleRoundSessions)
+        const [round] = await tx.select().from(battleRoundSessions)
           .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
           .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
-        let round = openRound;
-        if (!round) {
-          const [last] = await tx.select({ value: count() }).from(battleRoundSessions).where(eq(battleRoundSessions.battleId, battle.id));
-          const serverSeed = randomBytes(32).toString("hex");
-          const commitmentHash = hashServerSeed(serverSeed);
-          const encryptedSeed = encryptServerSeed(serverSeed);
-          [round] = await tx.insert(battleRoundSessions).values({
-            battleId: battle.id,
-            roundNumber: last.value + 1,
-            game: action.game,
-            resultText: `COMMIT|${commitmentHash}|${encryptedSeed}`,
-          }).returning();
-        }
-        if (!round.resultText?.startsWith("COMMIT|")) {
-          const serverSeed = randomBytes(32).toString("hex");
-          const commitmentHash = hashServerSeed(serverSeed);
-          const encryptedSeed = encryptServerSeed(serverSeed);
-          round = (await tx.update(battleRoundSessions)
-            .set({ resultText: `COMMIT|${commitmentHash}|${encryptedSeed}` })
-            .where(eq(battleRoundSessions.id, round.id)).returning())[0];
-        }
+        if (!round) return { error: "Prepare the next round first so every player can see its fairness commitment.", status: 409 as const };
         await tx.insert(battleRoundSubmissions).values({ roundId: round.id, userId: session.user.id, requestId: action.requestId, selection: submittedSelection });
         const [submitted] = await tx.select({ value: count() }).from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const [total] = await tx.select({ value: count() }).from(battleParticipants).where(eq(battleParticipants.battleId, battle.id));

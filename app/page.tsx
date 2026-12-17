@@ -38,8 +38,6 @@ export default function LandingPage() {
   const [openBattles, setOpenBattles] = useState<BattlePreview[]>([]);
   const [battleLoading, setBattleLoading] = useState(true);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const appStoreUrl = process.env.NEXT_PUBLIC_APP_STORE_URL;
-  const playStoreUrl = process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL;
   const openApp = () => setShowDownload(true);
   useEffect(() => {
     let active = true;
@@ -64,17 +62,16 @@ export default function LandingPage() {
         <Link href="/" className="brand" aria-label="Setta home"><span className="brand-symbol">S</span><span>setta</span></Link>
         <nav className="primary-nav" aria-label="Main navigation">
           <button className="nav-current" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>Home</button>
-          <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}>Discover</button>
           <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}>Battles</button>
           <button onClick={() => document.getElementById("games")?.scrollIntoView({behavior:"smooth"})}>Games</button>
           <button onClick={() => document.getElementById("creators")?.scrollIntoView({behavior:"smooth"})}>Creators</button>
         </nav>
         <div className="top-actions">
           <button className="mode-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Moon size={15} strokeWidth={1.8}/> : <Sun size={15} strokeWidth={1.8}/> }{theme === "dark" ? "Dark" : "Light"}</button>
-          <button className="login-link" onClick={openApp}>Log in</button>
-          <button className="join-button" onClick={openApp}>Get the app</button>
+          <Link className="login-link" href="/sign-in">Log in</Link>
+          <button className="join-button" onClick={openApp}>Join Setta</button>
         </div>
-        <button className="mobile-theme-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>}</button><button className="mobile-get-app" onClick={openApp}>Get app</button>
+        <button className="mobile-theme-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Sun size={16}/> : <Moon size={16}/>}</button><button className="mobile-get-app" onClick={openApp}>Join Setta</button>
       </header>
 
       <div className="ticker"><span className="ticker-mark">SETTA</span><span className="ticker-sep"/> Social competition, made simple <span className="ticker-spacer"/><span className="ticker-note">PLAY TOGETHER · EARN XP · BUILD YOUR RECORD</span></div>
@@ -92,16 +89,16 @@ export default function LandingPage() {
           <button onClick={openApp}><Activity size={16}/>My activity</button>
           <button onClick={openApp}><Compass size={16}/>Following</button>
           <div className="side-download">
-            <div className="side-download-title">The game starts in the app.</div>
-            <p>Join a challenge, play with friends and keep your progress.</p>
-            <button onClick={openApp}>Download Setta <ArrowUpRight size={15} aria-hidden="true"/></button>
+            <div className="side-download-title">The game starts in your browser.</div>
+            <p>Create a challenge, play with friends and keep your progress on Setta.</p>
+            <button onClick={openApp}>Create account <ArrowUpRight size={15} aria-hidden="true"/></button>
           </div>
           <div className="side-legal">18+ where applicable · Play responsibly</div>
         </aside>
 
         <section className="content-column">
           <div className="welcome-row">
-            <div><div className="eyebrow">WELCOME TO SETTA</div><h1>Find your <span>game.</span></h1><p>Sports energy. Creator battles. Quick games. All in one place.</p></div>
+            <div><div className="eyebrow">WELCOME TO SETTA</div><h1>Find your <span>game.</span></h1><p>Creator battles. Social games. A community to play with.</p></div>
             <div className="welcome-actions"><button onClick={openApp}>Explore in the app <ArrowUpRight size={15} aria-hidden="true"/></button></div>
           </div>
 
@@ -153,13 +150,13 @@ export default function LandingPage() {
         </section>
 
         <aside className="right-column">
-          <div className="right-download"><div className="eyebrow">YOUR NEXT MOVE</div><h3>Take Setta<br/>with you.</h3><p>Get the app to join challenges and play every game.</p><button onClick={openApp}>Download app <ArrowUpRight size={15} aria-hidden="true"/></button></div>
+          <div className="right-download"><div className="eyebrow">YOUR NEXT MOVE</div><h3>Take Setta<br/>with you.</h3><p>Join from your browser to create battles, play launch games and track your progress.</p><button onClick={openApp}>Continue to Setta <ArrowUpRight size={15} aria-hidden="true"/></button></div>
           <div className="right-block"><div className="eyebrow">POPULAR RIGHT NOW</div><h3>Explore Setta</h3><button onClick={openApp}><span className="rank-num">01</span><span><b>Football</b><small>Community challenges</small></span><ArrowUpRight size={14} aria-hidden="true"/></button><button onClick={openApp}><span className="rank-num">02</span><span><b>Basketball</b><small>Head-to-head games</small></span><ArrowUpRight size={14} aria-hidden="true"/></button><button onClick={openApp}><span className="rank-num">03</span><span><b>Lucky Spin</b><small>Quick game</small></span><ArrowUpRight size={14} aria-hidden="true"/></button></div>
           <div className="right-safety"><b>Play for the experience.</b><p>Setta XP is for progression only. It has no cash value and cannot be withdrawn.</p></div>
         </aside>
       </div>
 
-      {showDownload && <div className="app-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="app-modal-title" onMouseDown={e=>{if(e.target===e.currentTarget)setShowDownload(false)}}><div className="app-modal"><button className="modal-x" onClick={()=>setShowDownload(false)} aria-label="Close"><X size={18}/></button><div className="modal-brand">S</div><div className="eyebrow">CONTINUE IN SETTA</div><h2 id="app-modal-title">Ready to get in the game?</h2><p>The website is your preview of Setta. Download the mobile app to join creator battles, play quick games and save your progress.</p><div className="store-actions">{appStoreUrl?<a href={appStoreUrl}>Download on the App Store <ArrowUpRight size={15} aria-hidden="true"/></a>:<button disabled>App Store · Coming soon</button>}{playStoreUrl?<a href={playStoreUrl}>Get it on Google Play <ArrowUpRight size={15} aria-hidden="true"/></a>:<button disabled>Google Play · Coming soon</button>}</div><small>Setta points are non-cash experience points. No real-money wagering or cash payouts.</small></div></div>}
+      {showDownload && <div className="app-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="app-modal-title" onMouseDown={e=>{if(e.target===e.currentTarget)setShowDownload(false)}}><div className="app-modal"><button className="modal-x" onClick={()=>setShowDownload(false)} aria-label="Close"><X size={18}/></button><div className="modal-brand">S</div><div className="eyebrow">YOUR SETTA ACCOUNT</div><h2 id="app-modal-title">Your next round starts here.</h2><p>Sign in to create battles, join community rooms, play launch games and keep your profile and XP in sync. Setta works in your browser.</p><div className="store-actions"><Link href="/sign-in">Sign in or create account <ArrowUpRight size={15} aria-hidden="true"/></Link><Link href="/battles">Explore open battles <ArrowUpRight size={15} aria-hidden="true"/></Link></div><small>Setta launch games award non-cash experience points. Token-based play and cash payouts are not enabled.</small></div></div>}
     </main>
   );
 }

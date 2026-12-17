@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { decryptServerSeed, encryptServerSeed, getGameSelections, hashServerSeed, launchGames, resolveCommittedRound } from "@/lib/games/fairness";
 import { db } from "@/lib/db";
 import { battleEvents, battleParticipants, battleRoundSessions, battleRoundSubmissions, battleRounds, battles, profiles } from "@/lib/db/schema";
+import { demoModeEnabled, getDemoBattleRoom, runDemoBattleAction } from "@/lib/demo-store";
 
 type Context = { params: Promise<{ inviteCode: string }> };
 

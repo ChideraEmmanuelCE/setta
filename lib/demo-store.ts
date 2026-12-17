@@ -174,3 +174,21 @@ export function runDemoBattleAction(code:string,userId:string,action:{action:str
   return {error:"Unsupported battle action.",status:400 as const};
 }
 
+
+export function listDemoDrafts(userId:string){return state.drafts.get(userId)??[];}
+export function saveDemoDraft(userId:string,input:{title:string;body:string},id?:string){
+  const items=state.drafts.get(userId)??[],now=new Date();
+  const existing=id?items.find(item=>item.id===id):null;
+  if(id&&!existing)return null;
+  const draft:DemoDraft=existing?{...existing,...input,updatedAt:now}:{id:randomUUID(),creatorId:userId,...input,status:"DRAFT",createdAt:now,updatedAt:now};
+  state.drafts.set(userId,existing?items.map(item=>item.id===id?draft:item):[draft,...items]);return draft;
+}
+export function deleteDemoDraft(userId:string,id:string){const items=state.drafts.get(userId)??[],next=items.filter(item=>item.id!==id);state.drafts.set(userId,next);return next.length!==items.length;}
+export function listDemoAnnouncements(userId:string){return state.announcements.get(userId)??[];}
+export function createDemoAnnouncement(userId:string,input:{title:string;body:string}){
+  const item:DemoAnnouncement={id:randomUUID(),creatorId:userId,...input,recipientCount:0,createdAt:new Date()};
+  const items=state.announcements.get(userId)??[];state.announcements.set(userId,[item,...items]);return item;
+}
+export function listDemoPosts(){return [...state.posts].sort((a,b)=>b.createdAt.getTime()-a.createdAt.getTime()).filter(post=>getDemoProfile(post.authorId)?.isPublic).map(post=>({...post,profile:getDemoProfile(post.authorId)}));}
+export function createDemoPost(authorId:string,body:string){const post:DemoPost={id:randomUUID(),authorId,body,createdAt:new Date()};state.posts.unshift(post);return post;}
+export function deleteDemoPost(authorId:string,id:string){const index=state.posts.findIndex(post=>post.id===id&&post.authorId===authorId);if(index<0)return false;state.posts.splice(index,1);return true;}

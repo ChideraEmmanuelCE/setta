@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { gamePlays, gameRoundCommitments } from "@/lib/db/schema";
-import { hashServerSeed, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
+import { decryptServerSeed, hashServerSeed, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
 
 type Context = { params: Promise<{ roundId: string }> };
 
@@ -31,11 +31,14 @@ export async function GET(_request: Request, { params }: Context) {
     return NextResponse.json({ error: "This game version cannot be independently verified." }, { status: 409 });
   }
 
-  const seedHashValid = hashServerSeed(row.serverSeed) === row.serverSeedHash;
+  let revealedServerSeed: string;
+  try { revealedServerSeed = decryptServerSeed(row.serverSeed); }
+  catch { return NextResponse.json({ error: "This round seed could not be decrypted for verification." }, { status: 503 }); }
+  const seedHashValid = hashServerSeed(revealedServerSeed) === row.serverSeedHash;
   const resolved = resolveCommittedRound({
     game: row.game as LaunchGame,
     selection: row.selection === "EVEN" || row.selection === "ODD" ? row.selection : undefined,
-    serverSeed: row.serverSeed,
+    serverSeed: revealedServerSeed,
     clientSeed: row.clientSeed,
     nonce: row.nonce,
   });
@@ -47,7 +50,7 @@ export async function GET(_request: Request, { params }: Context) {
       roundId: row.id,
       game: row.game,
       serverSeedHash: row.serverSeedHash,
-      serverSeed: row.serverSeed,
+      serverSeed: revealedServerSeed,
       clientSeed: row.clientSeed,
       nonce: row.nonce,
       digest: resolved.digest,

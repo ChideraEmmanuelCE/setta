@@ -2,20 +2,35 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, ArrowUpRight, Compass, Coins, Gamepad2, Home, Menu, Moon, Sun, Swords, Trophy, Users, UserRound, X } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, CircleDot, Compass, Coins, Dices, Gamepad2, Gift, Grid3X3, Home, Menu, Moon, Palette, RotateCw, Spade, Sun, Swords, Target, Trophy, Users, UserRound, X } from "lucide-react";
+import { LiveSports } from "@/components/live-sports";
 
 const games = [
-  { name:"Even or Odd",category:"QUICK PICK",detail:"Call the parity. Reveal the number.",art:"https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85",tone:"number-art" },
-  { name:"Spin the Bottle",category:"SOCIAL GAME",detail:"Bring the room together with a random prompt.",art:"https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=85",tone:"social-art" },
-  { name:"Lucky Spin",category:"WHEEL GAME",detail:"Spin five slices for a progression XP result.",art:"https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85",tone:"spin-art" },
-  { name:"Coin Flip",category:"QUICK GUESS",detail:"Heads or tails? Make your call before the reveal.",art:"https://images.unsplash.com/photo-1621768216002-5ac171876625?auto=format&fit=crop&w=900&q=85",tone:"coin-art" },
-  { name:"High or Low",category:"CARD GUESS",detail:"Predict the card value and test your read.",art:"https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85",tone:"card-art" },
-  { name:"Mystery Boxes",category:"HIDDEN REWARD",detail:"Pick one sealed box and reveal the winning box.",art:"https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=85",tone:"box-art" },
-  { name:"Safe Tiles",category:"PICK & REVEAL",detail:"Choose a tile. Avoid the hidden trap.",art:"https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=900&q=85",tone:"tile-art" },
-  { name:"Target Dice",category:"DICE CHALLENGE",detail:"Call the total before two dice are revealed.",art:"https://images.unsplash.com/photo-1606503153255-59d8b8b821a2?auto=format&fit=crop&w=900&q=85",tone:"dice-art" },
-  { name:"Hot Seat Draw",category:"SOCIAL DRAW",detail:"Choose a seat and see if the draw picks you.",art:"https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=85",tone:"seat-art" },
-  { name:"Color Drop",category:"COLOUR PICK",detail:"Choose a colour before the drop lands.",art:"https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=900&q=85",tone:"color-art" },
+  { name:"Even or Odd",category:"QUICK PICK",detail:"Call the parity. Reveal the number." },
+  { name:"Spin the Bottle",category:"SOCIAL GAME",detail:"Bring the room together with a random prompt." },
+  { name:"Lucky Spin",category:"WHEEL GAME",detail:"Spin the prize wheel for experience points." },
+  { name:"Coin Flip",category:"QUICK GUESS",detail:"Heads or tails? Make your call before the reveal." },
+  { name:"High or Low",category:"CARD GUESS",detail:"Predict the card value and test your read." },
+  { name:"Mystery Boxes",category:"HIDDEN REWARD",detail:"Pick one sealed box and reveal the winning box." },
+  { name:"Safe Tiles",category:"PICK & REVEAL",detail:"Choose a tile. Avoid the hidden trap." },
+  { name:"Target Dice",category:"DICE CHALLENGE",detail:"Call the total before two dice are revealed." },
+  { name:"Hot Seat Draw",category:"SOCIAL DRAW",detail:"Choose a seat and see if the draw picks you." },
+  { name:"Color Drop",category:"COLOUR PICK",detail:"Choose a colour before the drop lands." },
 ];
+
+function GameGlyph({name}:{name:string}) {
+  const props={size:17,strokeWidth:2};
+  if(name==="Even or Odd") return <CircleDot {...props}/>;
+  if(name==="Spin the Bottle"||name==="Lucky Spin") return <RotateCw {...props}/>;
+  if(name==="Coin Flip") return <Coins {...props}/>;
+  if(name==="High or Low") return <Spade {...props}/>;
+  if(name==="Mystery Boxes") return <Gift {...props}/>;
+  if(name==="Safe Tiles") return <Grid3X3 {...props}/>;
+  if(name==="Target Dice") return <Target {...props}/>;
+  if(name==="Hot Seat Draw") return <Users {...props}/>;
+  if(name==="Color Drop") return <Palette {...props}/>;
+  return <Dices {...props}/>;
+}
 
 type CreatorPreview = {
   username: string;
@@ -135,6 +150,8 @@ export default function LandingPage() {
             <div className="hero-tag">YOUR GAME. YOUR COMMUNITY. <span>SETTA</span></div>
           </section>
 
+          <LiveSports />
+
           <section className="section-block battle-discovery" id="battles">
             <div className="section-heading"><div><div className="eyebrow">FIND YOUR NEXT MATCHUP</div><h2>Open battles</h2><p className="creator-section-intro">Join a community challenge or create one with your own rules.</p></div><Link className="section-link" href="/battles">Explore battles <ArrowRight size={15}/></Link></div>
             {battleLoading ? <div className="discovery-empty">Loading open challenges…</div> : openBattles.length ? <div className="open-battle-grid">{openBattles.map((battle) => <article className="open-battle-card" key={battle.inviteCode}>
@@ -145,7 +162,7 @@ export default function LandingPage() {
           </section>
           <section className="section-block" id="games">
             <div className="section-heading"><div><div className="eyebrow">TEN GAMES TO PLAY</div><h2>Quick games</h2><p className="creator-section-intro">Ten distinct quick games. Results are saved to your Setta XP record.</p></div><Link className="section-link" href="/games">Open game room <ArrowRight size={15}/></Link></div>
-            <div className="game-grid">{games.map(g=><Link className="game-card" key={g.name} href={"/games?game="+encodeURIComponent(g.name)}><div className="game-art" style={{backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.74),transparent 72%),url('"+g.art+"')"}}><span>{g.category}</span></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Open game <ArrowUpRight size={14} aria-hidden="true"/></span></div></Link>)}</div>
+            <div className="game-grid">{games.map(g=><Link className="game-card" key={g.name} href={"/games?game="+encodeURIComponent(g.name)}><div className="game-art" aria-hidden="true"><GameGlyph name={g.name}/></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Open game <ArrowUpRight size={14} aria-hidden="true"/></span></div></Link>)}</div>
           </section>
 
           <section className="section-block battle-section">

@@ -30,17 +30,20 @@ function assertBalanced(entries: WalletLedgerInput[]) {
     if (entry.balanceType !== "PLAYABLE_TOKENS" && entry.balanceType !== "WITHDRAWABLE") throw new Error("Unsupported wallet balance type.");
     if (entry.direction !== "DEBIT" && entry.direction !== "CREDIT") throw new Error("Unsupported ledger direction.");
     if (entry.userId !== null && !entry.userId.trim()) throw new Error("Ledger user IDs cannot be blank.");
-    const total = totals.get(entry.currency) ?? { debit: 0, credit: 0, count: 0 };
+    // Token units and fiat minor units are separate accounting assets, even when
+    // both carry the same ISO currency label for reporting.
+    const ledgerKey = `${entry.balanceType}:${entry.currency}`;
+    const total = totals.get(ledgerKey) ?? { debit: 0, credit: 0, count: 0 };
     total[entry.direction === "DEBIT" ? "debit" : "credit"] += entry.amount;
     if (!Number.isSafeInteger(total.debit) || !Number.isSafeInteger(total.credit)) {
       throw new Error("Ledger totals exceed the supported safe-integer range.");
     }
     total.count += 1;
-    totals.set(entry.currency, total);
+    totals.set(ledgerKey, total);
   }
-  for (const [currency, total] of totals) {
+  for (const [ledgerKey, total] of totals) {
     if (total.count < 2 || total.debit <= 0 || total.debit !== total.credit) {
-      throw new Error(`Ledger entries are not balanced for ${currency}.`);
+      throw new Error(`Ledger entries are not balanced for ${ledgerKey}.`);
     }
   }
 }

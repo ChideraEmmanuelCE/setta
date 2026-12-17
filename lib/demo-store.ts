@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID, createHash } from "node:crypto";
+import { getGameSelections, resolveCommittedRound } from "@/lib/games/fairness";
 
 export const demoModeEnabled = process.env.SETTA_DEMO_MODE === "true" && !process.env.DATABASE_URL;
 
@@ -86,3 +87,91 @@ export function consumeDemoCommitment(id:string) { const item=state.commitments.
 export function createDemoPlay(play:DemoPlay) { state.plays.set(play.requestId,play);return play; }
 export function getDemoPlay(requestId:string) { return state.plays.get(requestId)??null; }
 export function listDemoPlays(userId:string) { return [...state.plays.values()].filter(p=>p.userId===userId).sort((a,b)=>b.createdAt.getTime()-a.createdAt.getTime()).slice(0,20); }
+
+export function getDemoBattleRoom(code:string,userId:string) {
+  const battle=getDemoBattle(code);
+  if(!battle)return {error:"Battle room not found.",status:404 as const};
+  const mine=battle.participants.find(p=>p.userId===userId);
+  if(!mine)return {error:"Only joined participants can view this room.",status:403 as const};
+  if(battle.status==="LIVE"&&battle.startsAt&&Date.now()>=battle.startsAt.getTime()+battle.durationMinutes*60_000){
+    battle.status="COMPLETED";battle.endsAt=new Date();battle.activeRound=null;
+    battle.events.push({id:randomUUID(),userId:null,eventType:"SYSTEM",body:"The scheduled battle duration ended. The match is complete.",createdAt:new Date()});
+  }
+  if(battle.activeRound&&Date.now()-battle.activeRound.createdAt.getTime()>60_000){
+    battle.events.push({id:randomUUID(),userId:null,eventType:"SYSTEM",body:"Round "+battle.activeRound.roundNumber+" expired because not every player submitted in time.",createdAt:new Date()});
+    battle.activeRound=null;
+  }
+  const participants=battle.participants.map(p=>({side:p.side,joinedAt:p.joinedAt,displayName:getDemoProfile(p.userId)?.displayName??"Setta player",username:getDemoProfile(p.userId)?.isPublic?getDemoProfile(p.userId)?.username??null:null,isHost:p.userId===battle.hostId,presence:Date.now()-p.lastSeenAt.getTime()<45_000?"ONLINE" as const:"AWAY" as const}));
+  const scores=participants.map(p=>({username:p.username,displayName:p.displayName,side:p.side,points:battle.rounds.filter(r=>getDemoProfile(battle.participants.find(x=>x.side===p.side&&getDemoProfile(x.userId)?.displayName===p.displayName)?.userId??"")?.displayName===p.displayName).reduce((n,r)=>n+r.points,0)}));
+  const active=battle.activeRound;
+  const activeRound=active?{id:active.id,roundNumber:active.roundNumber,game:active.game,status:"OPEN",submittedCount:active.submissions.size,readyCount:active.ready.size,participantCount:battle.participants.length,hasSubmitted:active.submissions.has(userId),hasReviewed:active.ready.has(userId),createdAt:active.createdAt,commitmentHash:active.serverSeedHash}:null;
+  const latest=battle.resolvedRounds[battle.resolvedRounds.length-1]??null;
+  const proof=(round:DemoResolvedBattleRound)=>({roundNumber:round.roundNumber,game:round.game,resultText:round.resultText,resolvedAt:round.resolvedAt,fairnessProof:{serverSeedHash:round.serverSeedHash,serverSeed:round.serverSeed,nonce:round.nonce,clientSeed:round.clientSeed,algorithm:"HMAC-SHA256",selection:null}});
+  const rounds=battle.rounds.slice(-40).reverse().map(r=>({id:r.id,game:r.game,selection:r.selection,outcome:r.outcome,points:r.points,createdAt:r.createdAt,displayName:getDemoProfile(r.userId)?.displayName??"Setta player",username:getDemoProfile(r.userId)?.username??null}));
+  const totalsByUser=new Map<string,number>();for(const r of battle.rounds)totalsByUser.set(r.userId,(totalsByUser.get(r.userId)??0)+r.points);
+  const finalScores=battle.participants.map(p=>({username:getDemoProfile(p.userId)?.isPublic?getDemoProfile(p.userId)?.username??null:null,displayName:getDemoProfile(p.userId)?.displayName??"Setta player",side:p.side,points:totalsByUser.get(p.userId)??0}));
+  const hasWinner=battle.status==="COMPLETED"&&finalScores.some(s=>s.points!==0);
+  const topScore=Math.max(0,...finalScores.map(s=>s.points));
+  const winners=finalScores.filter(s=>s.points===topScore&&topScore>0);
+  return {battle:{id:battle.id,inviteCode:battle.inviteCode,title:battle.title,game:battle.game,format:battle.format,durationMinutes:battle.durationMinutes,status:battle.status,startsAt:battle.startsAt,endsAt:battle.endsAt},isHost:battle.hostId===userId,isParticipant:true,participants,events:battle.events.filter(e=>e.eventType!=="ROUND_READY").slice(-60).reverse().map(e=>({id:e.id,eventType:e.eventType,body:e.body,createdAt:e.createdAt,displayName:e.userId?getDemoProfile(e.userId)?.displayName??"Setta player":null})),scores:finalScores,rounds,activeRound,latestResolvedRound:latest?proof(latest):null,fairnessHistory:battle.resolvedRounds.slice(-40).reverse().map(proof),matchSummary:battle.status==="COMPLETED"?{winnerNames:winners.map(w=>w.displayName??"Setta player"),winningScore:topScore,isTie:winners.length>1,hasWinner,roundsPlayed:battle.resolvedRounds.length,endedAt:battle.endsAt}:null};
+}
+export function runDemoBattleAction(code:string,userId:string,action:{action:string;body?:string;game?:string;selection?:string;requestId?:string}) {
+  const battle=getDemoBattle(code);if(!battle)return {error:"Battle room not found.",status:404 as const};
+  const participant=battle.participants.find(p=>p.userId===userId);if(!participant)return {error:"Only joined participants can use this room.",status:403 as const};
+  const now=new Date();
+  if(battle.status==="LIVE"&&battle.startsAt&&Date.now()>=battle.startsAt.getTime()+battle.durationMinutes*60_000){battle.status="COMPLETED";battle.endsAt=now;battle.activeRound=null;return {error:"This battle has reached its time limit.",status:409 as const};}
+  const event=(eventType:string,body:string,user:string|null=userId)=>battle.events.push({id:randomUUID(),userId:user,eventType,body,createdAt:now});
+  if(action.action==="HEARTBEAT"){participant.lastSeenAt=now;return {ok:true};}
+  if(action.action==="START"){
+    if(battle.hostId!==userId)return {error:"Only the host can start this battle.",status:403 as const};
+    if(battle.status!=="OPEN")return {error:"This battle is not open.",status:409 as const};
+    const minimum=battle.format==="2 vs 2"?4:2;if(battle.participants.length<minimum)return {error:battle.format==="2 vs 2"?"A 2 vs 2 battle needs four participants before it can start.":"At least two participants are required to start.",status:409 as const};
+    battle.status="LIVE";battle.startsAt=now;event("SYSTEM","The host started the battle.");return {ok:true};
+  }
+  if(action.action==="CANCEL"||action.action==="END"){
+    if(battle.hostId!==userId)return {error:"Only the host can change this battle.",status:403 as const};
+    if(action.action==="CANCEL"&&battle.status!=="OPEN")return {error:"Only an open battle can be cancelled.",status:409 as const};
+    if(action.action==="END"&&battle.status!=="LIVE")return {error:"This battle is not live.",status:409 as const};
+    battle.status=action.action==="CANCEL"?"CANCELLED":"COMPLETED";battle.endsAt=now;battle.activeRound=null;event("SYSTEM",action.action==="CANCEL"?"The host cancelled this battle before it started.":"The host ended the battle.");return {ok:true,cancelled:action.action==="CANCEL"};
+  }
+  if(action.action==="PREPARE_ROUND"){
+    if(battle.status!=="LIVE")return {error:"Rounds can only be prepared while the battle is live.",status:409 as const};
+    if(!battle.activeRound){const roundNumber=battle.resolvedRounds.length+1,serverSeed=randomBytes(32).toString("hex");battle.activeRound={id:randomUUID(),roundNumber,game:battle.game,serverSeed,serverSeedHash:createHash("sha256").update(serverSeed).digest("hex"),clientSeed:`${battle.id}:${roundNumber}`,nonce:roundNumber,createdAt:now,ready:new Set(),submissions:new Map()};}
+    battle.activeRound.ready.add(userId);return {prepared:true,roundNumber:battle.activeRound.roundNumber,commitmentHash:battle.activeRound.serverSeedHash};
+  }
+  if(action.action==="PLAY_ROUND"){
+    if(battle.status!=="LIVE")return {error:"Rounds can only be played while the battle is live.",status:409 as const};
+    if(action.game!==battle.game)return {error:"That game does not match this battle.",status:400 as const};
+    const round=battle.activeRound;if(!round)return {error:"Prepare the next round first.",status:409 as const};
+    if(!round.ready.has(userId))return {error:"Review the round commitment before submitting your choice.",status:409 as const};
+    if(round.ready.size<battle.participants.length)return {error:"Waiting for every player to review the fairness commitment before submissions open.",status:409 as const};
+    const choices=getGameSelections(action.game as never);if(choices.length&&(!action.selection||!choices.includes(action.selection)))return {error:"Choose a valid option before playing this round.",status:400 as const};
+    const selection=action.selection??(action.game==="Lucky Spin"?"SPIN":"PROMPT");
+    if(round.submissions.has(userId))return {error:"Your selection for this round is already locked.",status:409 as const};
+    round.submissions.set(userId,selection);
+    if(round.submissions.size<battle.participants.length)return {waiting:true,roundNumber:round.roundNumber,submittedCount:round.submissions.size,participantCount:battle.participants.length};
+    const first=resolveCommittedRound({game:action.game as never,selection:choices.includes([...round.submissions.values()][0]??"")?[...round.submissions.values()][0]:undefined,serverSeed:round.serverSeed,clientSeed:round.clientSeed,nonce:round.nonce});
+    let shared=first.outcome;
+    if(action.game==="Even or Odd"){const m=first.outcome.match(/The number was (\d+) \((EVEN|ODD)\)/);if(m)shared=`The shared number is ${m[1]} (${m[2]}).`;}
+    else if(action.game==="Coin Flip"){const m=first.outcome.match(/The coin landed on (HEADS|TAILS)\./);if(m)shared=`The coin landed on ${m[1]}.`;}
+    else if(action.game==="High or Low"){const m=first.outcome.match(/The card was (\d+)\./);if(m)shared=`The card was ${m[1]}.${m[1]==="7"?" Seven is a push.":""}`;}
+    else if(action.game==="Mystery Boxes"){const m=first.outcome.match(/The reward box was Box (\d+);/);if(m)shared=`The reward box was Box ${m[1]}.`;}
+    else if(action.game==="Safe Tiles"){const m=first.outcome.match(/Tile (\d+) was/);if(m)shared=`The trap tile was ${m[1]}.`;}
+    else if(action.game==="Target Dice"){const m=first.outcome.match(/The dice rolled ([1-6]) \+ ([1-6]) = (\d+)\./);if(m)shared=`The dice rolled ${m[1]} + ${m[2]} = ${m[3]}.`;}
+    else if(action.game==="Hot Seat Draw"){const m=first.outcome.match(/Seat (\d+) is in the hot seat\./);if(m)shared=`Seat ${m[1]} is in the hot seat.`;}
+    else if(action.game==="Color Drop"){const m=first.outcome.match(/The drop landed on (RED|BLUE|YELLOW|GREEN)\./);if(m)shared=`The drop landed on ${m[1]}.`;}
+    for(const [playerId,playerSelection] of round.submissions){const result=resolveCommittedRound({game:action.game as never,selection:choices.includes(playerSelection??"")?playerSelection??undefined:undefined,serverSeed:round.serverSeed,clientSeed:round.clientSeed,nonce:round.nonce});battle.rounds.push({id:randomUUID(),roundNumber:round.roundNumber,game:action.game,selection:playerSelection,outcome:`Round ${round.roundNumber}: ${result.outcome}`,points:result.points,createdAt:now,userId:playerId});}
+    battle.resolvedRounds.push({roundNumber:round.roundNumber,game:round.game,resultText:shared,resolvedAt:now,serverSeed:round.serverSeed,serverSeedHash:round.serverSeedHash,clientSeed:round.clientSeed,nonce:round.nonce});
+    battle.activeRound=null;event("SYSTEM",`Round ${round.roundNumber} resolved: ${shared}`);
+    const mine=battle.rounds.find(r=>r.roundNumber===round.roundNumber&&r.userId===userId);
+    return {waiting:false,roundNumber:round.roundNumber,outcome:shared,round:mine};
+  }
+  if(action.action==="CHAT"||action.action==="REACTION"){
+    if(battle.status!=="LIVE")return {error:"Chat and reactions are available while the battle is live.",status:409 as const};
+    const recent=battle.events.filter(e=>e.userId===userId&&e.createdAt.getTime()>Date.now()-60_000).length;
+    if(recent>=12)return {error:"Slow down for a moment before sending another update.",status:429 as const};
+    event(action.action,action.body??"");return {ok:true};
+  }
+  return {error:"Unsupported battle action.",status:400 as const};
+}
+

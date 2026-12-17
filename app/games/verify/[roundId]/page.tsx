@@ -14,43 +14,47 @@ async function verifyInBrowser(proof:Proof){
   const seedDigest=toHex(new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(proof.serverSeed))));
   if(seedDigest!==proof.serverSeedHash)return false;
   const key=await crypto.subtle.importKey("raw",encoder.encode(proof.serverSeed),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  const range=proof.game==="Even or Odd"?100:proof.game==="Lucky Spin"?5:proof.game==="Spin the Bottle"?8:0;
-  if(!range)return false;
-  const space=2**32,limit=space-(space%range);
-  let selectedIndex=-1,acceptedDigest="";
+  const ranges:Record<string,number>={"Even or Odd":100,"Spin the Bottle":8,"Lucky Spin":5,"Coin Flip":2,"High or Low":13,"Mystery Boxes":5,"Safe Tiles":9,"Target Dice":36,"Hot Seat Draw":8,"Color Drop":4};
+  const range=ranges[proof.game]??0;if(!range)return false;
+  const space=2**32,limit=space-(space%range);let index=-1,acceptedDigest="";
   for(let counter=0;counter<128;counter++){
-    const message=`${proof.clientSeed}:${proof.nonce}:${proof.game}:${counter}`;
-    const signature=await crypto.subtle.sign("HMAC",key,encoder.encode(message));
-    const digest=toHex(new Uint8Array(signature));
-    const value=Number.parseInt(digest.slice(0,8),16);
-    if(value<limit){selectedIndex=value%range;acceptedDigest=digest;break;}
+    const signature=await crypto.subtle.sign("HMAC",key,encoder.encode(`${proof.clientSeed}:${proof.nonce}:${proof.game}:${counter}`));
+    const digest=toHex(new Uint8Array(signature)),value=Number.parseInt(digest.slice(0,8),16);
+    if(value<limit){index=value%range;acceptedDigest=digest;break;}
   }
-  if(selectedIndex<0||acceptedDigest!==proof.digest)return false;
-
+  if(index<0||acceptedDigest!==proof.digest)return false;
   let expectedOutcome="",expectedPoints=0;
   if(proof.game==="Even or Odd"){
-    const number=selectedIndex+1;
-    const actual=number%2===0?"EVEN":"ODD";
-    const correct=actual===proof.selection;
-    expectedOutcome=`The number was ${number} (${actual}). ${correct?"Correct call — 10 experience points.":"Not this round — try again."}`;
-    expectedPoints=correct?10:0;
+    const number=index+1,actual=number%2===0?"EVEN":"ODD",correct=actual===proof.selection;
+    expectedOutcome=`The number was ${number} (${actual}). ${correct?"Correct call — 10 experience points.":"Not this round — try again."}`;expectedPoints=correct?10:0;
   }else if(proof.game==="Lucky Spin"){
-    const wheel=[{label:"No points this time",points:0},{label:"5 experience points",points:5},{label:"10 experience points",points:10},{label:"15 experience points",points:15},{label:"25 experience points",points:25}];
-    const prize=wheel[selectedIndex];
-    expectedOutcome=`The wheel landed on: ${prize.label}.`;
-    expectedPoints=prize.points;
+    const prize=[{label:"No points this time",points:0},{label:"5 experience points",points:5},{label:"10 experience points",points:10},{label:"15 experience points",points:15},{label:"25 experience points",points:25}][index];
+    expectedOutcome=`The wheel landed on: ${prize.label}.`;expectedPoints=prize.points;
+  }else if(proof.game==="Spin the Bottle"){
+    expectedOutcome=["Give someone in the room a genuine compliment.","Name a song that matches your mood right now.","Tell the group about a small win from this week.","Describe your dream weekend in ten seconds.","Share one skill you wish you could master instantly.","Give your best sports commentator introduction.","Name a film you think everyone should watch.","Tell a short story about an unexpected good moment."][index];
+  }else if(proof.game==="Coin Flip"){
+    const landed=index===0?"HEADS":"TAILS",correct=proof.selection===landed;
+    expectedOutcome=`The coin landed on ${landed}. ${correct?"Correct call — 10 experience points.":"Not this flip."}`;expectedPoints=correct?10:0;
+  }else if(proof.game==="High or Low"){
+    const value=index+1,actual=value>=8?"HIGH":value<=6?"LOW":"PUSH",correct=actual===proof.selection;
+    expectedOutcome=`The card was ${value}. ${actual==="PUSH"?"Seven is a push.":correct?"Correct prediction — 15 experience points.":"Not this time."}`;expectedPoints=correct?15:0;
+  }else if(proof.game==="Mystery Boxes"){
+    const chosen=Number((proof.selection||"").slice(4)),won=chosen===index+1;
+    expectedOutcome=`You opened Box ${chosen}. The reward box was Box ${index+1}; ${won?"you found it!":"not this one."}`;expectedPoints=won?25:0;
+  }else if(proof.game==="Safe Tiles"){
+    const chosen=Number((proof.selection||"").slice(5)),safe=chosen!==index+1;
+    expectedOutcome=`Tile ${chosen} was ${safe?"safe":"the trap tile"}.`;expectedPoints=safe?10:0;
+  }else if(proof.game==="Target Dice"){
+    const first=Math.floor(index/6)+1,second=index%6+1,total=first+second,target=Number((proof.selection||"").slice(5));
+    expectedPoints=total===target?25:Math.abs(total-target)===1?5:0;
+    expectedOutcome=`The dice rolled ${first} + ${second} = ${total}. ${expectedPoints===25?"Exact hit!":expectedPoints===5?"One away — close!":"Target missed."}`;
+  }else if(proof.game==="Hot Seat Draw"){
+    const prompts=["Tell the room about a moment that made you proud.","Give a 15-second pitch for your favourite hobby.","Name one goal you want to complete this month.","Share the best advice someone has given you.","Describe your perfect day in three sentences.","Give the room a quick motivational message.","Name a challenge you overcame recently.","Tell a funny, harmless story about yourself."];
+    const chosen=Number((proof.selection||"").slice(5)),picked=chosen===index+1;
+    expectedOutcome=`Seat ${index+1} is in the hot seat. ${picked?prompts[index]:"You picked a different seat."}`;expectedPoints=picked?15:0;
   }else{
-    const prompts=[
-      "Give someone in the room a genuine compliment.",
-      "Name a song that matches your mood right now.",
-      "Tell the group about a small win from this week.",
-      "Describe your dream weekend in ten seconds.",
-      "Share one skill you wish you could master instantly.",
-      "Give your best sports commentator introduction.",
-      "Name a film you think everyone should watch.",
-      "Tell a short story about an unexpected good moment.",
-    ];
-    expectedOutcome=prompts[selectedIndex];
+    const landed=["RED","BLUE","YELLOW","GREEN"][index],correct=proof.selection===landed;
+    expectedOutcome=`The drop landed on ${landed}. ${correct?"Perfect match — 20 experience points.":"Colour missed."}`;expectedPoints=correct?20:0;
   }
   return expectedOutcome===proof.outcome&&expectedPoints===proof.points;
 }

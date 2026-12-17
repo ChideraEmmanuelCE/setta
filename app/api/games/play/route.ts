@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";\nimport { NextResponse } from "next/server";
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gamePlays, gameRoundCommitments } from "@/lib/db/schema";
 import { decryptServerSeed, launchGames, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
+import { consumeDemoCommitment, createDemoPlay, demoModeEnabled, getDemoCommitment, getDemoPlay, listDemoPlays } from "@/lib/demo-store";
 
 const playSchema = z.object({
   game: z.enum(launchGames),

@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { gamePlays, gameRoundCommitments } from "@/lib/db/schema";
-import { decryptServerSeed, hashServerSeed, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
+import { decryptServerSeed, hashServerSeed, launchGames, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
 
 type Context = { params: Promise<{ roundId: string }> };
 
@@ -27,7 +27,7 @@ export async function GET(_request: Request, { params }: Context) {
     .limit(1);
 
   if (!row) return NextResponse.json({ error: "This round has no stored fairness proof." }, { status: 404 });
-  if (!["Even or Odd", "Spin the Bottle", "Lucky Spin"].includes(row.game)) {
+  if (!(launchGames as readonly string[]).includes(row.game)) {
     return NextResponse.json({ error: "This game version cannot be independently verified." }, { status: 409 });
   }
 
@@ -37,7 +37,7 @@ export async function GET(_request: Request, { params }: Context) {
   const seedHashValid = hashServerSeed(revealedServerSeed) === row.serverSeedHash;
   const resolved = resolveCommittedRound({
     game: row.game as LaunchGame,
-    selection: row.selection === "EVEN" || row.selection === "ODD" ? row.selection : undefined,
+    selection: row.selection ?? undefined,
     serverSeed: revealedServerSeed,
     clientSeed: row.clientSeed,
     nonce: row.nonce,

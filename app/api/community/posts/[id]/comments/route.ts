@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { creatorPostComments, creatorPosts, follows, profiles, userPreferences } from "@/lib/db/schema";
+import { createDemoComment, demoModeEnabled, getDemoPost, getDemoProfile, listDemoComments } from "@/lib/demo-store";
 
 type Context = { params: Promise<{ id: string }> };
 const commentSchema = z.object({ body: z.string().trim().min(1).max(300) });
@@ -27,8 +28,9 @@ async function accessiblePost(postId: string, viewerId: string) {
 export async function GET(_request: Request, { params }: Context) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Comments are unavailable." }, { status: 503 });
   const { id } = await params;
+  if (!db && demoModeEnabled) { const post=getDemoPost(id); if(!post||!getDemoProfile(post.authorId)?.isPublic)return NextResponse.json({error:"This creator update is unavailable."},{status:404}); return NextResponse.json({comments:listDemoComments(id),mode:"DEMO"}); }
+  if (!db) return NextResponse.json({error:"Comments are unavailable."},{status:503});
   const post = await accessiblePost(id, session.user.id);
   if (!post) return NextResponse.json({ error: "This creator update is unavailable." }, { status: 404 });
   const comments = await db.select({
@@ -45,8 +47,9 @@ export async function GET(_request: Request, { params }: Context) {
 export async function POST(request: Request, { params }: Context) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Comments are unavailable." }, { status: 503 });
   const { id } = await params;
+  if (!db && demoModeEnabled) { const post=getDemoPost(id); if(!post||!getDemoProfile(post.authorId)?.isPublic)return NextResponse.json({error:"This creator update is unavailable."},{status:404}); const parsed=commentSchema.safeParse(await request.json().catch(()=>null)); if(!parsed.success)return NextResponse.json({error:"Write a comment of up to 300 characters."},{status:400}); return NextResponse.json({comment:createDemoComment(id,session.user.id,parsed.data.body),mode:"DEMO"},{status:201}); }
+  if (!db) return NextResponse.json({error:"Comments are unavailable."},{status:503});
   const post = await accessiblePost(id, session.user.id);
   if (!post) return NextResponse.json({ error: "This creator update is unavailable." }, { status: 404 });
   const parsed = commentSchema.safeParse(await request.json().catch(() => null));

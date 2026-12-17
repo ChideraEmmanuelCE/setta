@@ -3,12 +3,14 @@ import { and, desc, eq, gte } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { battleParticipants, battles, gamePlays } from "@/lib/db/schema";
+import { demoModeEnabled, listDemoPlays } from "@/lib/demo-store";
 
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Sign in to view your analytics." }, { status: 401 });
   }
+  if (!db && demoModeEnabled) { const plays=listDemoPlays(session.user.id); const daily=Array.from({length:14},(_,index)=>{const day=new Date();day.setUTCHours(0,0,0,0);day.setUTCDate(day.getUTCDate()-(13-index));const key=day.toISOString().slice(0,10);const games=plays.filter(p=>p.createdAt.toISOString().slice(0,10)===key).length;return {date:key,label:day.toLocaleDateString("en",{day:"numeric",month:"short",timeZone:"UTC"}),games,battles:0,total:games};}); const map=new Map<string,{plays:number;xp:number}>();for(const p of plays){const item=map.get(p.game)??{plays:0,xp:0};item.plays++;item.xp+=p.points;map.set(p.game,item);}return NextResponse.json({analytics:{daily,games:[...map.entries()].map(([name,v])=>({name,...v})).sort((a,b)=>b.plays-a.plays),gamesPlayed:plays.length,xpEarned:plays.reduce((n,p)=>n+p.points,0),battlesJoined:0},mode:"DEMO"}); }
   if (!db) {
     return NextResponse.json({ error: "Analytics are temporarily unavailable." }, { status: 503 });
   }

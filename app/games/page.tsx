@@ -6,105 +6,83 @@ import { useSession } from "next-auth/react";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleHelp, Clock3, Gamepad2, RotateCw, ShieldCheck, Trophy } from "lucide-react";
 
 const gameOptions = [
-  { name: "Even or Odd", category: "QUICK PICK", description: "Call the parity of a server-generated number between 1 and 100.", odds: "50% EVEN · 50% ODD", icon: "01" },
-  { name: "Spin the Bottle", category: "SOCIAL GAME", description: "Get a random conversation prompt for your room or group.", odds: "1 OF 8 PROMPTS", icon: "02" },
-  { name: "Lucky Spin", category: "WHEEL GAME", description: "Spin the Setta wheel and collect progression XP.", odds: "5 EQUAL SLICES · 20% EACH", icon: "03" },
+  { name:"Even or Odd",category:"QUICK PICK",description:"Call whether the hidden number from 1 to 100 is even or odd.",odds:"50% EVEN · 50% ODD",icon:"01",choices:[["EVEN","Even","Numbers divisible by two"],["ODD","Odd","Numbers not divisible by two"]] },
+  { name:"Spin the Bottle",category:"SOCIAL GAME",description:"Get a random conversation prompt to bring your group together.",odds:"1 OF 8 PROMPTS",icon:"02",choices:[] },
+  { name:"Lucky Spin",category:"WHEEL GAME",description:"Spin five equal slices with XP rewards from zero to 25.",odds:"5 EQUAL SLICES · 20% EACH",icon:"03",choices:[] },
+  { name:"High or Low",category:"CARD GUESS",description:"Predict the value of a card from 1 to 13. Eight and above is high; six and below is low. Seven is a push.",odds:"6 LOW · 1 PUSH · 6 HIGH",icon:"04",choices:[["LOW","Low","Card value 1–6"],["HIGH","High","Card value 8–13"]] },
+  { name:"Mystery Boxes",category:"HIDDEN REWARD",description:"Choose one of five sealed boxes. The committed winning box is revealed after your pick.",odds:"1 WINNING BOX IN 5",icon:"05",choices:[1,2,3,4,5].map(n=>[`BOX_${n}`,`Box ${n}`,"Choose this sealed box"]) },
+  { name:"Safe Tiles",category:"PICK & REVEAL",description:"Choose one of nine tiles. Eight are safe; one hides the trap.",odds:"8 SAFE TILES · 1 TRAP",icon:"06",choices:[1,2,3,4,5,6,7,8,9].map(n=>[`TILE_${n}`,String(n),"Select tile"]) },
+  { name:"Target Dice",category:"DICE CHALLENGE",description:"Pick the total you think two six-sided dice will roll. Exact hits earn more XP; one away earns a smaller reward.",odds:"36 EQUALLY LIKELY ROLLS",icon:"07",choices:[2,3,4,5,6,7,8,9,10,11,12].map(n=>[`DICE_${n}`,String(n),n===7?"Most common total":"Target total"]) },
+  { name:"Hot Seat Draw",category:"SOCIAL DRAW",description:"Pick a seat from eight. The committed draw selects the hot seat and reveals its challenge if you match.",odds:"1 OF 8 SEATS",icon:"08",choices:[1,2,3,4,5,6,7,8].map(n=>[`SEAT_${n}`,`Seat ${n}`,"Choose a seat"]) },
+  { name:"Color Drop",category:"COLOUR PICK",description:"Choose the colour where the drop will land. Four colours have equal probability.",odds:"25% PER COLOUR",icon:"09",choices:[["RED","Red",""],["BLUE","Blue",""],["YELLOW","Yellow",""],["GREEN","Green",""]] },
 ] as const;
 
 type GameName = typeof gameOptions[number]["name"];
-type Commitment = { id:string; requestId:string; game:GameName; serverSeedHash:string; clientSeed:string; nonce:number };
-type FairnessProof = { serverSeedHash:string; serverSeed:string; clientSeed:string; nonce:number; digest:string };
-type Play = { id:string; game:string; selection:string|null; outcome:string; points:number; createdAt:string; commitmentId?:string|null; fairness:FairnessProof|null };
+type Commitment = {id:string;requestId:string;game:GameName;serverSeedHash:string;clientSeed:string;nonce:number};
+type FairnessProof = {serverSeedHash:string;serverSeed:string;clientSeed:string;nonce:number;digest:string};
+type Play = {id:string;game:string;selection:string|null;outcome:string;points:number;createdAt:string;commitmentId?:string|null;fairness:FairnessProof|null};
 
-export default function GamesPage() {
-  const { status } = useSession();
-  const [selectedGame, setSelectedGame] = useState<GameName>("Even or Odd");
-  const [history, setHistory] = useState<Play[]>([]);
-  const [result, setResult] = useState<Play|null>(null);
-  const [commitment, setCommitment] = useState<Commitment|null>(null);
-  const [loading, setLoading] = useState(false);
-  const [historyLoading, setHistoryLoading] = useState(true);
-  const [error, setError] = useState("");
+export default function GamesPage(){
+  const {status}=useSession();
+  const [selectedGame,setSelectedGame]=useState<GameName>("Even or Odd");
+  const [selectedChoice,setSelectedChoice]=useState<string>("");
+  const [history,setHistory]=useState<Play[]>([]);
+  const [result,setResult]=useState<Play|null>(null);
+  const [commitment,setCommitment]=useState<Commitment|null>(null);
+  const [loading,setLoading]=useState(false);
+  const [historyLoading,setHistoryLoading]=useState(true);
+  const [error,setError]=useState("");
+  const activeGame=gameOptions.find(item=>item.name===selectedGame)!;
 
-  const loadHistory = useCallback(async () => {
-    if (status !== "authenticated") { setHistoryLoading(false); return; }
-    try {
-      const response = await fetch("/api/games/play", { cache: "no-store" });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Game history could not be loaded.");
-      setHistory(Array.isArray(payload.plays) ? payload.plays : []);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Game history could not be loaded.");
-    } finally {
-      setHistoryLoading(false);
-    }
-  }, [status]);
+  const loadHistory=useCallback(async()=>{
+    if(status!=="authenticated"){setHistoryLoading(false);return;}
+    try{const response=await fetch("/api/games/play",{cache:"no-store"});const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Game history could not be loaded.");setHistory(Array.isArray(payload.plays)?payload.plays:[]);}
+    catch(reason){setError(reason instanceof Error?reason.message:"Game history could not be loaded.");}
+    finally{setHistoryLoading(false);}
+  },[status]);
+  useEffect(()=>{const requested=new URLSearchParams(window.location.search).get("game");const match=gameOptions.find(item=>item.name===requested);if(match)setSelectedGame(match.name);},[]);
+  useEffect(()=>{void loadHistory();},[loadHistory]);
 
-  useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("game");
-    const match = gameOptions.find(item => item.name === requested);
-    if (match) setSelectedGame(match.name);
-  }, []);
-
-  useEffect(() => { void loadHistory(); }, [loadHistory]);
-
-  const prepareRound = async () => {
-    if (status !== "authenticated") { window.location.href = "/sign-in"; return; }
-    setLoading(true); setError(""); setResult(null); setCommitment(null);
-    try {
-      const response = await fetch("/api/games/commit", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({game:selectedGame,requestId:crypto.randomUUID(),clientSeed:crypto.randomUUID()}),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "A fairness commitment could not be prepared.");
-      setCommitment(payload.commitment);
-    } catch(reason) {
-      setError(reason instanceof Error ? reason.message : "A fairness commitment could not be prepared.");
-    } finally { setLoading(false); }
+  const prepareRound=async()=>{
+    if(status!=="authenticated"){window.location.href="/sign-in";return;}
+    setLoading(true);setError("");setResult(null);setCommitment(null);setSelectedChoice("");
+    try{const response=await fetch("/api/games/commit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({game:selectedGame,requestId:crypto.randomUUID(),clientSeed:crypto.randomUUID()})});const payload=await response.json();if(!response.ok)throw new Error(payload.error||"A fairness commitment could not be prepared.");setCommitment(payload.commitment);}
+    catch(reason){setError(reason instanceof Error?reason.message:"A fairness commitment could not be prepared.");}
+    finally{setLoading(false);}
   };
-
-  const resolveRound = async (selection?: "EVEN"|"ODD") => {
-    if (!commitment) return;
-    setLoading(true); setError("");
-    try {
-      const body = { game:selectedGame, commitmentId:commitment.id, requestId:commitment.requestId, ...(selectedGame === "Even or Odd" ? {selection} : {}) };
-      const response = await fetch("/api/games/play",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "This round could not be resolved.");
-      setResult({...payload.play,fairness:payload.fairness||null});
-      setCommitment(null);
-      await loadHistory();
-    } catch(reason) {
-      setError(reason instanceof Error ? reason.message : "This round could not be resolved.");
-    } finally { setLoading(false); }
+  const resolveRound=async(choice?:string)=>{
+    if(!commitment)return;
+    if(activeGame.choices.length&&!choice){setError("Choose an option before revealing the result.");return;}
+    setLoading(true);setError("");
+    try{const body={game:selectedGame,commitmentId:commitment.id,requestId:commitment.requestId,...(choice?{selection:choice}:{})};const response=await fetch("/api/games/play",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const payload=await response.json();if(!response.ok)throw new Error(payload.error||"This round could not be resolved.");setResult({...payload.play,fairness:payload.fairness||null});setCommitment(null);await loadHistory();}
+    catch(reason){setError(reason instanceof Error?reason.message:"This round could not be resolved.");}
+    finally{setLoading(false);}
   };
-
-  const changeGame = (game:GameName) => {
-    setSelectedGame(game); setCommitment(null); setResult(null); setError("");
-  };
-  const totalXp = history.reduce((sum,item)=>sum+item.points,0);
+  const changeGame=(game:GameName)=>{setSelectedGame(game);setSelectedChoice("");setCommitment(null);setResult(null);setError("");};
+  const totalXp=history.reduce((sum,item)=>sum+item.points,0);
 
   return <main className="games-shell">
     <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></header>
     <section className="games-main">
-      <div className="games-heading"><span>SETTA GAME ROOM</span><h1>Play a quick<br/><em>round.</em></h1><p>Three launch games. Every round is committed before play, then revealed for independent verification.</p></div>
+      <div className="games-heading"><span>SETTA GAME ROOM · 9 GAMES AVAILABLE</span><h1>Pick your<br/><em>next game.</em></h1><p>Nine distinct game formats. Every result is generated server-side, committed before play and revealed for independent verification.</p></div>
       <div className="games-layout">
         <section className="game-play-panel">
           <div className="game-panel-kicker"><Gamepad2 size={14}/> CHOOSE YOUR GAME</div>
           <div className="game-tabs">{gameOptions.map(item=><button key={item.name} className={selectedGame===item.name?"is-selected":""} onClick={()=>changeGame(item.name)}><span>{item.icon}</span><b>{item.name}</b><small>{item.category}</small></button>)}</div>
           <div className="game-active">
-            <div className="game-active-top"><span>{gameOptions.find(item=>item.name===selectedGame)?.category}</span><span><ShieldCheck size={13}/> COMMIT–REVEAL</span></div>
-            <h2>{selectedGame}</h2><p>{gameOptions.find(item=>item.name===selectedGame)?.description}</p><div className="game-odds"><span>ROUND PROBABILITY</span><strong>{gameOptions.find(item=>item.name===selectedGame)?.odds}</strong></div>
-            {status==="authenticated" ? <>
+            <div className="game-active-top"><span>{activeGame.category}</span><span><ShieldCheck size={13}/> COMMIT–REVEAL</span></div>
+            <h2>{selectedGame}</h2><p>{activeGame.description}</p>
+            <div className="game-odds"><span>ROUND PROBABILITY</span><strong>{activeGame.odds}</strong></div>
+            {status==="authenticated"?<>
               {!commitment&&!result&&<button className="game-play-button" onClick={()=>void prepareRound()} disabled={loading}>{loading?"Preparing secure round…":"Prepare round"} <ShieldCheck size={16}/></button>}
-              {commitment&&<div className="fairness-commitment"><span>SERVER SEED HASH · COMMITTED BEFORE PLAY</span><code>{commitment.serverSeedHash}</code><p>Your round is now committed. The outcome will be derived from this hidden server seed and your client seed.</p>{selectedGame==="Even or Odd"?<div className="game-choice-grid"><button onClick={()=>void resolveRound("EVEN")} disabled={loading}><strong>EVEN</strong><small>Pick an even number</small></button><button onClick={()=>void resolveRound("ODD")} disabled={loading}><strong>ODD</strong><small>Pick an odd number</small></button></div>:<button className="game-play-button" onClick={()=>void resolveRound()} disabled={loading}>{loading?"Resolving committed round…":selectedGame==="Lucky Spin"?"Spin the wheel":"Reveal your prompt"} <RotateCw size={16}/></button>}</div>}
-              {result&&<div className="game-result"><div className="game-result-head"><CheckCircle2 size={17}/> ROUND COMPLETE <span>+{result.points} XP</span></div><p>{result.outcome}</p>{result.fairness&&<details className="fairness-reveal"><summary>Reveal fairness proof</summary><dl><dt>Server seed</dt><dd>{result.fairness.serverSeed}</dd><dt>Client seed</dt><dd>{result.fairness.clientSeed}</dd><dt>Nonce</dt><dd>{result.fairness.nonce}</dd><dt>Outcome digest</dt><dd>{result.fairness.digest}</dd></dl></details>}<Link className="game-verify-link" href={"/games/verify/"+result.id} target="_blank">Verify this round <ArrowUpRight size={13}/></Link><button className="game-again" onClick={()=>{setResult(null);void prepareRound()}} disabled={loading}>Prepare another round <RotateCw size={14}/></button></div>}
-            </> : status==="loading"?<div className="game-auth-note">Checking your account…</div>:<div className="game-auth-note"><p>Sign in to play and save your results.</p><Link href="/sign-in">Sign in to play <ArrowUpRight size={14}/></Link></div>}
-            {loading&&<div className="game-loading-line"><i/></div>}
-            {error&&<p className="game-error" role="alert">{error}</p>}
+              {commitment&&<div className="fairness-commitment"><span>SERVER SEED HASH · COMMITTED BEFORE PLAY</span><code>{commitment.serverSeedHash}</code><p>Commitment published. Make your choice now; the server will reveal the seed after resolving this round.</p>
+                {activeGame.choices.length>0?<><div className={activeGame.choices.length>4?"game-choice-grid game-choice-grid-dense":"game-choice-grid"}>{activeGame.choices.map(([value,label,description])=><button type="button" key={value} className={selectedChoice===value?"is-picked":""} onClick={()=>setSelectedChoice(value)} disabled={loading}><strong>{label}</strong>{description&&<small>{description}</small>}</button>)}</div><button className="game-play-button game-reveal-button" onClick={()=>void resolveRound(selectedChoice)} disabled={loading||!selectedChoice}>{loading?"Resolving committed round…":"Lock choice & reveal result"} <ShieldCheck size={16}/></button></>:<button className="game-play-button" onClick={()=>void resolveRound()} disabled={loading}>{loading?"Resolving committed round…":selectedGame==="Lucky Spin"?"Spin the wheel":"Reveal your prompt"} <RotateCw size={16}/></button>}
+              </div>}
+              {result&&<div className="game-result"><div className="game-result-head"><CheckCircle2 size={17}/> ROUND COMPLETE <span>+{result.points} XP</span></div><p>{result.outcome}</p>{result.fairness&&<details className="fairness-reveal"><summary>Reveal fairness proof</summary><dl><dt>Server seed</dt><dd>{result.fairness.serverSeed}</dd><dt>Client seed</dt><dd>{result.fairness.clientSeed}</dd><dt>Nonce</dt><dd>{result.fairness.nonce}</dd><dt>Outcome digest</dt><dd>{result.fairness.digest}</dd></dl></details>}<Link className="game-verify-link" href={"/games/verify/"+result.id} target="_blank">Verify this round <ArrowUpRight size={13}/></Link><button className="game-again" onClick={()=>{setResult(null);void prepareRound()}} disabled={loading}>Play another round <RotateCw size={14}/></button></div>}
+            </>:status==="loading"?<div className="game-auth-note">Checking your account…</div>:<div className="game-auth-note"><p>Sign in to play and save your results.</p><Link href="/sign-in">Sign in to play <ArrowUpRight size={14}/></Link></div>}
+            {loading&&<div className="game-loading-line"><i/></div>}{error&&<p className="game-error" role="alert">{error}</p>}
           </div>
-          <div className="game-integrity-note"><CircleHelp size={15}/><span>Setta publishes a SHA-256 server-seed commitment before each round and reveals the seed after resolution. You can independently verify the seed and deterministic outcome. XP is progression-only; no wallet tokens are charged.</span></div>
+          <div className="game-integrity-note"><CircleHelp size={15}/><span>Each round uses a SHA-256 server-seed commitment and HMAC-SHA256 outcome. XP is progression-only and has no cash value. No wallet tokens are charged.</span></div>
         </section>
         <aside className="game-history-panel">
           <div className="game-history-head"><div><span>YOUR PROGRESS</span><h2>Recent rounds</h2></div><Trophy size={18}/></div>

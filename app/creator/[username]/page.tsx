@@ -111,7 +111,7 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
 
   return <main className="public-creator-shell">
     <header className="public-creator-nav">
-      <Link href="/" className="public-match-brand"><span>S</span> setta.</Link>
+      <Link href="/" className="public-match-brand"><span>S</span> Setta</Link>
       <Link href="/battles" className="public-creator-nav-link">Open Setta <ArrowLeft size={13}/></Link>
     </header>
     <section className="public-creator-content">

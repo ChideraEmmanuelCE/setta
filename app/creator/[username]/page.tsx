@@ -112,15 +112,15 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
   return <main className="public-creator-shell">
     <header className="public-creator-nav">
       <Link href="/" className="public-match-brand"><span>S</span> setta.</Link>
-      <Link href="/workspace" className="public-creator-nav-link">Open Setta <ArrowLeft size={13}/></Link>
+      <Link href="/battles" className="public-creator-nav-link">Open Setta <ArrowLeft size={13}/></Link>
     </header>
     <section className="public-creator-content">
-      {error ? <div className="public-creator-empty"><span>CREATOR PROFILE</span><h1>This profile is unavailable.</h1><p>{error}</p><Link href="/workspace">Explore creators</Link></div>
+      {error ? <div className="public-creator-empty"><span>CREATOR PROFILE</span><h1>This profile is unavailable.</h1><p>{error}</p><Link href="/leaderboard">Explore creators</Link></div>
       : !creator ? <div className="public-creator-loading">Loading creator profile…</div>
       : <>
         <div className="public-creator-kicker">SETTA CREATOR PROFILE <i/> PUBLIC PROFILE</div>
         <section className="public-creator-hero">
-          <div className="public-creator-avatar">{creator.displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</div>
+          <div className="public-creator-avatar">{creator.image ? <img src={creator.image} alt={creator.displayName+" profile photo"}/> : <UserRound size={36}/>}</div>
           <div className="public-creator-identity">
             <span className="public-creator-category">{creator.category}</span>
             <h1>{creator.displayName}</h1>
@@ -159,8 +159,8 @@ export default function PublicCreatorPage({ params }: { params: Promise<{ userna
           </div>) : <p className="public-creator-no-matches">No completed matches yet. The record will appear here after this creator finishes a battle.</p>}
         </section>
         <section className="public-creator-related">
-          <div className="public-creator-section-head"><div><span>KEEP EXPLORING</span><h2>More creators</h2></div><Link href="/workspace">Explore all <ArrowRight size={13}/></Link></div>
-          {relatedLoading ? <p className="public-creator-no-matches">Finding creators in this category…</p> : relatedCreators.length ? <div className="public-creator-related-grid">{relatedCreators.map((person) => <Link href={`/creator/${encodeURIComponent(person.username)}`} className="public-creator-related-card" key={person.username}><span className="public-creator-related-avatar">{person.displayName.trim().split(/\s+/).slice(0,2).map((part)=>part[0]).join("").toUpperCase()}</span><span className="public-creator-related-info"><strong>{person.displayName}</strong><small>@{person.username}</small><small>{person.category} · {person.followerCount.toLocaleString()} followers</small></span><ArrowRight size={14}/></Link>)}</div> : <p className="public-creator-no-matches">More creators will appear here as the community grows.</p>}
+          <div className="public-creator-section-head"><div><span>KEEP EXPLORING</span><h2>More creators</h2></div><Link href="/leaderboard">Explore all <ArrowRight size={13}/></Link></div>
+          {relatedLoading ? <p className="public-creator-no-matches">Finding creators in this category…</p> : relatedCreators.length ? <div className="public-creator-related-grid">{relatedCreators.map((person) => <Link href={`/creator/${encodeURIComponent(person.username)}`} className="public-creator-related-card" key={person.username}><span className="public-creator-related-avatar">{person.image ? <img src={person.image} alt={person.displayName+" profile photo"}/> : <UserRound size={20}/>}</span><span className="public-creator-related-info"><strong>{person.displayName}</strong><small>@{person.username}</small><small>{person.category} · {person.followerCount.toLocaleString()} followers</small></span><ArrowRight size={14}/></Link>)}</div> : <p className="public-creator-no-matches">More creators will appear here as the community grows.</p>}
         </section>
         <p className="public-creator-note">Profile statistics and game progression are calculated from saved Setta activity. XP and achievements are non-cash game progress, not wallet tokens or creator earnings.</p>
       </>}

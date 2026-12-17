@@ -219,7 +219,7 @@ export async function POST(request: Request, { params }: Context) {
         await tx.update(battleRoundSessions).set({ status: "CANCELLED", resolvedAt: expiredAt }).where(eq(battleRoundSessions.id, existingRound.id));
         await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + existingRound.roundNumber + " expired before all players submitted." });
       } else if (existingRound) {
-        let commitment = existingRound.resultText?.match(/^COMMIT\\|([a-f0-9]{64})\\|/i);
+        let commitment = existingRound.resultText?.match(/^COMMIT\|([a-f0-9]{64})\|/i);
         if (!commitment) {
           const serverSeed = randomBytes(32).toString("hex");
           const commitmentHash = hashServerSeed(serverSeed);

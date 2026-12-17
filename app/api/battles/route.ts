@@ -4,10 +4,11 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { battleParticipants, battles, profiles } from "@/lib/db/schema";
 import { and, count, desc, eq, sql } from "drizzle-orm";
+import { launchGames } from "@/lib/games/fairness";
 
 const createBattleSchema = z.object({
   title: z.string().trim().min(3).max(72),
-  game: z.enum(["Even or Odd", "Spin the Bottle", "Lucky Spin"]),
+  game: z.enum(launchGames),
   category: z.enum(["Sports", "Gaming", "Music", "Lifestyle", "Trivia", "Creator challenge"]).default("Creator challenge"),
   format: z.enum(["1 vs 1", "2 vs 2", "Open challenge"]).default("1 vs 1"),
   visibility: z.enum(["PUBLIC", "INVITE_ONLY"]).default("PUBLIC"),

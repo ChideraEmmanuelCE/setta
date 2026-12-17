@@ -93,6 +93,8 @@ export async function GET(_request: Request, { params }: Context) {
       .where(and(eq(battleRoundSubmissions.roundId, activeRound.id), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
     const [readyCount] = await db.select({ value: count() }).from(battleEvents)
       .where(and(eq(battleEvents.battleId, battle.id), eq(battleEvents.eventType, "ROUND_READY"), eq(battleEvents.body, activeRound.id)));
+    const [myReady] = await db.select({ id: battleEvents.id }).from(battleEvents)
+      .where(and(eq(battleEvents.battleId, battle.id), eq(battleEvents.userId, session.user.id), eq(battleEvents.eventType, "ROUND_READY"), eq(battleEvents.body, activeRound.id))).limit(1);
     const commitment = activeRound.resultText?.match(/^COMMIT\|([a-f0-9]{64})\|/i);
     const { resultText: _privateCommitment, ...publicRound } = activeRound;
     void _privateCommitment;
@@ -101,6 +103,7 @@ export async function GET(_request: Request, { params }: Context) {
       commitmentHash: commitment?.[1] ?? null,
       submittedCount: submitted.value,
       readyCount: readyCount.value,
+      hasReviewed: !!myReady,
       participantCount: participants.length,
       hasSubmitted: !!mine,
     };

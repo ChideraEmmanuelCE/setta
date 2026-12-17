@@ -102,7 +102,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   },[refresh]);
   useEffect(()=>{setClockNow(Date.now());const timer=window.setInterval(()=>setClockNow(Date.now()),1000);return ()=>window.clearInterval(timer)},[]);
   useEffect(()=>{
-    if(!isParticipant)return;
+    if(!isParticipant || (room?.battle.status !== "OPEN" && room?.battle.status !== "LIVE"))return;
     const heartbeat=()=>{
       if(document.visibilityState==="visible"&&navigator.onLine){
         void fetch(`/api/battles/${encodeURIComponent(id)}/room`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"HEARTBEAT"})}).catch(()=>{});
@@ -117,7 +117,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
       document.removeEventListener("visibilitychange",heartbeat);
       window.removeEventListener("online",heartbeat);
     };
-  },[id,isParticipant]);
+  },[id,isParticipant,room?.battle.status]);
 
   const act = async (action:string,body?:string) => {
     setSending(true);setNotice("");

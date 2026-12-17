@@ -48,7 +48,7 @@ export default function ModerationPage(){
   };
 
   return <main className="moderation-shell">
-    <header className="moderation-top"><Link href="/community" className="moderation-brand"><span>S</span> setta.</Link><div className="moderation-nav-links"><Link href="/moderation/messages">Message reports</Link><Link href="/workspace" className="moderation-back"><ArrowLeft size={14}/> Workspace</Link></div></header>
+    <header className="moderation-top"><Link href="/community" className="moderation-brand"><span>S</span> Setta</Link><div className="moderation-nav-links"><Link href="/moderation/messages">Message reports</Link><Link href="/workspace" className="moderation-back"><ArrowLeft size={14}/> Workspace</Link></div></header>
     <section className="moderation-content">
       <div className="moderation-heading"><div><span>TRUST & SAFETY</span><h1>Community moderation<span>.</span></h1><p>Review member reports and take action on community posts.</p></div><button onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></div>
       {error&&<div className="moderation-alert moderation-error">{error}</div>}

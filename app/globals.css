@@ -15,8 +15,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .brand{display:flex;align-items:center;gap:9px;font:800 26px 'Barlow Condensed';letter-spacing:-.5px;text-transform:uppercase}
 .brand-symbol{width:30px;height:30px;display:grid;place-items:center;background:var(--accent);color:#fff;font:900 23px 'Barlow Condensed';transform:skew(-8deg)}
 .primary-nav{height:100%;display:flex;align-items:center;justify-content:center;gap:27px;flex:1}
-.primary-nav button,.login-link{height:100%;position:relative;padding:0;background:transparent;border:0;color:var(--muted);font-size:12px;font-weight:700}
-.primary-nav button:hover,.primary-nav .nav-current{color:var(--text)}
+.primary-nav button,.primary-nav>a,.login-link{height:100%;position:relative;padding:0;background:transparent;border:0;color:var(--muted);font-size:12px;font-weight:700}
+.primary-nav button:hover,.primary-nav>a:hover,.primary-nav .nav-current{color:var(--text)}
 .primary-nav .nav-current:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent)}
 .top-actions{height:100%;display:flex;align-items:center;justify-content:flex-end;gap:15px;margin-left:auto;flex:none}
 .mode-switch{height:30px;display:flex;align-items:center;gap:8px;padding:0 9px;border:1px solid var(--line);border-radius:5px;background:var(--surface2);color:var(--soft);font-size:10px;font-weight:700}
@@ -24,7 +24,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .login-link{height:auto}
 .join-button,.welcome-actions button,.hero-button,.fixture-cta,.battle-content button,.right-download button,.store-actions a{height:36px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:13px;border:0;border-radius:4px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;transition:background .18s,transform .18s}
 .join-button:hover,.welcome-actions button:hover,.hero-button:hover,.fixture-cta:hover,.battle-content button:hover,.right-download button:hover,.store-actions a:hover{background:var(--accent2);transform:translateY(-1px)}
-.mobile-get-app,.mobile-theme-switch{display:none}
+.mobile-get-app,.mobile-theme-switch,.mobile-wallet{display:none}
 .ticker{height:34px;display:flex;align-items:center;gap:11px;padding:0 max(22px,calc((100vw - 1500px)/2));background:#d91f30;color:#fff;font-size:9px;font-weight:700;letter-spacing:.4px}
 .ticker-mark{font:900 15px 'Barlow Condensed';letter-spacing:.8px}
 .ticker-sep{height:13px;width:1px;background:#ffffff66}
@@ -599,3 +599,5 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .wallet-footer>a{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
 .wallet-footer>span{letter-spacing:1px}
 @media(max-width:760px){.wallet-nav{height:58px;padding:0 16px}.wallet-main{width:calc(100% - 28px);padding:34px 0 45px}.wallet-balance-grid{grid-template-columns:1fr}.wallet-controls{flex-wrap:wrap}.wallet-controls>div{flex-basis:100%}.wallet-footer{padding:15px 14px}.wallet-footer>span{font-size:6px}}
+
+@media(max-width:760px){.mobile-wallet{display:grid;place-items:center;width:32px;height:31px;border:1px solid var(--line);border-radius:3px;background:var(--surface2);color:var(--text)}}

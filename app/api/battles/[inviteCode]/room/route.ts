@@ -92,6 +92,7 @@ export async function GET(_request: Request, { params }: Context) {
       .where(and(eq(battleRoundSubmissions.roundId, activeRound.id), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
     const commitment = activeRound.resultText?.match(/^COMMIT\|([a-f0-9]{64})\|/i);
     const { resultText: _privateCommitment, ...publicRound } = activeRound;
+    void _privateCommitment;
     roundState = {
       ...publicRound,
       commitmentHash: commitment?.[1] ?? null,
@@ -307,6 +308,8 @@ export async function POST(request: Request, { params }: Context) {
         }
         const clientSeed = `${battle.id}:${round.roundNumber}`;
         const nonce = round.roundNumber;
+        const submissions = await tx.select({ userId: battleRoundSubmissions.userId, selection: battleRoundSubmissions.selection })
+          .from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const firstResolution = resolveCommittedRound({
           game: action.game,
           selection: submissions[0]?.selection === "EVEN" || submissions[0]?.selection === "ODD" ? submissions[0].selection : undefined,
@@ -324,8 +327,6 @@ export async function POST(request: Request, { params }: Context) {
           actual = match[2];
           sharedOutcome = `The shared number is ${resultNumber} (${actual}).`;
         }
-        const submissions = await tx.select({ userId: battleRoundSubmissions.userId, selection: battleRoundSubmissions.selection })
-          .from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const resolvedAt = new Date();
         const revealedResult = `${sharedOutcome} |P1|${commitmentHash}|${serverSeed}|${nonce}`;
         await tx.update(battleRoundSessions).set({ resultNumber, resultText: revealedResult, status: "RESOLVED", resolvedAt }).where(eq(battleRoundSessions.id, round.id));

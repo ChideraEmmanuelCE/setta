@@ -22,3 +22,9 @@ Do not run schema pushes against production without reviewing the pending Drizzl
 The schema adds `game_round_commitments` and a nullable `game_plays.commitment_id` reference. A round commitment publishes a SHA-256 hash before play, is single-use, expires after five minutes, and reveals the server seed after resolution. The verification endpoint reproduces the outcome using HMAC-SHA256.
 
 Existing game history remains readable. Rounds created before the fairness migration do not have a commit-reveal proof and cannot be independently verified.
+
+## Wallet accounting
+
+The wallet schema separates playable token balances from withdrawable NGN minor-unit balances. New ledger postings use a transaction header plus immutable debit/credit entries. The database rejects ledger entry updates/deletes and checks that every posted transaction balances by currency at commit time. The server-side posting helper is in `lib/wallet/ledger.ts`.
+
+Funding, match-support token debits, creator withdrawals and payment webhooks remain disabled until the payment provider, token conversion, reward destination and Nigerian regulatory requirements are approved. The legacy wallet fields are retained for compatibility during migration.

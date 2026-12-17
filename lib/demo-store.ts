@@ -24,14 +24,14 @@ type DemoDraft = {id:string;creatorId:string;title:string;body:string;status:str
 type DemoAnnouncement = {id:string;creatorId:string;title:string;body:string;recipientCount:number;createdAt:Date};
 type DemoPost = {id:string;authorId:string;body:string;createdAt:Date};
 type DemoState = {
-  drafts:Map<string,DemoDraft[]>; announcements:Map<string,DemoAnnouncement[]>; posts:DemoPost[];
+  drafts:Map<string,DemoDraft[]>; announcements:Map<string,DemoAnnouncement[]>; posts:DemoPost[]; follows:Map<string,Set<string>>;
   users:Map<string,DemoUser>; emailToId:Map<string,string>; profiles:Map<string,DemoProfile>;
   battles:Map<string,DemoBattle>; commitments:Map<string,DemoCommitment>;
   commitmentByRequest:Map<string,string>; plays:Map<string,DemoPlay>;
 };
 const root = globalThis as typeof globalThis & { __settaDemoState?:DemoState };
 const state:DemoState = root.__settaDemoState ??= {
-  drafts:new Map(), announcements:new Map(), posts:[],
+  drafts:new Map(), announcements:new Map(), posts:[], follows:new Map(),
   users:new Map(), emailToId:new Map(), profiles:new Map(), battles:new Map(),
   commitments:new Map(), commitmentByRequest:new Map(), plays:new Map(),
 };
@@ -198,3 +198,9 @@ export function createDemoAnnouncement(userId:string,input:{title:string;body:st
 export function listDemoPosts(){return [...state.posts].sort((a,b)=>b.createdAt.getTime()-a.createdAt.getTime()).filter(post=>getDemoProfile(post.authorId)?.isPublic).map(post=>({...post,profile:getDemoProfile(post.authorId)}));}
 export function createDemoPost(authorId:string,body:string){const post:DemoPost={id:randomUUID(),authorId,body,createdAt:new Date()};state.posts.unshift(post);return post;}
 export function deleteDemoPost(authorId:string,id:string){const index=state.posts.findIndex(post=>post.id===id&&post.authorId===authorId);if(index<0)return false;state.posts.splice(index,1);return true;}
+
+export function getDemoProfileByUsername(username:string){return [...state.profiles.values()].find(profile=>profile.username===username.toLowerCase())??null;}
+export function demoFollowerCount(creatorId:string){let total=0;for(const following of state.follows.values())if(following.has(creatorId))total++;return total;}
+export function isDemoFollowing(followerId:string,creatorId:string){return state.follows.get(followerId)?.has(creatorId)??false;}
+export function followDemoCreator(followerId:string,creatorId:string){if(followerId===creatorId)return false;const set=state.follows.get(followerId)??new Set<string>();set.add(creatorId);state.follows.set(followerId,set);return true;}
+export function unfollowDemoCreator(followerId:string,creatorId:string){const set=state.follows.get(followerId);if(!set)return false;const changed=set.delete(creatorId);state.follows.set(followerId,set);return changed;}

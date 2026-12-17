@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gamePlays } from "@/lib/db/schema";
 import { calculateProgression } from "@/lib/progression";
+import { demoModeEnabled, listDemoPlays } from "@/lib/demo-store";
 
 export async function GET() {
   const session = await auth();

@@ -100,7 +100,9 @@ export async function GET(_request: Request, { params }: Context) {
   const totals = await db.select({ userId: battleRounds.userId, points: sum(battleRounds.points) })
     .from(battleRounds).where(eq(battleRounds.battleId, battle.id)).groupBy(battleRounds.userId);
   const scores = participants.map((participant) => ({
-    username: participant.isPublic ? participant.username : null, displayName: participant.displayName,
+    username: participant.isPublic ? participant.username : null,
+    displayName: participant.displayName,
+    side: participant.side,
     points: Number(totals.find((total) => total.userId === participant.userId)?.points ?? 0),
   }));
 
@@ -117,12 +119,26 @@ export async function GET(_request: Request, { params }: Context) {
     .from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
 
-  const highestScore = Math.max(0, ...scores.map((score) => score.points));
-  const leaders = highestScore > 0 ? scores.filter((score) => score.points === highestScore) : [];
+  const usesTeams = battle.format !== "Open challenge";
+  const sideTotals = ["A", "B"].map((side) => {
+    const members = scores.filter((score) => score.side === side);
+    return {
+      side,
+      points: members.reduce((total, member) => total + member.points, 0),
+      members,
+    };
+  });
+  const standings = usesTeams
+    ? sideTotals
+    : scores.map((score) => ({ side: score.side, points: score.points, members: [score] }));
+  const highestScore = Math.max(0, ...standings.map((standing) => standing.points));
+  const leaders = highestScore > 0 ? standings.filter((standing) => standing.points === highestScore) : [];
   const [resolvedRoundCount] = await db.select({ value: count() }).from(battleRoundSessions)
     .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")));
   const matchSummary = battle.status === "COMPLETED" ? {
-    winnerNames: leaders.map((leader) => leader.displayName || (leader.username && leader.username) || "Setta player"),
+    winnerNames: leaders.map((leader) => usesTeams
+      ? `Side ${leader.side} · ${leader.members.map((member) => member.displayName || member.username || "Setta player").join(", ")}`
+      : leader.members[0].displayName || leader.members[0].username || "Setta player"),
     winningScore: highestScore,
     isTie: leaders.length > 1,
     hasWinner: leaders.length > 0,

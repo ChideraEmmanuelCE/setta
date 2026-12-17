@@ -3,6 +3,7 @@ import { and, count, eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { follows, profiles } from "@/lib/db/schema";
+import { demoFollowerCount, demoModeEnabled, followDemoCreator, getDemoProfileByUsername, isDemoFollowing, unfollowDemoCreator } from "@/lib/demo-store";
 
 type Context = { params: Promise<{ username: string }> };
 
@@ -14,8 +15,9 @@ async function resolveCreator(username: string) {
 }
 
 export async function GET(_request: Request, { params }: Context) {
-  if (!db) return NextResponse.json({ error: "Follow data is unavailable." }, { status: 503 });
   const { username } = await params;
+  if (!db && demoModeEnabled) { const creator=getDemoProfileByUsername(username); if(!creator?.isPublic)return NextResponse.json({error:"Creator not found."},{status:404}); const session=await auth(); return NextResponse.json({following:session?.user?.id?isDemoFollowing(session.user.id,creator.userId):null,followerCount:demoFollowerCount(creator.userId),mode:"DEMO"}); }
+  if (!db) return NextResponse.json({error:"Follow data is unavailable."},{status:503});
   const creator = await resolveCreator(username);
   if (!creator) return NextResponse.json({ error: "Creator not found." }, { status: 404 });
   const session = await auth();
@@ -32,8 +34,9 @@ export async function GET(_request: Request, { params }: Context) {
 export async function POST(_request: Request, { params }: Context) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to follow creators." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Follow service is unavailable." }, { status: 503 });
   const { username } = await params;
+  if (!db && demoModeEnabled) { const creator=getDemoProfileByUsername(username); if(!creator?.isPublic)return NextResponse.json({error:"Creator not found."},{status:404}); if(creator.userId===session.user.id)return NextResponse.json({error:"You cannot follow yourself."},{status:400}); followDemoCreator(session.user.id,creator.userId); return NextResponse.json({following:true,followerCount:demoFollowerCount(creator.userId),mode:"DEMO"}); }
+  if (!db) return NextResponse.json({error:"Follow service is unavailable."},{status:503});
   const creator = await resolveCreator(username);
   if (!creator) return NextResponse.json({ error: "Creator not found." }, { status: 404 });
   if (creator.userId === session.user.id) return NextResponse.json({ error: "You cannot follow yourself." }, { status: 400 });
@@ -45,8 +48,9 @@ export async function POST(_request: Request, { params }: Context) {
 export async function DELETE(_request: Request, { params }: Context) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Follow service is unavailable." }, { status: 503 });
   const { username } = await params;
+  if (!db && demoModeEnabled) { const creator=getDemoProfileByUsername(username); if(!creator?.isPublic)return NextResponse.json({error:"Creator not found."},{status:404}); unfollowDemoCreator(session.user.id,creator.userId); return NextResponse.json({following:false,followerCount:demoFollowerCount(creator.userId),mode:"DEMO"}); }
+  if (!db) return NextResponse.json({error:"Follow service is unavailable."},{status:503});
   const creator = await resolveCreator(username);
   if (!creator) return NextResponse.json({ error: "Creator not found." }, { status: 404 });
   await db.delete(follows).where(and(eq(follows.followerId, session.user.id), eq(follows.creatorId, creator.userId)));

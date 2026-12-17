@@ -10,6 +10,7 @@ type Battle = {
   inviteCode: string;
   title: string;
   game: string;
+  category: string;
   format: string;
   status: string;
   createdAt: string;
@@ -20,6 +21,7 @@ type Battle = {
 
 const games = ["Even or Odd", "Spin the Bottle", "Lucky Spin"];
 const formats = ["1 vs 1", "2 vs 2", "Open challenge"];
+const categories = ["Creator challenge", "Sports", "Gaming", "Music", "Lifestyle", "Trivia"];
 
 export default function BattlesPage() {
   const { status } = useSession();
@@ -31,6 +33,7 @@ export default function BattlesPage() {
   const [notice, setNotice] = useState("");
   const [title, setTitle] = useState("");
   const [game, setGame] = useState(games[0]);
+  const [category, setCategory] = useState("Creator challenge");
   const [format, setFormat] = useState(formats[0]);
   const [visibility, setVisibility] = useState<"PUBLIC" | "INVITE_ONLY">("PUBLIC");
   const [durationMinutes, setDurationMinutes] = useState(5);
@@ -61,7 +64,7 @@ export default function BattlesPage() {
       const response = await fetch("/api/battles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, game, format, visibility, durationMinutes }),
+        body: JSON.stringify({ title, game, category, format, visibility, durationMinutes }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Your battle could not be created.");
@@ -84,6 +87,7 @@ export default function BattlesPage() {
           <p>Choose a launch game, select your format and set the round duration.</p>
           {status === "authenticated" ? <form onSubmit={createBattle}>
             <label>Challenge title<input value={title} onChange={event => setTitle(event.target.value)} minLength={3} maxLength={72} required placeholder="e.g. Friday night showdown"/></label>
+            <label>Category<select value={category} onChange={event => setCategory(event.target.value)}>{categories.map(item => <option key={item}>{item}</option>)}</select></label>
             <label>Game<select value={game} onChange={event => setGame(event.target.value)}>{games.map(item => <option key={item}>{item}</option>)}</select></label>
             <label>Battle format<select value={format} onChange={event => setFormat(event.target.value)}>{formats.map(item => <option key={item}>{item}</option>)}</select></label>
             <label>Visibility<select value={visibility} onChange={event => setVisibility(event.target.value as "PUBLIC" | "INVITE_ONLY")}><option value="PUBLIC">Public · listed in discovery</option><option value="INVITE_ONLY">Invite only · link access</option></select></label>
@@ -98,7 +102,7 @@ export default function BattlesPage() {
           <div className="battle-open-head"><div><span>COMMUNITY ROOMS</span><h2>Open challenges</h2></div><button onClick={() => void loadBattles(true)} disabled={refreshing} aria-label="Refresh open battles"><RefreshCw size={15}/></button></div>
           {loading ? <div className="battle-list-empty">Loading community challenges…</div> : battles.length ? <div className="battle-list">{battles.map(battle => <article className="battle-list-card" key={battle.inviteCode}>
             <div className="battle-list-status"><span><i/> OPEN</span><small>{battle.format}</small></div>
-            <h3>{battle.title}</h3><p>{battle.game} · hosted by {battle.hostName}</p>
+            <h3>{battle.title}</h3><p>{battle.category} · {battle.game} · hosted by {battle.hostName}</p>
             <div className="battle-list-meta"><span><Users size={13}/>{battle.participantCount} / {battle.capacity} players</span><span><Clock3 size={13}/>{new Date(battle.createdAt).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</span></div>
             <Link href={"/battle/"+encodeURIComponent(battle.inviteCode)}>View challenge <ArrowRight size={14}/></Link>
           </article>)}</div> : <div className="battle-list-empty"><Swords size={22}/><strong>No open challenges yet</strong><p>Create the first room and share its invitation link with your opponent.</p></div>}

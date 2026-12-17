@@ -25,7 +25,6 @@ const wheel = [
   { label: "25 experience points", points: 25 },
 ];
 const colors = ["RED", "BLUE", "YELLOW", "GREEN"] as const;
-const boxPrizes = [0, 5, 10, 15, 25];
 const hotSeatPrompts = [
   "Tell the room about a moment that made you proud.",
   "Give a 15-second pitch for your favourite hobby.",

@@ -695,3 +695,46 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     flex-basis: 27px; width: 27px; height: 27px;
   }
 }
+
+
+/* Battle fairness proof */
+.battle-room-active-commitment,
+.battle-room-proof {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--battle-line, rgba(255,255,255,.10));
+}
+.battle-room-active-commitment span,
+.battle-room-proof span {
+  display: block;
+  color: var(--battle-muted, #92929a);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.battle-room-active-commitment code,
+.battle-room-proof code {
+  display: block;
+  margin-top: 5px;
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.battle-room-proof summary {
+  color: var(--battle-muted, #92929a);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  list-style-position: inside;
+}
+.battle-room-proof > div {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+.battle-room-proof > div span:not(:first-child) {
+  margin-top: 8px;
+}

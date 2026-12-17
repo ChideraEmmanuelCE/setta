@@ -5,6 +5,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gameRoundCommitments } from "@/lib/db/schema";
+import { encryptServerSeed } from "@/lib/games/fairness";
 
 const commitSchema = z.object({
   game: z.enum(["Even or Odd", "Spin the Bottle", "Lucky Spin"]),
@@ -27,6 +28,9 @@ export async function POST(request: Request) {
   const requestId = parsed.data.requestId ?? randomUUID();
   const serverSeed = randomBytes(32).toString("hex");
   const serverSeedHash = createHash("sha256").update(serverSeed, "utf8").digest("hex");
+  let encryptedServerSeed: string;
+  try { encryptedServerSeed = encryptServerSeed(serverSeed); }
+  catch { return NextResponse.json({ error: "Game seed encryption is not configured on the server." }, { status: 503 }); }
   const clientSeed = parsed.data.clientSeed ?? randomBytes(16).toString("hex");
   const nonce = Date.now();
   const expiresAt = new Date(Date.now() + 5 * 60_000);
@@ -36,7 +40,7 @@ export async function POST(request: Request) {
     userId: session.user.id,
     game: parsed.data.game,
     serverSeedHash,
-    serverSeed,
+    serverSeed: encryptedServerSeed,
     clientSeed,
     nonce,
     expiresAt,

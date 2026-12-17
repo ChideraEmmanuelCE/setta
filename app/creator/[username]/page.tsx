@@ -2,12 +2,13 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Share2, Swords, Trophy, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Share2, Swords, Trophy, Users, UserRound } from "lucide-react";
 
-type RelatedCreator = { username:string; displayName:string; category:string; location:string|null; followerCount:number };
+type RelatedCreator = { username:string; displayName:string; category:string; location:string|null; image:string|null; followerCount:number };
 
 type CreatorProfile = {
   username: string;
+  image: string | null;
   displayName: string;
   bio: string;
   category: string;

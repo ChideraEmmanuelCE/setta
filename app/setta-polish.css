@@ -1,0 +1,133 @@
+/* Setta responsive polish: compact nav, consistent alignment and lightweight game UI. */
+.topbar{gap:clamp(14px,2vw,28px);padding-inline:clamp(14px,3vw,38px)}
+.brand{flex:0 0 auto;white-space:nowrap}
+.primary-nav{min-width:0;gap:clamp(12px,2vw,26px)}
+.primary-nav button,.primary-nav>a{display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1}
+.primary-nav .nav-current:after{bottom:0}
+.top-actions{align-items:center;white-space:nowrap}
+.wallet-nav,.games-nav{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.wallet-nav .public-match-brand,.games-nav .public-match-brand{display:inline-flex;align-items:center;line-height:1}
+.wallet-back,.games-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;line-height:1}
+.wallet-heading,.games-heading{display:grid;align-content:start;justify-items:start}
+.wallet-heading>span,.games-heading>span{display:block;line-height:1.3}
+.wallet-heading h1,.games-heading h1{margin:7px 0 6px;line-height:.98}
+.wallet-heading p,.games-heading p{margin-top:0;line-height:1.6}
+.wallet-main{margin-inline:auto}
+.wallet-balance-grid{align-items:stretch}
+.wallet-balance-card{min-width:0}
+.wallet-balance-card>span{display:flex;align-items:center;gap:8px;min-height:20px;line-height:1.2}
+.wallet-balance-card>strong{display:block;line-height:1.05}
+.wallet-balance-card>small{display:block;line-height:1.55}
+.wallet-history-head,.wallet-history-head>div{display:flex;align-items:center}
+.wallet-history-head{justify-content:space-between}
+.wallet-history-head>div{align-items:flex-start;flex-direction:column;gap:4px}
+.wallet-history-head h2{margin:0;line-height:1.1}
+.wallet-controls>div{align-items:flex-start}
+.wallet-controls>div>span{display:grid;gap:4px}
+.wallet-controls strong,.wallet-controls small{display:block;line-height:1.45}
+.wallet-entry-list article{align-items:center}
+.wallet-entry-list article>div{display:grid;gap:5px}
+.wallet-entry-list article small{display:flex;align-items:center;gap:5px;line-height:1.35}
+
+/* Compact sports selector and live-score rows; no sportsbook odds UI. */
+.live-sports-heading{align-items:center}
+.live-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:32px;padding:0 11px;border:1px solid var(--line);background:var(--surface);color:var(--soft);font-size:10px;font-weight:700}
+.live-refresh:disabled{opacity:.55;cursor:wait}
+.live-sport-tabs{display:flex;gap:6px;overflow-x:auto;padding:1px 0 10px;scrollbar-width:none}
+.live-sport-tabs::-webkit-scrollbar{display:none}
+.live-sport-tabs button{flex:0 0 auto;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap}
+.live-sport-tabs button.is-active{border-color:var(--accent);background:var(--accent);color:#fff}
+.live-fixture-list{display:grid;gap:7px}
+.live-fixture-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;padding:12px 14px;border:1px solid var(--line);background:var(--surface)}
+.live-fixture-league{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:9px}
+.live-fixture-league span{display:inline-flex;align-items:center;gap:6px}
+.live-fixture-league b{font-size:9px;font-weight:800;color:var(--accent)}
+.live-fixture-teams{display:grid;gap:7px;min-width:0}
+.live-fixture-teams>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+.live-fixture-teams strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700}
+.live-fixture-teams b{font-size:14px;font-variant-numeric:tabular-nums}
+.live-fixture-status{display:flex;align-items:center;gap:6px;align-self:center;color:var(--accent);font-size:8px;font-weight:900;letter-spacing:.8px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.live-feed-state{display:grid;justify-items:center;gap:7px;min-height:125px;align-content:center;padding:18px;border:1px solid var(--line);background:var(--surface);text-align:center;color:var(--muted)}
+.live-feed-state>strong{color:var(--text);font-size:12px}
+.live-feed-state p{max-width:440px;margin:0;font-size:10px;line-height:1.6}
+.live-feed-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:8px;letter-spacing:.6px}
+.live-feed-foot small{font-size:9px;letter-spacing:0}
+.live-auto-refresh{display:inline-flex;align-items:center;gap:5px}
+.is-refreshing{animation:setta-refresh .9s linear infinite}
+@keyframes setta-refresh{to{transform:rotate(360deg)}}
+
+/* Homepage game catalogue: quick category rows, not slow stock-photo tiles. */
+.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.game-card{display:flex;align-items:center;gap:11px;min-width:0;min-height:58px;padding:9px 11px;border:1px solid var(--line);background:var(--surface);transition:border-color .16s,background .16s}
+.game-card:hover{border-color:var(--accent);background:var(--surface2)}
+.game-art{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;min-height:34px;border:1px solid var(--line);border-radius:7px;background:var(--surface3)!important;background-image:none!important}
+.game-art:before{content:"";width:13px;height:13px;border:2px solid var(--accent);border-radius:4px;transform:rotate(-8deg)}
+.game-art>span{display:none}
+.game-info{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;min-width:0}
+.game-info>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.game-info>small{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:8px}
+.game-info>span{grid-column:2;grid-row:1;display:inline-flex;align-items:center;gap:3px;color:var(--accent);font-size:8px;font-weight:800;white-space:nowrap}
+.game-info>span svg{width:11px;height:11px}
+.game-grid .game-card:nth-child(3n+1) .game-art:before{border-radius:50%}
+.game-grid .game-card:nth-child(3n+2) .game-art:before{transform:rotate(45deg);border-radius:2px}
+.game-grid .game-card:nth-child(3n) .game-art:before{width:15px;height:9px;border-radius:50%}
+
+/* The in-game Lucky Spin is a flat, labeled prize wheel with a fixed pointer. */
+.game-artwork-lucky-spin{height:286px!important;background:radial-gradient(circle at center,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface))!important}
+.game-art-wheel{width:246px!important;height:246px!important;border:8px solid #f2eee7!important;border-radius:50%;background:conic-gradient(#d94b4b 0 20%,#e7b94f 20% 40%,#3f9877 40% 60%,#477fbd 60% 80%,#8d6ab2 80%)!important;box-shadow:0 0 0 1px #17181b,0 7px 20px #0003!important;transition:transform 2.4s cubic-bezier(.12,.72,.08,1)!important;transform-origin:center}
+.game-art-wheel:before{inset:calc(50% - 17px)!important;width:34px;height:34px;border:4px solid #f2eee7!important;background:#222!important;z-index:2}
+.game-art-wheel span{z-index:1;display:grid;place-items:center;width:42px;height:22px;color:#fff!important;font-size:13px!important;font-weight:900!important;text-shadow:0 1px 2px #0008}
+.game-art-wheel span:nth-child(1){top:26px;left:calc(50% - 21px)}
+.game-art-wheel span:nth-child(2){top:calc(50% - 11px);right:16px}
+.game-art-wheel span:nth-child(3){bottom:31px;right:36px}
+.game-art-wheel span:nth-child(4){bottom:31px;left:36px}
+.game-art-wheel span:nth-child(5){top:calc(50% - 11px);left:16px}
+.game-artwork-lucky-spin:after{content:"";position:absolute;top:10px;left:calc(50% - 9px);z-index:5;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:20px solid #f0c35e;filter:drop-shadow(0 2px 2px #0008)}
+.game-artwork-lucky-spin .game-art-wheel{position:relative}
+.game-artwork-lucky-spin .game-art-wheel:after{content:"";position:absolute;inset:-8px;border:1px solid #ffffff88;border-radius:50%;pointer-events:none}
+.game-artwork:not(.game-artwork-lucky-spin) .game-art-wheel{width:108px;height:108px}
+
+/* Shared, balanced navigation geometry on all viewport sizes. */
+@media(min-width:761px){
+  .primary-nav{align-items:stretch}
+  .primary-nav button,.primary-nav>a{height:100%;align-self:stretch}
+  .wallet-main{max-width:1040px}
+}
+@media(max-width:760px){
+  .topbar{height:60px;display:flex;gap:9px;padding:0 12px}
+  .topbar>.brand{gap:7px;font-size:19px;margin-right:auto}
+  .topbar>.brand .brand-symbol{width:27px;height:27px}
+  .mobile-menu-toggle{order:2;display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;margin-left:0}
+  .mobile-wallet{order:3;display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;margin:0}
+  .mobile-theme-switch{order:4;display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;margin:0}
+  .mobile-get-app{order:5;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;height:36px;padding:0 10px;margin:0;font-size:9px;white-space:nowrap}
+  .primary-nav{display:none}
+  .top-actions{display:none}
+  .primary-nav.is-open{top:60px;left:0;right:0;padding:8px 12px 12px;gap:0}
+  .primary-nav.is-open button,.primary-nav.is-open>a{height:43px;min-height:43px;padding:0 10px;justify-content:flex-start;line-height:1}
+  .ticker{padding-inline:12px}
+  .ticker-note{display:none}
+  .app-shell{grid-template-columns:minmax(0,1fr);padding:15px 12px 28px}
+  .side-nav,.right-column{display:none}
+  .content-column{width:100%;min-width:0}
+  .wallet-nav,.games-nav{padding-inline:14px}
+  .wallet-main{width:calc(100% - 28px);padding-top:28px}
+  .wallet-heading{gap:0}
+  .wallet-heading h1{margin:7px 0 5px}
+  .wallet-balance-grid{grid-template-columns:1fr}
+  .game-grid{grid-template-columns:1fr;gap:6px}
+  .game-card{min-height:55px;padding:8px 10px}
+  .game-artwork-lucky-spin{height:248px!important}
+  .game-art-wheel{width:210px!important;height:210px!important}
+  .live-fixture-row{padding:11px}
+  .live-fixture-teams strong{font-size:11px}
+  .live-sport-tabs button{padding-inline:11px}
+}
+@media(max-width:380px){
+  .topbar{gap:6px;padding-inline:9px}
+  .topbar>.brand{font-size:17px}
+  .mobile-menu-toggle,.mobile-wallet,.mobile-theme-switch{flex-basis:32px;width:32px;height:32px}
+  .mobile-get-app{height:32px;padding-inline:8px;font-size:8px}
+  .game-info>span{font-size:7px}
+}

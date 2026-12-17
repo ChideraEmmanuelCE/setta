@@ -1,0 +1,24 @@
+# Setta database schema
+
+Setta uses Neon PostgreSQL with Drizzle ORM.
+
+## Apply schema changes
+
+The repository includes a manual GitHub Actions workflow at **Actions → Apply Setta database schema → Run workflow**.
+
+Before running it, add a repository or organization Actions secret named `DATABASE_URL` containing the Neon pooled connection string. The workflow runs `npm run db:push` against that database.
+
+For local development, set `DATABASE_URL` in your local environment and run:
+
+```bash
+npm ci
+npm run db:push
+```
+
+Do not run schema pushes against production without reviewing the pending Drizzle changes and confirming a database backup is available.
+
+## Game fairness migration
+
+The schema adds `game_round_commitments` and a nullable `game_plays.commitment_id` reference. A round commitment publishes a SHA-256 hash before play, is single-use, expires after five minutes, and reveals the server seed after resolution. The verification endpoint reproduces the outcome using HMAC-SHA256.
+
+Existing game history remains readable. Rounds created before the fairness migration do not have a commit-reveal proof and cannot be independently verified.

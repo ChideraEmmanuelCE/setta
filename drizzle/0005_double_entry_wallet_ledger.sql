@@ -1,0 +1,45 @@
+CREATE TABLE IF NOT EXISTS "wallet_accounts" (
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "user_id" text REFERENCES "users"("id") ON DELETE RESTRICT,
+  "account_type" varchar(24) NOT NULL,
+  "currency" varchar(8) NOT NULL DEFAULT 'SETTA',
+  "status" varchar(16) NOT NULL DEFAULT 'ACTIVE',
+  "created_at" timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "wallet_accounts_owner_type_currency_unique"
+  ON "wallet_accounts" ("user_id", "account_type", "currency");
+
+CREATE TABLE IF NOT EXISTS "wallet_transactions" (
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "idempotency_key" varchar(96) NOT NULL UNIQUE,
+  "reference_type" varchar(32) NOT NULL,
+  "reference_id" varchar(96) NOT NULL,
+  "status" varchar(16) NOT NULL DEFAULT 'POSTED',
+  "description" varchar(180) NOT NULL,
+  "created_at" timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS "wallet_ledger_entries" (
+  "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  "transaction_id" uuid NOT NULL REFERENCES "wallet_transactions"("id") ON DELETE RESTRICT,
+  "account_id" uuid NOT NULL REFERENCES "wallet_accounts"("id") ON DELETE RESTRICT,
+  "direction" varchar(8) NOT NULL CHECK ("direction" IN ('DEBIT','CREDIT')),
+  "amount_minor" bigint NOT NULL CHECK ("amount_minor" > 0),
+  "currency" varchar(8) NOT NULL,
+  "created_at" timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS "wallet_ledger_entries_transaction_idx"
+  ON "wallet_ledger_entries" ("transaction_id");
+CREATE INDEX IF NOT EXISTS "wallet_ledger_entries_account_created_idx"
+  ON "wallet_ledger_entries" ("account_id", "created_at");
+
+CREATE OR REPLACE FUNCTION prevent_wallet_ledger_mutation()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'wallet ledger entries are immutable';
+END;
+$$;
+DROP TRIGGER IF EXISTS "wallet_ledger_entries_immutable" ON "wallet_ledger_entries";
+CREATE TRIGGER "wallet_ledger_entries_immutable"
+  BEFORE UPDATE OR DELETE ON "wallet_ledger_entries"
+  FOR EACH ROW EXECUTE FUNCTION prevent_wallet_ledger_mutation();

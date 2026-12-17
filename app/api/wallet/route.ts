@@ -29,11 +29,13 @@ export async function GET() {
   const expectedEarnings = Number(ledgerTotals.find((item) => item.balanceType === "WITHDRAWABLE" && item.currency === (wallet?.currency ?? "NGN"))?.net ?? 0);
   const walletCurrency = wallet?.currency ?? "NGN";
   const tokenCurrencyMismatch = tokenTotals.some((item) => item.currency !== walletCurrency);
+  const earningsCurrencyMismatch = ledgerTotals.some((item) => item.balanceType === "WITHDRAWABLE" && item.currency !== walletCurrency);
   const reconciliationMatches = Number.isSafeInteger(expectedTokens)
     && Number.isSafeInteger(expectedEarnings)
     && expectedTokens === (wallet?.playableTokenBalance ?? 0)
     && expectedEarnings === (wallet?.withdrawableBalanceMinor ?? 0)
-    && !tokenCurrencyMismatch;
+    && !tokenCurrencyMismatch
+    && !earningsCurrencyMismatch;
 
   const entries = await db.select({
     id: walletLedgerEntries.id,

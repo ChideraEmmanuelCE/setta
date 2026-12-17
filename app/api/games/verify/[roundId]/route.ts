@@ -1,0 +1,56 @@
+import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { gamePlays, gameRoundCommitments } from "@/lib/db/schema";
+import { hashServerSeed, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
+
+type Context = { params: Promise<{ roundId: string }> };
+
+export async function GET(_request: Request, { params }: Context) {
+  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
+  const { roundId } = await params;
+  const [row] = await db.select({
+    id: gamePlays.id,
+    game: gamePlays.game,
+    selection: gamePlays.selection,
+    outcome: gamePlays.outcome,
+    points: gamePlays.points,
+    serverSeedHash: gameRoundCommitments.serverSeedHash,
+    serverSeed: gameRoundCommitments.serverSeed,
+    clientSeed: gameRoundCommitments.clientSeed,
+    nonce: gameRoundCommitments.nonce,
+  }).from(gamePlays)
+    .innerJoin(gameRoundCommitments, eq(gameRoundCommitments.id, gamePlays.commitmentId))
+    .where(eq(gamePlays.id, roundId))
+    .limit(1);
+
+  if (!row) return NextResponse.json({ error: "This round has no stored fairness proof." }, { status: 404 });
+  if (!["Even or Odd", "Spin the Bottle", "Lucky Spin"].includes(row.game)) {
+    return NextResponse.json({ error: "This game version cannot be independently verified." }, { status: 409 });
+  }
+
+  const seedHashValid = hashServerSeed(row.serverSeed) === row.serverSeedHash;
+  const resolved = resolveCommittedRound({
+    game: row.game as LaunchGame,
+    selection: row.selection === "EVEN" || row.selection === "ODD" ? row.selection : undefined,
+    serverSeed: row.serverSeed,
+    clientSeed: row.clientSeed,
+    nonce: row.nonce,
+  });
+  const outcomeValid = resolved.outcome === row.outcome && resolved.points === row.points;
+  return NextResponse.json({
+    valid: seedHashValid && outcomeValid,
+    checks: { seedHashValid, outcomeValid },
+    proof: {
+      roundId: row.id,
+      game: row.game,
+      serverSeedHash: row.serverSeedHash,
+      serverSeed: row.serverSeed,
+      clientSeed: row.clientSeed,
+      nonce: row.nonce,
+      digest: resolved.digest,
+      outcome: row.outcome,
+      points: row.points,
+    },
+  }, { headers: { "Cache-Control": "no-store" } });
+}

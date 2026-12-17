@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleHelp, Clock3, Coins, Dices, Gift, Gamepad2, Grid3X3, Palette, RotateCw, ShieldCheck, Spade, Target, Trophy, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleDot, CircleHelp, Clock3, Coins, Dices, Gift, Gamepad2, Grid3X3, Palette, RotateCw, ShieldCheck, Spade, Target, Trophy, Users } from "lucide-react";
 
 const gameOptions = [
   { name:"Even or Odd",category:"QUICK PICK",description:"Call whether the hidden number from 1 to 100 is even or odd.",odds:"50% EVEN · 50% ODD",icon:"01",choices:[["EVEN","Even","Numbers divisible by two"],["ODD","Odd","Numbers not divisible by two"]] },
@@ -34,6 +34,19 @@ function GameArtwork({game,rotation}:{game:GameName;rotation:number}){
     {game==="Color Drop"&&<div className="game-art-colors"><i/><i/><i/><i/></div>}
   </div>;
 }
+
+function GameTabIcon({game}:{game:GameName}){
+  if(game==="Even or Odd")return <CircleDot size={15}/>;
+  if(game==="Spin the Bottle"||game==="Lucky Spin")return <RotateCw size={15}/>;
+  if(game==="Coin Flip")return <Coins size={15}/>;
+  if(game==="High or Low")return <Spade size={15}/>;
+  if(game==="Mystery Boxes")return <Gift size={15}/>;
+  if(game==="Safe Tiles")return <Grid3X3 size={15}/>;
+  if(game==="Target Dice")return <Target size={15}/>;
+  if(game==="Hot Seat Draw")return <Users size={15}/>;
+  return <Palette size={15}/>;
+}
+
 type Commitment = {id:string;requestId:string;game:GameName;serverSeedHash:string;clientSeed:string;nonce:number};
 type FairnessProof = {serverSeedHash:string;serverSeed:string;clientSeed:string;nonce:number;digest:string};
 type Play = {id:string;game:string;selection:string|null;outcome:string;points:number;createdAt:string;commitmentId?:string|null;fairness:FairnessProof|null};
@@ -86,7 +99,7 @@ export default function GamesPage(){
       <div className="games-layout">
         <section className="game-play-panel">
           <div className="game-panel-kicker"><Gamepad2 size={14}/> CHOOSE YOUR GAME</div>
-          <div className="game-tabs">{gameOptions.map(item=><button key={item.name} className={selectedGame===item.name?"is-selected":""} onClick={()=>changeGame(item.name)}><span>{item.icon}</span><b>{item.name}</b><small>{item.category}</small></button>)}</div>
+          <div className="game-tabs">{gameOptions.map(item=><button key={item.name} className={selectedGame===item.name?"is-selected":""} onClick={()=>changeGame(item.name)}><span className="game-tab-icon"><GameTabIcon game={item.name}/></span><b>{item.name}</b><small>{item.category}</small></button>)}</div>
           <div className="game-active">
             <div className="game-active-top"><span>{activeGame.category}</span><span><ShieldCheck size={13}/> COMMIT–REVEAL</span></div>
             <h2>{selectedGame}</h2><p>{activeGame.description}</p><GameArtwork game={selectedGame} rotation={wheelRotation}/>

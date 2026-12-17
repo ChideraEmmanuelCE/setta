@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { battleParticipants, battles, profiles } from "@/lib/db/schema";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { launchGames } from "@/lib/games/fairness";
+import { createDemoBattle, demoModeEnabled, getDemoProfile, listDemoBattles } from "@/lib/demo-store";
 
 const createBattleSchema = z.object({
   title: z.string().trim().min(3).max(72),

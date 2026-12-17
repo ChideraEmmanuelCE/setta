@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, ArrowUpRight, CircleDot, Compass, Gamepad2, Home, Moon, Shield, Sun, Swords, Target, Trophy, Users, Volleyball, X } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, CircleDot, Compass, Gamepad2, Home, Moon, Shield, Sun, Swords, Target, Trophy, Users, UserRound, Volleyball, X } from "lucide-react";
 
 const flags = {
   nigeria: "https://flagcdn.com/w80/ng.png",
@@ -28,26 +28,39 @@ const sportCategories = [
 {name:"Table Tennis",key:"TABLE TENNIS",image:"https://images.unsplash.com/photo-1611251135345-18c56206b863?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Game winner","Total games","Game handicap","1st game winner","Correct score","Race to 5","Race to 11","Straight games","Total points","2nd game winner","Total points odd/even","Winning margin","First to 3 games","Player to win a game"]},
 {name:"Baseball",key:"BASEBALL",image:"https://images.unsplash.com/photo-1508344928928-7165b0d6c4c5?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Run line","Total runs","1st 5 innings","Team total","First team to score","Winning margin","Total home runs","Extra innings yes/no","Correct score","1st inning result","Total strikeouts","Player home run","Most hits","Winning team by runs"]}];
 const matchupPool=[["Nigeria","United Kingdom",flags.nigeria,flags.uk],["Ghana","South Africa",flags.ghana,flags.southAfrica],["Brazil","Argentina",flags.brazil,flags.argentina],["France","Germany",flags.france,flags.germany],["Spain","Portugal",flags.spain,flags.portugal],["Japan","South Korea",flags.japan,flags.korea],["Canada","United States",flags.canada,flags.usa],["Senegal","Morocco",flags.senegal,flags.morocco],["Italy","Netherlands",flags.italy,flags.netherlands],["Australia","New Zealand",flags.australia,flags.newZealand]];
-const fixtures=sportCategories.flatMap(sport=>matchupPool.map((pair,index)=>({league:"SETTA "+sport.key+" SERIES",sport:sport.key,status:"UPCOMING",time:index<3?"FEATURED CHALLENGE":"COMMUNITY PREVIEW",home:pair[0],away:pair[1],homeFlag:pair[2],awayFlag:pair[3],score:"VS",label:"Community challenge preview",people:"Open challenge",image:sport.image,markets:sport.markets,id:sport.key+"-"+index})));
-
 const games = [
-  { name: "Lucky Spin", category: "WHEEL GAME", detail: "Spin for a shared XP result", art: "https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85", tone: "spin-art" },
-  { name: "Even or Odd", category: "QUICK PICK", detail: "Call the number before the reveal", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "number-art" },
-  { name: "Spin the Bottle", category: "SOCIAL GAME", detail: "A random prompt for the group", art: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=85", tone: "social-art" },
-  { name: "Coin Flip", category: "QUICK GAME", detail: "Pick a side before the reveal", art: "https://images.unsplash.com/photo-1604594849809-dfedbc827105?auto=format&fit=crop&w=900&q=85", tone: "coin-art" },
-  { name: "Mystery Box", category: "REVEAL GAME", detail: "Choose a box and reveal the result", art: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=85", tone: "box-art" },
-  { name: "Safe Tiles", category: "PICK & REVEAL", detail: "Make your pick and reveal a tile", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "tiles-art" },
+  { name: "Even or Odd", category: "QUICK PICK", detail: "Choose a side. Reveal the number.", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "number-art" },
+  { name: "Spin the Bottle", category: "SOCIAL GAME", detail: "Bring the room together with a random prompt.", art: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=85", tone: "social-art" },
+  { name: "Lucky Spin", category: "WHEEL GAME", detail: "Spin for a progression XP result.", art: "https://images.unsplash.com/photo-1606167668584-78701c57f13d?auto=format&fit=crop&w=900&q=85", tone: "spin-art" },
 ];
 
-// Illustrative creator profiles for the public preview. Replace with API-backed user data.
-const creators = [
-  { name: "Amara Okoye", handle: "@amara.oko", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=720&q=85", country: "NG", flag: flags.nigeria, specialty: "Football creator", xp: "2,840", rank: "01", wins: "18", battles: "24", supporters: "1.2k" },
-  { name: "Daniel James", handle: "@danjames", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=720&q=85", country: "GB", flag: flags.uk, specialty: "Challenge host", xp: "2,510", rank: "02", wins: "15", battles: "21", supporters: "980" },
-  { name: "Zara Mensah", handle: "@zaram", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=720&q=85", country: "GH", flag: flags.ghana, specialty: "Community player", xp: "2,260", rank: "03", wins: "13", battles: "19", supporters: "860" },
-];
+type CreatorPreview = {
+  username: string;
+  displayName: string;
+  category: string;
+  location: string | null;
+  image: string | null;
+  followerCount: number;
+};
+type BattlePreview = {
+  id: string;
+  inviteCode: string;
+  title: string;
+  game: string;
+  format: string;
+  status: string;
+  createdAt: string;
+  hostName: string;
+  participantCount: number;
+  capacity: number;
+};
 
 export default function LandingPage() {
   const [showDownload, setShowDownload] = useState(false);
+  const [creatorProfiles, setCreatorProfiles] = useState<CreatorPreview[]>([]);
+  const [creatorLoading, setCreatorLoading] = useState(true);
+  const [openBattles, setOpenBattles] = useState<BattlePreview[]>([]);
+  const [battleLoading, setBattleLoading] = useState(true);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [activeSport, setActiveSport] = useState("FOOTBALL");
   const [showAllFixtures, setShowAllFixtures] = useState(false);
@@ -55,6 +68,22 @@ export default function LandingPage() {
   const appStoreUrl = process.env.NEXT_PUBLIC_APP_STORE_URL;
   const playStoreUrl = process.env.NEXT_PUBLIC_GOOGLE_PLAY_URL;
   const openApp = () => setShowDownload(true);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch("/api/creators/discover?limit=6", { cache: "no-store" }).then(async (response) => { const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Creator discovery unavailable"); return payload; }),
+      fetch("/api/battles", { cache: "no-store" }).then(async (response) => { const payload = await response.json(); if (!response.ok) throw new Error(payload.error || "Battle discovery unavailable"); return payload; }),
+    ]).then(([creatorPayload, battlePayload]) => {
+      if (!active) return;
+      setCreatorProfiles(Array.isArray(creatorPayload.creators) ? creatorPayload.creators : []);
+      setOpenBattles(Array.isArray(battlePayload.battles) ? battlePayload.battles.slice(0, 4) : []);
+    }).catch(() => {
+      if (active) { setCreatorProfiles([]); setOpenBattles([]); }
+    }).finally(() => {
+      if (active) { setCreatorLoading(false); setBattleLoading(false); }
+    });
+    return () => { active = false; };
+  }, []);
   const visibleFixtures = fixtures.filter(f => f.sport === activeSport).slice(0, showAllFixtures ? 10 : 4);
   const activeCategory = sportCategories.find(s => s.key === activeSport) || sportCategories[0];
 
@@ -64,10 +93,10 @@ export default function LandingPage() {
         <Link href="/" className="brand" aria-label="Setta home"><span className="brand-symbol">S</span><span>setta</span></Link>
         <nav className="primary-nav" aria-label="Main navigation">
           <button className="nav-current" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}>Home</button>
-          <button onClick={openApp}>Sports</button>
-          <button onClick={openApp}>Battles</button>
-          <button onClick={openApp}>Games</button>
-          <button onClick={openApp}>Creators</button>
+          <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}>Battles</button>
+          <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}>Battles</button>
+          <button onClick={() => document.getElementById("games")?.scrollIntoView({behavior:"smooth"})}>Games</button>
+          <button onClick={() => document.getElementById("creators")?.scrollIntoView({behavior:"smooth"})}>Creators</button>
         </nav>
         <div className="top-actions">
           <button className="mode-switch" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle colour theme">{theme === "dark" ? <Moon size={15} strokeWidth={1.8}/> : <Sun size={15} strokeWidth={1.8}/> }{theme === "dark" ? "Dark" : "Light"}</button>
@@ -83,10 +112,10 @@ export default function LandingPage() {
         <aside className="side-nav">
           <div className="side-label">DISCOVER</div>
           <button className="side-active" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}><Home size={16}/>For you</button>
-          <button onClick={openApp}><Trophy size={16}/>Sports & challenges</button>
-          <button onClick={openApp}><Swords size={16}/>Live battles</button>
-          <button onClick={openApp}><Gamepad2 size={16}/>Quick games</button>
-          <button onClick={openApp}><Users size={16}/>Creator rankings</button>
+          <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}><Trophy size={16}/>Open battles</button>
+          <button onClick={() => document.getElementById("battles")?.scrollIntoView({behavior:"smooth"})}><Swords size={16}/>Battle arena</button>
+          <button onClick={() => document.getElementById("games")?.scrollIntoView({behavior:"smooth"})}><Gamepad2 size={16}/>Quick games</button>
+          <button onClick={() => document.getElementById("creators")?.scrollIntoView({behavior:"smooth"})}><Users size={16}/>Players & creators</button>
           <div className="side-rule"/>
           <div className="side-label">YOUR SETTA</div>
           <button onClick={openApp}><Activity size={16}/>My activity</button>

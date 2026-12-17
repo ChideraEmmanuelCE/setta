@@ -162,3 +162,8 @@
 @media(max-width:760px){
   .battles-nav,.leaderboard-nav,.public-creator-nav,.verify-nav,.auth-nav{min-height:56px;padding-inline:14px}
 }
+
+.setta-demo-notice{position:relative;z-index:1000;display:flex;align-items:center;justify-content:center;gap:10px;min-height:28px;padding:5px 12px;background:#28231c;color:#f5e8c8;font-size:9px;letter-spacing:.035em;text-align:center}
+.setta-demo-notice strong{font-size:9px;letter-spacing:.1em;color:#f0c978}
+.setta-demo-notice span{opacity:.82}
+@media(max-width:600px){.setta-demo-notice{gap:5px;flex-direction:column;min-height:38px;font-size:8px}.setta-demo-notice strong{font-size:8px}}

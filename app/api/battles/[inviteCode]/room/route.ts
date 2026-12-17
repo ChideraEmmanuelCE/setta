@@ -190,6 +190,7 @@ export async function POST(request: Request, { params }: Context) {
         if (action.game === "Even or Odd" && !action.selection) return { error: "Choose even or odd before playing.", status: 400 as const };
         const submittedSelection = action.game === "Even or Odd" ? action.selection! : action.game === "Lucky Spin" ? "SPIN" : "PROMPT";
         const [replayedSubmission] = await tx.select({
+          userId: battleRoundSubmissions.userId,
           battleId: battleRoundSessions.battleId,
           game: battleRoundSessions.game,
           selection: battleRoundSubmissions.selection,
@@ -200,12 +201,10 @@ export async function POST(request: Request, { params }: Context) {
         })
           .from(battleRoundSubmissions)
           .innerJoin(battleRoundSessions, eq(battleRoundSubmissions.roundId, battleRoundSessions.id))
-          .where(and(
-            eq(battleRoundSubmissions.requestId, action.requestId),
-            eq(battleRoundSubmissions.userId, session.user.id),
-          )).limit(1);
+          .where(eq(battleRoundSubmissions.requestId, action.requestId)).limit(1);
         if (replayedSubmission) {
-          const sameRequest = replayedSubmission.battleId === battle.id
+          const sameRequest = replayedSubmission.userId === session.user.id
+            && replayedSubmission.battleId === battle.id
             && replayedSubmission.game === action.game
             && replayedSubmission.selection === submittedSelection;
           if (!sameRequest) {

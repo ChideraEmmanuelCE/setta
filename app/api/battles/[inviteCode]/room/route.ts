@@ -22,10 +22,11 @@ const actionSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function GET(_request: Request, { params }: Context) {
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to enter this battle room." }, { status: 401 });
   const { inviteCode } = await params;
+  if (!db && demoModeEnabled) { const result=getDemoBattleRoom(inviteCode,session.user.id); return "error" in result?NextResponse.json({error:result.error},{status:result.status}):NextResponse.json({...result,mode:"DEMO"},{headers:{"Cache-Control":"no-store"}}); }
+  if (!db) return NextResponse.json({error:"Database is not configured."},{status:503});
   let [battle] = await db.select({
     id: battles.id, inviteCode: battles.inviteCode, title: battles.title, game: battles.game,
     format: battles.format, durationMinutes: battles.durationMinutes, status: battles.status,
@@ -212,11 +213,11 @@ export async function GET(_request: Request, { params }: Context) {
 export async function POST(request: Request, { params }: Context) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in to use the battle room." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
-
   const parsed = actionSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid room action." }, { status: 400 });
   const { inviteCode } = await params;
+  if (!db && demoModeEnabled) { const result=runDemoBattleAction(inviteCode,session.user.id,parsed.data); return "error" in result?NextResponse.json({error:result.error},{status:result.status}):NextResponse.json({...result,mode:"DEMO"}); }
+  if (!db) return NextResponse.json({error:"Database is not configured."},{status:503});
 
   const result = await db.transaction(async (tx) => {
     const [battle] = await tx.select().from(battles)

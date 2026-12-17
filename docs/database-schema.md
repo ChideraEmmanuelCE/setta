@@ -32,3 +32,5 @@ Funding, match-support token debits, creator withdrawals and payment webhooks re
 ## Authentication
 
 Email/password registration uses scrypt password hashes and creates the user, starter wallet and public profile in one database transaction. Google OAuth remains available when its credentials are configured. Phone/OTP login is not enabled because no SMS delivery provider and credentials have been selected.
+
+Game server seeds are encrypted at rest with AES-256-GCM. Configure a dedicated `SETTA_SEED_ENCRYPTION_KEY` in Vercel and local environments; if it is absent, the implementation derives the encryption key from `AUTH_SECRET`. Keep the key stable: rotating it without re-encrypting stored commitments prevents later proof verification.

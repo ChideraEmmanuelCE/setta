@@ -1,8 +1,9 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { and, asc, count, desc, eq, gte, sum } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
+import { decryptServerSeed, encryptServerSeed, hashServerSeed, resolveCommittedRound } from "@/lib/games/fairness";
 import { db } from "@/lib/db";
 import { battleEvents, battleParticipants, battleRoundSessions, battleRoundSubmissions, battleRounds, battles, profiles } from "@/lib/db/schema";
 
@@ -68,7 +69,7 @@ export async function GET(_request: Request, { params }: Context) {
   const [activeRound] = await db.select({
     id: battleRoundSessions.id, roundNumber: battleRoundSessions.roundNumber,
     game: battleRoundSessions.game, status: battleRoundSessions.status,
-    createdAt: battleRoundSessions.createdAt,
+    resultText: battleRoundSessions.resultText, createdAt: battleRoundSessions.createdAt,
   }).from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "OPEN")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
   let activeRoundExpired = false;
@@ -89,7 +90,15 @@ export async function GET(_request: Request, { params }: Context) {
       .where(eq(battleRoundSubmissions.roundId, activeRound.id));
     const [mine] = await db.select({ selection: battleRoundSubmissions.selection }).from(battleRoundSubmissions)
       .where(and(eq(battleRoundSubmissions.roundId, activeRound.id), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
-    roundState = { ...activeRound, submittedCount: submitted.value, participantCount: participants.length, hasSubmitted: !!mine };
+    const commitment = activeRound.resultText?.match(/^COMMIT\\|([a-f0-9]{64})\\|/i);
+    const { resultText: _privateCommitment, ...publicRound } = activeRound;
+    roundState = {
+      ...publicRound,
+      commitmentHash: commitment?.[1] ?? null,
+      submittedCount: submitted.value,
+      participantCount: participants.length,
+      hasSubmitted: !!mine,
+    };
   }
 
   const rounds = await db.select({
@@ -119,6 +128,18 @@ export async function GET(_request: Request, { params }: Context) {
   const [latestResolvedRound] = await db.select({ roundNumber: battleRoundSessions.roundNumber, game: battleRoundSessions.game, resultText: battleRoundSessions.resultText, resolvedAt: battleRoundSessions.resolvedAt })
     .from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
+  const revealedProof = latestResolvedRound?.resultText?.match(/\\s\\|P1\\|([a-f0-9]{64})\\|([a-f0-9]{64})\\|(\\d+)$/i);
+  const publicLatestResolvedRound = latestResolvedRound ? {
+    ...latestResolvedRound,
+    resultText: revealedProof ? latestResolvedRound.resultText!.slice(0, latestResolvedRound.resultText!.lastIndexOf(" |P1|")) : latestResolvedRound.resultText,
+    fairnessProof: revealedProof ? {
+      serverSeedHash: revealedProof[1],
+      serverSeed: revealedProof[2],
+      nonce: Number(revealedProof[3]),
+      clientSeed: `${battle.id}:${latestResolvedRound.roundNumber}`,
+      algorithm: "HMAC-SHA256",
+    } : null,
+  } : null;
 
   const usesTeams = battle.format !== "Open challenge";
   const sideTotals = ["A", "B"].map((side) => {
@@ -149,7 +170,7 @@ export async function GET(_request: Request, { params }: Context) {
 
   const { hostId, ...publicBattle } = battle;
   const safeParticipants = participants.map(({ userId, lastSeenAt, isPublic, ...participant }) => ({ ...participant, username: isPublic ? participant.username : null, isHost: userId === hostId, presence: Date.now() - lastSeenAt.getTime() < 45_000 ? "ONLINE" : "AWAY" }));
-  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.map(({ username, isPublic, ...round }) => ({ ...round, username: isPublic ? username : null })).reverse(), activeRound: roundState, latestResolvedRound: latestResolvedRound ?? null, matchSummary, events: events.reverse() });
+  return NextResponse.json({ battle: publicBattle, isHost: session?.user?.id === hostId, isParticipant: !!session?.user?.id && participants.some((participant) => participant.userId === session.user.id), participants: safeParticipants, scores, rounds: rounds.map(({ username, isPublic, ...round }) => ({ ...round, username: isPublic ? username : null })).reverse(), activeRound: roundState, latestResolvedRound: publicLatestResolvedRound, matchSummary, events: events.reverse() });
 }
 
 export async function POST(request: Request, { params }: Context) {
@@ -253,39 +274,71 @@ export async function POST(request: Request, { params }: Context) {
         let round = openRound;
         if (!round) {
           const [last] = await tx.select({ value: count() }).from(battleRoundSessions).where(eq(battleRoundSessions.battleId, battle.id));
-          [round] = await tx.insert(battleRoundSessions).values({ battleId: battle.id, roundNumber: last.value + 1, game: action.game }).returning();
+          const serverSeed = randomBytes(32).toString("hex");
+          const commitmentHash = hashServerSeed(serverSeed);
+          const encryptedSeed = encryptServerSeed(serverSeed);
+          [round] = await tx.insert(battleRoundSessions).values({
+            battleId: battle.id,
+            roundNumber: last.value + 1,
+            game: action.game,
+            resultText: `COMMIT|${commitmentHash}|${encryptedSeed}`,
+          }).returning();
+        }
+        if (!round.resultText?.startsWith("COMMIT|")) {
+          const serverSeed = randomBytes(32).toString("hex");
+          const commitmentHash = hashServerSeed(serverSeed);
+          const encryptedSeed = encryptServerSeed(serverSeed);
+          round = (await tx.update(battleRoundSessions)
+            .set({ resultText: `COMMIT|${commitmentHash}|${encryptedSeed}` })
+            .where(eq(battleRoundSessions.id, round.id)).returning())[0];
         }
         await tx.insert(battleRoundSubmissions).values({ roundId: round.id, userId: session.user.id, requestId: action.requestId, selection: submittedSelection });
         const [submitted] = await tx.select({ value: count() }).from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const [total] = await tx.select({ value: count() }).from(battleParticipants).where(eq(battleParticipants.battleId, battle.id));
         if (submitted.value < total.value) return { waiting: true, roundNumber: round.roundNumber, submittedCount: submitted.value, participantCount: total.value };
-        const resultNumber = action.game === "Even or Odd" ? randomInt(1, 101) : null;
-        const actual = resultNumber === null ? "" : resultNumber % 2 === 0 ? "EVEN" : "ODD";
-        let sharedOutcome = "";
-        let sharedPoints = 0;
+        const commitmentParts = round.resultText?.split("|");
+        if (commitmentParts?.length !== 3 || commitmentParts[0] !== "COMMIT") {
+          return { error: "This round is missing its fairness commitment and cannot be resolved.", status: 500 as const };
+        }
+        const commitmentHash = commitmentParts[1];
+        const serverSeed = decryptServerSeed(commitmentParts[2]);
+        if (hashServerSeed(serverSeed) !== commitmentHash) {
+          return { error: "The round fairness commitment could not be verified.", status: 500 as const };
+        }
+        const clientSeed = `${battle.id}:${round.roundNumber}`;
+        const nonce = round.roundNumber;
+        const firstResolution = resolveCommittedRound({
+          game: action.game,
+          selection: submissions[0]?.selection === "EVEN" || submissions[0]?.selection === "ODD" ? submissions[0].selection : undefined,
+          serverSeed,
+          clientSeed,
+          nonce,
+        });
+        let resultNumber: number | null = null;
+        let actual = "";
+        let sharedOutcome = firstResolution.outcome;
         if (action.game === "Even or Odd") {
-          sharedOutcome = "The shared number is " + resultNumber + " (" + actual + ").";
-        } else if (action.game === "Lucky Spin") {
-          const options = [{ label: "No points", points: 0 }, { label: "5 points", points: 5 }, { label: "10 points", points: 10 }, { label: "15 points", points: 15 }, { label: "25 points", points: 25 }];
-          const result = options[randomInt(0, options.length)];
-          sharedPoints = result.points;
-          sharedOutcome = "The shared wheel landed on " + result.label + ".";
-        } else {
-          const prompts = ["Give another player a genuine compliment.", "Name a song that matches your mood.", "Share a small win from this week.", "Describe your dream weekend.", "Show your best sports commentator introduction."];
-          sharedOutcome = prompts[randomInt(0, prompts.length)];
+          const match = firstResolution.outcome.match(/The number was (\\d+) \\((EVEN|ODD)\\)/);
+          if (!match) return { error: "The committed result could not be interpreted.", status: 500 as const };
+          resultNumber = Number(match[1]);
+          actual = match[2];
+          sharedOutcome = `The shared number is ${resultNumber} (${actual}).`;
         }
         const submissions = await tx.select({ userId: battleRoundSubmissions.userId, selection: battleRoundSubmissions.selection })
           .from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
         const resolvedAt = new Date();
-        await tx.update(battleRoundSessions).set({ resultNumber, resultText: sharedOutcome, status: "RESOLVED", resolvedAt }).where(eq(battleRoundSessions.id, round.id));
+        const revealedResult = `${sharedOutcome} |P1|${commitmentHash}|${serverSeed}|${nonce}`;
+        await tx.update(battleRoundSessions).set({ resultNumber, resultText: revealedResult, status: "RESOLVED", resolvedAt }).where(eq(battleRoundSessions.id, round.id));
         for (const submission of submissions) {
-          const correct = action.game === "Even or Odd" && submission.selection === actual;
-          const points = action.game === "Even or Odd" ? (correct ? 10 : 0) : sharedPoints;
-          const outcome = action.game === "Even or Odd"
-            ? "Round " + round.roundNumber + ": " + resultNumber + " (" + actual + "). " + (correct ? "Correct call — 10 points." : "No points this round.")
-            : action.game === "Lucky Spin"
-              ? "Round " + round.roundNumber + ": " + sharedOutcome
-              : "Round " + round.roundNumber + ": " + sharedOutcome;
+          const playerResolution = resolveCommittedRound({
+            game: action.game,
+            selection: submission.selection === "EVEN" || submission.selection === "ODD" ? submission.selection : undefined,
+            serverSeed,
+            clientSeed,
+            nonce,
+          });
+          const points = playerResolution.points;
+          const outcome = `Round ${round.roundNumber}: ${playerResolution.outcome}`;
           await tx.insert(battleRounds).values({ requestId: randomUUID(), roundId: round.id, battleId: battle.id, userId: submission.userId, game: action.game, selection: submission.selection, outcome, points });
         }
         await tx.insert(battleEvents).values({ battleId: battle.id, userId: null, eventType: "SYSTEM", body: "Round " + round.roundNumber + " resolved: " + sharedOutcome });

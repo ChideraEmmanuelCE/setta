@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS "game_round_commitments" (
   "user_id" text NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
   "game" varchar(32) NOT NULL,
   "server_seed_hash" varchar(64) NOT NULL,
-  "server_seed" varchar(64) NOT NULL,
+  "server_seed" varchar(160) NOT NULL,
   "client_seed" varchar(64) NOT NULL,
   "nonce" bigint NOT NULL,
   "expires_at" timestamptz NOT NULL DEFAULT (now() + interval '5 minutes'),
@@ -17,3 +17,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS "game_plays_commitment_id_unique" ON "game_pla
 CREATE INDEX IF NOT EXISTS "game_round_commitments_user_created_idx" ON "game_round_commitments" ("user_id", "created_at");
 
 ALTER TABLE "game_round_commitments" ALTER COLUMN "nonce" TYPE bigint;
+
+ALTER TABLE "game_round_commitments" ALTER COLUMN "server_seed" TYPE varchar(160);

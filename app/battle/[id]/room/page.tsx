@@ -9,7 +9,7 @@ type RoomEvent = { id:string; eventType:string; body:string; createdAt:string; d
 type RoomRound = { id:string; game:string; selection:string|null; outcome:string; points:number; createdAt:string; displayName?:string|null; username?:string|null };
 type RoomScore = { username:string|null; displayName:string|null; side:string; points:number };
 type ActiveRound = { id:string; roundNumber:number; game:string; status:string; submittedCount:number; readyCount:number; participantCount:number; hasSubmitted:boolean; hasReviewed:boolean; createdAt:string; commitmentHash:string|null };
-type ResolvedRound = { roundNumber:number; game:string; resultText:string|null; resolvedAt:string|null; fairnessProof:{serverSeedHash:string;serverSeed:string;nonce:number;clientSeed:string;algorithm:string}|null };
+type ResolvedRound = { roundNumber:number; game:string; resultText:string|null; resolvedAt:string|null; fairnessProof:{serverSeedHash:string;serverSeed:string;nonce:number;clientSeed:string;algorithm:string;selection:string|null}|null };
 type MatchSummary = { winnerNames:string[]; winningScore:number; isTie:boolean; hasWinner:boolean; roundsPlayed:number; endedAt:string|null };
 const battleGameChoices:Record<string,{value:string;label:string}[]> = {
   "Even or Odd":[{value:"EVEN",label:"EVEN"},{value:"ODD",label:"ODD"}],
@@ -167,52 +167,59 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
   const remainingSeconds=room?.battle.startsAt&&clockNow?Math.max(0,Math.ceil((new Date(room.battle.startsAt).getTime()+room.battle.durationMinutes*60_000-clockNow)/1000)):null;
   const remainingTime=remainingSeconds===null?"--:--":`${String(Math.floor(remainingSeconds/60)).padStart(2,"0")}:${String(remainingSeconds%60).padStart(2,"0")}`;
   const verifyFairnessProof = async (latest:ResolvedRound) => {
-    const proof = latest.fairnessProof;
-    if (!latest || !proof || !globalThis.crypto?.subtle) {
-      setProofStatuses((current)=>({...current,[latest.roundNumber]:"invalid"}));
-      return;
-    }
-    setProofStatuses((current)=>({...current,[latest.roundNumber]:"checking"}));
-    try {
-      const encoder = new TextEncoder();
-      const seedBytes = encoder.encode(proof.serverSeed);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", seedBytes);
-      const hash = Array.from(new Uint8Array(hashBuffer), (byte) => byte.toString(16).padStart(2, "0")).join("");
-      if (hash !== proof.serverSeedHash) throw new Error("Seed commitment mismatch");
-      const ranges = { "Even or Odd": 100, "Lucky Spin": 5, "Spin the Bottle": 8 };
-      const range = ranges[latest.game as keyof typeof ranges];
-      if (!range) throw new Error("Unknown game");
-      const key = await crypto.subtle.importKey("raw", seedBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-      const space = 2 ** 32;
-      const limit = space - (space % range);
-      let index = -1;
-      for (let counter = 0; counter < 128; counter++) {
-        const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(`${proof.clientSeed}:${proof.nonce}:${latest.game}:${counter}`)));
-        const value = digest[0] * 0x1000000 + digest[1] * 0x10000 + digest[2] * 0x100 + digest[3];
-        if (value < limit) { index = value % range; break; }
+    const proof=latest.fairnessProof;
+    if(!proof||!globalThis.crypto?.subtle){setProofStatuses(current=>({...current,[latest.roundNumber]:"invalid"}));return;}
+    setProofStatuses(current=>({...current,[latest.roundNumber]:"checking"}));
+    try{
+      const encoder=new TextEncoder(),seedBytes=encoder.encode(proof.serverSeed);
+      const hashBuffer=await crypto.subtle.digest("SHA-256",seedBytes);
+      const hash=Array.from(new Uint8Array(hashBuffer),byte=>byte.toString(16).padStart(2,"0")).join("");
+      if(hash!==proof.serverSeedHash)throw new Error("Seed commitment mismatch");
+      const ranges:Record<string,number>={"Even or Odd":100,"Lucky Spin":5,"Spin the Bottle":8,"Coin Flip":2,"High or Low":13,"Mystery Boxes":5,"Safe Tiles":9,"Target Dice":36,"Hot Seat Draw":8,"Color Drop":4};
+      const range=ranges[latest.game]??0;if(!range)throw new Error("Unknown game");
+      const key=await crypto.subtle.importKey("raw",seedBytes,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+      const space=2**32,limit=space-(space%range);let index=-1;
+      for(let counter=0;counter<128;counter++){
+        const digest=new Uint8Array(await crypto.subtle.sign("HMAC",key,encoder.encode(`${proof.clientSeed}:${proof.nonce}:${latest.game}:${counter}`)));
+        const value=digest[0]*0x1000000+digest[1]*0x10000+digest[2]*0x100+digest[3];
+        if(value<limit){index=value%range;break;}
       }
-      if (index < 0) throw new Error("Unable to derive result");
-      const prompts = [
-        "Give someone in the room a genuine compliment.",
-        "Name a song that matches your mood right now.",
-        "Tell the group about a small win from this week.",
-        "Describe your dream weekend in ten seconds.",
-        "Share one skill you wish you could master instantly.",
-        "Give your best sports commentator introduction.",
-        "Name a film you think everyone should watch.",
-        "Tell a short story about an unexpected good moment.",
-      ];
-      const wheel = ["No points this time", "5 experience points", "10 experience points", "15 experience points", "25 experience points"];
-      const expected = latest.game === "Even or Odd"
-        ? (() => { const number = index + 1; return `The shared number is ${number} (${number % 2 === 0 ? "EVEN" : "ODD"}).`; })()
-        : latest.game === "Lucky Spin"
-          ? `The wheel landed on: ${wheel[index]}.`
-          : prompts[index];
-      if (latest.resultText !== expected) throw new Error("Outcome does not match committed seed");
-      setProofStatuses((current)=>({...current,[latest.roundNumber]:"verified"}));
-    } catch {
-      setProofStatuses((current)=>({...current,[latest.roundNumber]:"invalid"}));
-    }
+      if(index<0)throw new Error("Unable to derive result");
+      const selection=proof.selection;
+      let expected="";
+      if(latest.game==="Even or Odd"){
+        const number=index+1;expected=`The shared number is ${number} (${number%2===0?"EVEN":"ODD"}).`;
+      }else if(latest.game==="Lucky Spin"){
+        expected=`The wheel landed on: ${["No points this time","5 experience points","10 experience points","15 experience points","25 experience points"][index]}.`;
+      }else if(latest.game==="Spin the Bottle"){
+        expected=["Give someone in the room a genuine compliment.","Name a song that matches your mood right now.","Tell the group about a small win from this week.","Describe your dream weekend in ten seconds.","Share one skill you wish you could master instantly.","Give your best sports commentator introduction.","Name a film you think everyone should watch.","Tell a short story about an unexpected good moment."][index];
+      }else if(latest.game==="Coin Flip"){
+        const landed=index===0?"HEADS":"TAILS",correct=selection===landed;
+        expected=`The coin landed on ${landed}. ${correct?"Correct call — 10 experience points.":"Not this flip."}`;
+      }else if(latest.game==="High or Low"){
+        const value=index+1,actual=value>=8?"HIGH":value<=6?"LOW":"PUSH",correct=actual===selection;
+        expected=`The card was ${value}. ${actual==="PUSH"?"Seven is a push.":correct?"Correct prediction — 15 experience points.":"Not this time."}`;
+      }else if(latest.game==="Mystery Boxes"){
+        const chosen=Number((selection||"").slice(4)),won=chosen===index+1;
+        expected=`You opened Box ${chosen}. The reward box was Box ${index+1}; ${won?"you found it!":"not this one."}`;
+      }else if(latest.game==="Safe Tiles"){
+        const chosen=Number((selection||"").slice(5)),safe=chosen!==index+1;
+        expected=`Tile ${chosen} was ${safe?"safe":"the trap tile"}.`;
+      }else if(latest.game==="Target Dice"){
+        const first=Math.floor(index/6)+1,second=index%6+1,total=first+second,target=Number((selection||"").slice(5));
+        const points=total===target?25:Math.abs(total-target)===1?5:0;
+        expected=`The dice rolled ${first} + ${second} = ${total}. ${points===25?"Exact hit!":points===5?"One away — close!":"Target missed."}`;
+      }else if(latest.game==="Hot Seat Draw"){
+        const prompts=["Tell the room about a moment that made you proud.","Give a 15-second pitch for your favourite hobby.","Name one goal you want to complete this month.","Share the best advice someone has given you.","Describe your perfect day in three sentences.","Give the room a quick motivational message.","Name a challenge you overcame recently.","Tell a funny, harmless story about yourself."];
+        const chosen=Number((selection||"").slice(5)),picked=chosen===index+1;
+        expected=`Seat ${index+1} is in the hot seat. ${picked?prompts[index]:"You picked a different seat."}`;
+      }else{
+        const landed=["RED","BLUE","YELLOW","GREEN"][index],correct=selection===landed;
+        expected=`The drop landed on ${landed}. ${correct?"Perfect match — 20 experience points.":"Colour missed."}`;
+      }
+      if(latest.resultText!==expected)throw new Error("Outcome does not match committed seed");
+      setProofStatuses(current=>({...current,[latest.roundNumber]:"verified"}));
+    }catch{setProofStatuses(current=>({...current,[latest.roundNumber]:"invalid"}));}
   };
 
   const latestEvents=useMemo(()=>room?.events??[],[room?.events]);

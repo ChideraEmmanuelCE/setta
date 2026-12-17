@@ -3,12 +3,14 @@ import { and, count, desc, eq, gte, sql, sum } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { battleParticipants, battles, follows, gamePlays, profiles } from "@/lib/db/schema";
+import { demoModeEnabled, getDemoProfile, listDemoPlays } from "@/lib/demo-store";
 
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Sign in to open Creator Studio." }, { status: 401 });
   }
+  if (!db && demoModeEnabled) { const plays=listDemoPlays(session.user.id); const profile=getDemoProfile(session.user.id); const gameMap=new Map<string,{plays:number;xp:number}>(); for(const play of plays){const item=gameMap.get(play.game)??{plays:0,xp:0};item.plays++;item.xp+=play.points;gameMap.set(play.game,item);} const battlesJoined=[]; return NextResponse.json({profile:profile?{username:profile.username,displayName:profile.displayName,bio:profile.bio,category:profile.category,location:profile.location,isPublic:profile.isPublic,updatedAt:profile.updatedAt}:null,audience:{followers:0,newFollowers7d:0,newFollowers30d:0,trend:Array.from({length:7},(_,index)=>({day:new Date(Date.now()-(6-index)*86400000).toISOString().slice(0,10),label:new Date(Date.now()-(6-index)*86400000).toLocaleDateString("en",{weekday:"short"}),followers:0}))},performance:{battlesJoined:battlesJoined.length,completedBattles:0,gamesPlayed:plays.length,xpEarned:plays.reduce((n,p)=>n+p.points,0)},topGames:[...gameMap.entries()].map(([game,v])=>({game,...v})).sort((a,b)=>b.plays-a.plays).slice(0,5),recentPlays:plays.slice(0,8).map(({id,game,outcome,points,createdAt})=>({id,game,outcome,points,createdAt})),recentBattles:[],mode:"DEMO"}); }
   if (!db) {
     return NextResponse.json({ error: "Creator Studio is temporarily unavailable." }, { status: 503 });
   }

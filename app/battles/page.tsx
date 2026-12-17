@@ -77,7 +77,7 @@ export default function BattlesPage() {
   };
 
   return <main className="battles-shell">
-    <header className="battles-nav"><Link href="/" className="public-match-brand"><span>S</span> setta.</Link><Link href="/" className="battles-back"><ArrowLeft size={14}/> Home</Link></header>
+    <header className="battles-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/" className="battles-back"><ArrowLeft size={14}/> Home</Link></header>
     <section className="battles-main">
       <div className="battles-heading"><span>SETTA BATTLE ARENA</span><h1>Make it a<br/><em>head-to-head.</em></h1><p>Create a challenge, invite an opponent or join an open room. Every round contributes to your Setta progression record.</p></div>
       <div className="battles-layout">

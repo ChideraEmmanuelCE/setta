@@ -2,32 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, ArrowUpRight, CircleDot, Compass, Gamepad2, Home, Moon, Shield, Sun, Swords, Target, Trophy, Users, UserRound, Volleyball, X } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, Compass, Gamepad2, Home, Moon, Sun, Swords, Trophy, Users, UserRound, X } from "lucide-react";
 
-const flags = {
-  nigeria: "https://flagcdn.com/w80/ng.png",
-  uk: "https://flagcdn.com/w80/gb.png",
-  ghana: "https://flagcdn.com/w80/gh.png",
-  usa: "https://flagcdn.com/w80/us.png",
-  southAfrica: "https://flagcdn.com/w80/za.png", brazil: "https://flagcdn.com/w80/br.png", argentina: "https://flagcdn.com/w80/ar.png",
-  france: "https://flagcdn.com/w80/fr.png", germany: "https://flagcdn.com/w80/de.png", spain: "https://flagcdn.com/w80/es.png", portugal: "https://flagcdn.com/w80/pt.png",
-  japan: "https://flagcdn.com/w80/jp.png", korea: "https://flagcdn.com/w80/kr.png", canada: "https://flagcdn.com/w80/ca.png",
-  senegal: "https://flagcdn.com/w80/sn.png", morocco: "https://flagcdn.com/w80/ma.png", italy: "https://flagcdn.com/w80/it.png", netherlands: "https://flagcdn.com/w80/nl.png",
-  australia: "https://flagcdn.com/w80/au.png", newZealand: "https://flagcdn.com/w80/nz.png",
-};
-
-const sportCategories = [
-{name:"Football",key:"FOOTBALL",image:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=700&q=85",Icon:Trophy,markets:["1X2","1X","X2","12","1 or 2","Draw no bet","Over 0.5 goals","Over 1.5 goals","Over 2.5 goals","Under 2.5 goals","Both teams to score","Half-time result","Half-time/full-time","Asian handicap","European handicap","Correct score","Team to score first","Total corners","Total cards","Win either half"]},
-{name:"Basketball",key:"BASKETBALL",image:"https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=700&q=85",Icon:Activity,markets:["Match winner","Point spread","Total points","1st half winner","2nd half winner","Quarter winner","Team totals","Winning margin","Race to 10","Race to 20","Player points","Player rebounds","Player assists","Three-pointers made","Half-time/full-time","Overtime yes/no"]},
-{name:"Tennis",key:"TENNIS",image:"https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=700&q=85",Icon:Target,markets:["Match winner","Set winner","Total sets","Set handicap","Game handicap","Total games","Correct score","1st set winner","2nd set winner","Tie-break yes/no","Straight sets","Total games odd/even","Player to win a set","Winning margin","First break"]},
-{name:"Boxing",key:"BOXING",image:"https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=700&q=85",Icon:Shield,markets:["Fight winner","Method of victory","Goes the distance","Total rounds","Round of finish","Knockdown yes/no","Points decision","Draw yes/no","Early or late finish","Champion retains","Winner by KO/TKO","Winner by decision","Winner by submission","Fight to start round 3","Total knockdowns"]},
-{name:"MMA",key:"MMA",image:"https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=700&q=85",Icon:Swords,markets:["Fight winner","Method of victory","Goes the distance","Total rounds","Round of finish","Decision yes/no","Submission yes/no","Knockout yes/no","Main event winner","Title changes hands","Winner by points","Fight ends in round","Total takedowns","First fighter to score","Title fight distance"]},
-{name:"Cricket",key:"CRICKET",image:"https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Top batter","Top bowler","Total runs","1st innings winner","2nd innings winner","Total wickets","Most sixes","Powerplay runs","Toss winner","Winning margin","Highest opening partnership","Team total runs","Player total runs","Method of dismissal"]},
-{name:"Rugby",key:"RUGBY",image:"https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=700&q=85",Icon:Shield,markets:["Match winner","Handicap","Total points","1st half winner","2nd half winner","Winning margin","First try","Team to score first","Total tries","Draw yes/no","Half-time result","Team to score first half","Total conversions","Total penalties","Winning margin band"]},
-{name:"Volleyball",key:"VOLLEYBALL",image:"https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=700&q=85",Icon:Volleyball,markets:["Match winner","Set winner","Total sets","Set handicap","Total points","1st set winner","Correct score","Race to 15","Race to 25","Straight sets","2nd set winner","Total points odd/even","Winning margin","Team to win a set","First team to 10"]},
-{name:"Table Tennis",key:"TABLE TENNIS",image:"https://images.unsplash.com/photo-1611251135345-18c56206b863?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Game winner","Total games","Game handicap","1st game winner","Correct score","Race to 5","Race to 11","Straight games","Total points","2nd game winner","Total points odd/even","Winning margin","First to 3 games","Player to win a game"]},
-{name:"Baseball",key:"BASEBALL",image:"https://images.unsplash.com/photo-1508344928928-7165b0d6c4c5?auto=format&fit=crop&w=700&q=85",Icon:CircleDot,markets:["Match winner","Run line","Total runs","1st 5 innings","Team total","First team to score","Winning margin","Total home runs","Extra innings yes/no","Correct score","1st inning result","Total strikeouts","Player home run","Most hits","Winning team by runs"]}];
-const matchupPool=[["Nigeria","United Kingdom",flags.nigeria,flags.uk],["Ghana","South Africa",flags.ghana,flags.southAfrica],["Brazil","Argentina",flags.brazil,flags.argentina],["France","Germany",flags.france,flags.germany],["Spain","Portugal",flags.spain,flags.portugal],["Japan","South Korea",flags.japan,flags.korea],["Canada","United States",flags.canada,flags.usa],["Senegal","Morocco",flags.senegal,flags.morocco],["Italy","Netherlands",flags.italy,flags.netherlands],["Australia","New Zealand",flags.australia,flags.newZealand]];
 const games = [
   { name: "Even or Odd", category: "QUICK PICK", detail: "Choose a side. Reveal the number.", art: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85", tone: "number-art" },
   { name: "Spin the Bottle", category: "SOCIAL GAME", detail: "Bring the room together with a random prompt.", art: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=85", tone: "social-art" },

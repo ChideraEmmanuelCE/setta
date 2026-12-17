@@ -14,7 +14,7 @@ const gameOptions = [
 type GameName = typeof gameOptions[number]["name"];
 type Commitment = { id:string; requestId:string; game:GameName; serverSeedHash:string; clientSeed:string; nonce:number };
 type FairnessProof = { serverSeedHash:string; serverSeed:string; clientSeed:string; nonce:number; digest:string };
-type Play = { id:string; game:string; selection:string|null; outcome:string; points:number; createdAt:string; fairness:FairnessProof|null };
+type Play = { id:string; game:string; selection:string|null; outcome:string; points:number; createdAt:string; commitmentId?:string|null; fairness:FairnessProof|null };
 
 export default function GamesPage() {
   const { status } = useSession();
@@ -109,7 +109,7 @@ export default function GamesPage() {
         <aside className="game-history-panel">
           <div className="game-history-head"><div><span>YOUR PROGRESS</span><h2>Recent rounds</h2></div><Trophy size={18}/></div>
           <div className="game-xp-total"><span>TOTAL XP EARNED IN HISTORY</span><strong>{totalXp.toLocaleString()} <small>XP</small></strong></div>
-          {historyLoading?<div className="game-history-empty">Loading your rounds…</div>:history.length?<div className="game-history-list">{history.slice(0,10).map(item=><article key={item.id}><div><strong>{item.game}</strong><small><Clock3 size={11}/>{new Date(item.createdAt).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></div><b className={item.points>0?"has-xp":""}>{item.points>0?"+":""}{item.points} XP</b></article>)}</div>:<div className="game-history-empty"><Sparkles size={20}/><strong>Your first round starts here.</strong><p>Complete a game to see your activity and XP record.</p></div>}
+          {historyLoading?<div className="game-history-empty">Loading your rounds…</div>:history.length?<div className="game-history-list">{history.slice(0,10).map(item=><article key={item.id}><div><strong>{item.game}</strong><small><Clock3 size={11}/>{new Date(item.createdAt).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></div><div className="game-history-actions"><b className={item.points>0?"has-xp":""}>{item.points>0?"+":""}{item.points} XP</b>{item.commitmentId&&<Link href={"/games/verify/"+item.id}>Verify</Link>}</div></article>)}</div>:<div className="game-history-empty"><Sparkles size={20}/><strong>Your first round starts here.</strong><p>Complete a game to see your activity and XP record.</p></div>}
         </aside>
       </div>
     </section>

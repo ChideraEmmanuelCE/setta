@@ -90,7 +90,7 @@ export async function GET(_request: Request, { params }: Context) {
       .where(eq(battleRoundSubmissions.roundId, activeRound.id));
     const [mine] = await db.select({ selection: battleRoundSubmissions.selection }).from(battleRoundSubmissions)
       .where(and(eq(battleRoundSubmissions.roundId, activeRound.id), eq(battleRoundSubmissions.userId, session.user.id))).limit(1);
-    const commitment = activeRound.resultText?.match(/^COMMIT\\|([a-f0-9]{64})\\|/i);
+    const commitment = activeRound.resultText?.match(/^COMMIT\|([a-f0-9]{64})\|/i);
     const { resultText: _privateCommitment, ...publicRound } = activeRound;
     roundState = {
       ...publicRound,
@@ -128,7 +128,7 @@ export async function GET(_request: Request, { params }: Context) {
   const [latestResolvedRound] = await db.select({ roundNumber: battleRoundSessions.roundNumber, game: battleRoundSessions.game, resultText: battleRoundSessions.resultText, resolvedAt: battleRoundSessions.resolvedAt })
     .from(battleRoundSessions).where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(1);
-  const revealedProof = latestResolvedRound?.resultText?.match(/\\s\\|P1\\|([a-f0-9]{64})\\|([a-f0-9]{64})\\|(\\d+)$/i);
+  const revealedProof = latestResolvedRound?.resultText?.match(/\s\|P1\|([a-f0-9]{64})\|([a-f0-9]{64})\|(\d+)$/i);
   const publicLatestResolvedRound = latestResolvedRound ? {
     ...latestResolvedRound,
     resultText: revealedProof ? latestResolvedRound.resultText!.slice(0, latestResolvedRound.resultText!.lastIndexOf(" |P1|")) : latestResolvedRound.resultText,
@@ -318,7 +318,7 @@ export async function POST(request: Request, { params }: Context) {
         let actual = "";
         let sharedOutcome = firstResolution.outcome;
         if (action.game === "Even or Odd") {
-          const match = firstResolution.outcome.match(/The number was (\\d+) \\((EVEN|ODD)\\)/);
+          const match = firstResolution.outcome.match(/The number was (\d+) \((EVEN|ODD)\)/);
           if (!match) return { error: "The committed result could not be interpreted.", status: 500 as const };
           resultNumber = Number(match[1]);
           actual = match[2];

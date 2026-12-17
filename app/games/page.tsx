@@ -9,12 +9,13 @@ const gameOptions = [
   { name:"Even or Odd",category:"QUICK PICK",description:"Call whether the hidden number from 1 to 100 is even or odd.",odds:"50% EVEN · 50% ODD",icon:"01",choices:[["EVEN","Even","Numbers divisible by two"],["ODD","Odd","Numbers not divisible by two"]] },
   { name:"Spin the Bottle",category:"SOCIAL GAME",description:"Get a random conversation prompt to bring your group together.",odds:"1 OF 8 PROMPTS",icon:"02",choices:[] },
   { name:"Lucky Spin",category:"WHEEL GAME",description:"Spin five equal slices with XP rewards from zero to 25.",odds:"5 EQUAL SLICES · 20% EACH",icon:"03",choices:[] },
-  { name:"High or Low",category:"CARD GUESS",description:"Predict the value of a card from 1 to 13. Eight and above is high; six and below is low. Seven is a push.",odds:"6 LOW · 1 PUSH · 6 HIGH",icon:"04",choices:[["LOW","Low","Card value 1–6"],["HIGH","High","Card value 8–13"]] },
-  { name:"Mystery Boxes",category:"HIDDEN REWARD",description:"Choose one of five sealed boxes. The committed winning box is revealed after your pick.",odds:"1 WINNING BOX IN 5",icon:"05",choices:[1,2,3,4,5].map(n=>[`BOX_${n}`,`Box ${n}`,"Choose this sealed box"]) },
-  { name:"Safe Tiles",category:"PICK & REVEAL",description:"Choose one of nine tiles. Eight are safe; one hides the trap.",odds:"8 SAFE TILES · 1 TRAP",icon:"06",choices:[1,2,3,4,5,6,7,8,9].map(n=>[`TILE_${n}`,String(n),"Select tile"]) },
-  { name:"Target Dice",category:"DICE CHALLENGE",description:"Pick the total you think two six-sided dice will roll. Exact hits earn more XP; one away earns a smaller reward.",odds:"36 EQUALLY LIKELY ROLLS",icon:"07",choices:[2,3,4,5,6,7,8,9,10,11,12].map(n=>[`DICE_${n}`,String(n),n===7?"Most common total":"Target total"]) },
-  { name:"Hot Seat Draw",category:"SOCIAL DRAW",description:"Pick a seat from eight. The committed draw selects the hot seat and reveals its challenge if you match.",odds:"1 OF 8 SEATS",icon:"08",choices:[1,2,3,4,5,6,7,8].map(n=>[`SEAT_${n}`,`Seat ${n}`,"Choose a seat"]) },
-  { name:"Color Drop",category:"COLOUR PICK",description:"Choose the colour where the drop will land. Four colours have equal probability.",odds:"25% PER COLOUR",icon:"09",choices:[["RED","Red",""],["BLUE","Blue",""],["YELLOW","Yellow",""],["GREEN","Green",""]] },
+  { name:"Coin Flip",category:"QUICK GUESS",description:"Call heads or tails before the committed coin flip is revealed.",odds:"50% HEADS · 50% TAILS",icon:"04",choices:[["HEADS","Heads","Pick the coin face"],["TAILS","Tails","Pick the coin face"]] },
+  { name:"High or Low",category:"CARD GUESS",description:"Predict the value of a card from 1 to 13. Eight and above is high; six and below is low. Seven is a push.",odds:"6 LOW · 1 PUSH · 6 HIGH",icon:"05",choices:[["LOW","Low","Card value 1–6"],["HIGH","High","Card value 8–13"]] },
+  { name:"Mystery Boxes",category:"HIDDEN REWARD",description:"Choose one of five sealed boxes. The committed winning box is revealed after your pick.",odds:"1 WINNING BOX IN 5",icon:"06",choices:[1,2,3,4,5].map(n=>[`BOX_${n}`,`Box ${n}`,"Choose this sealed box"]) },
+  { name:"Safe Tiles",category:"PICK & REVEAL",description:"Choose one of nine tiles. Eight are safe; one hides the trap.",odds:"8 SAFE TILES · 1 TRAP",icon:"07",choices:[1,2,3,4,5,6,7,8,9].map(n=>[`TILE_${n}`,String(n),"Select tile"]) },
+  { name:"Target Dice",category:"DICE CHALLENGE",description:"Pick the total you think two six-sided dice will roll. Exact hits earn more XP; one away earns a smaller reward.",odds:"36 EQUALLY LIKELY ROLLS",icon:"08",choices:[2,3,4,5,6,7,8,9,10,11,12].map(n=>[`DICE_${n}`,String(n),n===7?"Most common total":"Target total"]) },
+  { name:"Hot Seat Draw",category:"SOCIAL DRAW",description:"Pick a seat from eight. The committed draw selects the hot seat and reveals its challenge if you match.",odds:"1 OF 8 SEATS",icon:"09",choices:[1,2,3,4,5,6,7,8].map(n=>[`SEAT_${n}`,`Seat ${n}`,"Choose a seat"]) },
+  { name:"Color Drop",category:"COLOUR PICK",description:"Choose the colour where the drop will land. Four colours have equal probability.",odds:"25% PER COLOUR",icon:"10",choices:[["RED","Red",""],["BLUE","Blue",""],["YELLOW","Yellow",""],["GREEN","Green",""]] },
 ] as const;
 
 type GameName = typeof gameOptions[number]["name"];
@@ -64,7 +65,7 @@ export default function GamesPage(){
   return <main className="games-shell">
     <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></header>
     <section className="games-main">
-      <div className="games-heading"><span>SETTA GAME ROOM · 9 GAMES AVAILABLE</span><h1>Pick your<br/><em>next game.</em></h1><p>Nine distinct game formats. Every result is generated server-side, committed before play and revealed for independent verification.</p></div>
+      <div className="games-heading"><span>SETTA GAME ROOM · 10 GAMES AVAILABLE</span><h1>Pick your<br/><em>next game.</em></h1><p>Ten distinct game formats. Every result is generated server-side, committed before play and revealed for independent verification.</p></div>
       <div className="games-layout">
         <section className="game-play-panel">
           <div className="game-panel-kicker"><Gamepad2 size={14}/> CHOOSE YOUR GAME</div>

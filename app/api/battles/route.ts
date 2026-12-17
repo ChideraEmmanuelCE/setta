@@ -17,6 +17,7 @@ const createBattleSchema = z.object({
 });
 
 export async function GET() {
+  if (!db && demoModeEnabled) return NextResponse.json({ battles: listDemoBattles().map((battle) => ({ id:battle.id, inviteCode:battle.inviteCode, title:battle.title, game:battle.game, category:battle.category, format:battle.format, status:battle.status, createdAt:battle.createdAt, hostName:getDemoProfile(battle.hostId)?.displayName ?? "Setta player", participantCount:battle.participants.length, capacity:battle.format === "2 vs 2" ? 4 : battle.format === "Open challenge" ? 20 : 2 })) });
   if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   const rows = await db.select({
     id: battles.id,
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
 
   const parsed = createBattleSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid battle details.", issues: parsed.error.flatten() }, { status: 400 });
+  if (!db && demoModeEnabled) { const battle=createDemoBattle({hostId:session.user.id,...parsed.data}); return battle?NextResponse.json({battle,mode:"DEMO"},{status:201}):NextResponse.json({error:"Demo account not found."},{status:404}); }
 
   const inviteCode = crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase();
   const battle = await db.transaction(async (tx) => {

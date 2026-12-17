@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { creatorAnnouncements, follows, notifications, profiles, userPreferences } from "@/lib/db/schema";
+import { createDemoAnnouncement, demoModeEnabled, getDemoProfile, listDemoAnnouncements } from "@/lib/demo-store";
 
 const announcementSchema = z.object({
   title: z.string().trim().min(1).max(80),
@@ -13,6 +14,7 @@ const announcementSchema = z.object({
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!db && demoModeEnabled) return NextResponse.json({announcements:listDemoAnnouncements(session.user.id),mode:"DEMO"});
   if (!db) return NextResponse.json({ error: "Announcement service is unavailable." }, { status: 503 });
   const items = await db.select({
     id: creatorAnnouncements.id, title: creatorAnnouncements.title, body: creatorAnnouncements.body,
@@ -25,9 +27,10 @@ export async function GET() {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  if (!db) return NextResponse.json({ error: "Announcement service is unavailable." }, { status: 503 });
   const parsed = announcementSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Add a title and message (up to 240 characters)." }, { status: 400 });
+  if (!db && demoModeEnabled) { const profile=getDemoProfile(session.user.id); if(!profile?.isPublic)return NextResponse.json({error:"Make your creator profile public before sending an announcement."},{status:403}); const announcement=createDemoAnnouncement(session.user.id,parsed.data); return NextResponse.json({announcement,mode:"DEMO"},{status:201}); }
+  if (!db) return NextResponse.json({error:"Announcement service requires a database outside demo mode."},{status:503});
 
   const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
   const [recentSends] = await db.select({ value: count() }).from(creatorAnnouncements)

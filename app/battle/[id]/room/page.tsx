@@ -164,7 +164,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
               <div className="battle-room-vs">VS</div>
               <div className="battle-room-side"><div className="battle-room-avatar opponent">{(room.participants[1]?.displayName||"").slice(0,1).toUpperCase()||"?"}</div><b>{room.participants[1]?.displayName||"Waiting for player"}</b><small>CHALLENGER</small></div>
             </div>
-            <div className="battle-room-stage-state"><CircleDot size={14}/>{live?"The match is live. Stay in the room for updates.":room.battle.status==="COMPLETED"?"This match has ended.": "The room is open and waiting for the host to start."}</div>
+            <div className="battle-room-stage-state"><CircleDot size={14}/>{live?"The match is live. Stay in the room for updates.":room.battle.status==="COMPLETED"?"This match has ended.":room.battle.status==="CANCELLED"?"The host cancelled this battle before it started.":"The room is open and waiting for the host to start."}</div>
             <div className="battle-room-stage-footer"><span><Users size={13}/>{room.participants.length} participants</span><span><Clock3 size={13}/>{live?`Time left: ${remainingTime}`:`Started: ${startedAt}`}</span></div>
           </div>
           {room.latestResolvedRound&&<section className="battle-room-round-result battle-room-shared-result" aria-live="polite"><div><span className="battle-room-kicker">LATEST SHARED RESULT · ROUND {room.latestResolvedRound.roundNumber}</span><b>{room.latestResolvedRound.resultText||"Round completed."}</b><small>{room.latestResolvedRound.resolvedAt?new Date(room.latestResolvedRound.resolvedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Just completed"}</small></div><strong>ROOM RESULT</strong></section>}
@@ -176,6 +176,7 @@ export default function BattleRoomPage({ params }: { params:Promise<{id:string}>
             <div><p className="battle-room-kicker">MATCH CONTROL</p><h2>{isHost?"Manage this battle":"Battle controls"}</h2><p>{isHost?"Start the match when everyone is ready, or end it when the session is complete.":"The host controls the match lifecycle."}</p></div>
             {isHost&&<div className="battle-room-control-actions">
               {room.battle.status==="OPEN"&&<button className="battle-room-primary" onClick={()=>void act("START")} disabled={sending||room.participants.length<(room.battle.format==="2 vs 2"?4:2)}>{sending?"Please wait":"Start battle"}</button>}
+              {room.battle.status==="OPEN"&&<button className="battle-room-danger" onClick={()=>void act("CANCEL")} disabled={sending}>{sending?"Please wait":"Cancel battle"}</button>}
               {live&&<button className="battle-room-danger" onClick={()=>void act("END")} disabled={sending}>{sending?"Please wait":"End battle"}</button>}
               {room.battle.status==="OPEN"&&room.participants.length<(room.battle.format==="2 vs 2"?4:2)&&<small>{room.battle.format==="2 vs 2"?"Four participants are needed to start a 2 vs 2 battle.":"At least two participants are needed."}</small>}
             </div>}

@@ -146,7 +146,6 @@ export async function GET(_request: Request, { params }: Context) {
       nonce: Number(revealedProof[3]),
       clientSeed: `${battle.id}:${latestResolvedRound.roundNumber}`,
       algorithm: "HMAC-SHA256",
-        selection: proof[4] && proof[4] !== "PROMPT" && proof[4] !== "SPIN" ? proof[4] : null,
       selection: revealedProof[4] && revealedProof[4] !== "PROMPT" && revealedProof[4] !== "SPIN" ? revealedProof[4] : null,
     } : null,
   } : null;
@@ -160,7 +159,7 @@ export async function GET(_request: Request, { params }: Context) {
     .where(and(eq(battleRoundSessions.battleId, battle.id), eq(battleRoundSessions.status, "RESOLVED")))
     .orderBy(desc(battleRoundSessions.roundNumber)).limit(40);
   const fairnessHistory = resolvedSessions.map((resolved) => {
-    const proof = resolved.resultText?.match(/\s\|P1\|([a-f0-9]{64})\|([a-f0-9]{64})\|(\d+)$/i);
+    const proof = resolved.resultText?.match(/\s\|P1\|([a-f0-9]{64})\|([a-f0-9]{64})\|(\d+)(?:\|([A-Z0-9_]+))?$/i);
     return {
       roundNumber: resolved.roundNumber,
       game: resolved.game,
@@ -172,6 +171,7 @@ export async function GET(_request: Request, { params }: Context) {
         nonce: Number(proof[3]),
         clientSeed: `${battle.id}:${resolved.roundNumber}`,
         algorithm: "HMAC-SHA256",
+        selection: proof[4] && proof[4] !== "PROMPT" && proof[4] !== "SPIN" ? proof[4] : null,
       } : null,
     };
   });

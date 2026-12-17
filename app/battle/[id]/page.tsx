@@ -9,7 +9,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
   const { id } = use(params);
   const [copied, setCopied] = useState(false);
   const { status: authStatus } = useSession();
-  const [battle, setBattle] = useState<{title:string;game:string;format:string;status:string;durationMinutes:number;participantCount:number;capacity:number;isHost:boolean}|null>(null);
+  const [battle, setBattle] = useState<{title:string;game:string;category:string;format:string;status:string;durationMinutes:number;participantCount:number;capacity:number;isHost:boolean}|null>(null);
   const [joining, setJoining] = useState(false);
   const [joinMessage, setJoinMessage] = useState("");
 
@@ -57,7 +57,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
           <div className="invite-icon"><Swords size={25} /></div>
           <div className="invite-kicker"><span /> YOU&apos;VE BEEN CHALLENGED</div>
           <h1>{battle ? <>{battle.title}<br/><em>is calling.</em></> : <>Your next<br /><em>showdown</em> starts here.</>}</h1>
-          <p className="invite-description">{battle ? `${battle.game} · ${battle.format} · ${battle.durationMinutes} minutes. Join this open creator challenge from your Setta account.` : "A Setta creator has shared a battle invitation with you. Open the workspace to explore the community and prepare to join."}</p>
+          <p className="invite-description">{battle ? `${battle.category} · ${battle.game} · ${battle.format} · ${battle.durationMinutes} minutes. Join this creator challenge from your Setta account.` : "A Setta creator has shared a battle invitation with you. Open the workspace to explore the community and prepare to join."}</p>
           <div className="invite-detail">
             <div><small>INVITATION CODE</small><strong>{id}</strong></div>
             <button onClick={copyLink} aria-label="Copy invitation link"><Copy size={16} /> {copied ? "Copied" : "Copy link"}</button>
@@ -67,7 +67,7 @@ export default function BattleInvitePage({ params }: { params: Promise<{ id: str
             <span><ShieldCheck size={15} /> {battle ? `Battle status: ${battle.status}` : "Setta invitation preview"}</span>
             {battle && <span><Users size={15} /> {battle.participantCount} / {battle.capacity} players joined</span>}
           </div>
-          {battle ? battle.isHost ? <Link href={`/battle/${encodeURIComponent(id)}/room`} className="invite-cta">Open battle room <ArrowUpRight size={17}/></Link> : <button className="invite-cta" onClick={joinBattle} disabled={joining || battle.status !== "OPEN" || battle.participantCount >= battle.capacity}>{joining ? "Joining..." : battle.status !== "OPEN" ? "Battle unavailable" : battle.participantCount >= battle.capacity ? "Battle full" : authStatus === "authenticated" ? "Join battle" : "Sign in to join"} <ArrowUpRight size={17}/></button> : <Link href="/workspace" className="invite-cta">Open Setta <ArrowUpRight size={17} /></Link>}
+          {battle ? battle.isHost ? <Link href={`/battle/${encodeURIComponent(id)}/room`} className="invite-cta">Open battle room <ArrowUpRight size={17}/></Link> : <button className="invite-cta" onClick={joinBattle} disabled={joining || battle.status !== "OPEN" || battle.participantCount >= battle.capacity}>{joining ? "Joining..." : battle.status !== "OPEN" ? "Battle unavailable" : battle.participantCount >= battle.capacity ? "Battle full" : authStatus === "authenticated" ? "Join battle" : "Sign in to join"} <ArrowUpRight size={17}/></button> : <Link href="/battles" className="invite-cta">Open Setta <ArrowUpRight size={17} /></Link>}
           {joinMessage && <p className="invite-note">{joinMessage}</p>}
           {!battle && <p className="invite-note">This link is a preview or the invitation has not been saved to the server.</p>}
           <p className="invite-note"><CheckCircle2 size={13} /> Joining is recorded on the server. Enter the room to follow match activity.</p>

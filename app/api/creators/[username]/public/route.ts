@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { count, desc, eq, inArray, max, sum } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { battleParticipants, battleRounds, battles, follows, gamePlays, profiles } from "@/lib/db/schema";
+import { battleParticipants, battleRounds, battles, follows, gamePlays, profiles, users } from "@/lib/db/schema";
 import { calculateProgression } from "@/lib/progression";
 
 type Context = { params: Promise<{ username: string }> };
@@ -11,13 +11,14 @@ export async function GET(_request: Request, { params }: Context) {
   const { username } = await params;
   const [profile] = await db.select({
     userId: profiles.userId,
+    image: users.image,
     username: profiles.username,
     displayName: profiles.displayName,
     bio: profiles.bio,
     category: profiles.category,
     location: profiles.location,
     createdAt: profiles.createdAt,
-  }).from(profiles).where(eq(profiles.username, username.toLowerCase())).limit(1);
+  }).from(profiles).innerJoin(users, eq(users.id, profiles.userId)).where(eq(profiles.username, username.toLowerCase())).limit(1);
 
   if (!profile) return NextResponse.json({ error: "Creator not found." }, { status: 404 });
   const [visibility] = await db.select({ isPublic: profiles.isPublic }).from(profiles).where(eq(profiles.userId, profile.userId)).limit(1);
@@ -90,6 +91,7 @@ export async function GET(_request: Request, { params }: Context) {
   return NextResponse.json({
     creator: {
       username: profile.username,
+      image: profile.image,
       displayName: profile.displayName,
       bio: profile.bio,
       category: profile.category,

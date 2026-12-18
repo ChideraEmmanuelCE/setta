@@ -5,7 +5,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gamePlays, gameRoundCommitments } from "@/lib/db/schema";
-import { decryptServerSeed, launchGames, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
+import { decryptServerSeed, isLaunchGameEnabled, launchGames, resolveCommittedRound, type LaunchGame } from "@/lib/games/fairness";
 import { consumeDemoCommitment, createDemoPlay, demoModeEnabled, getDemoCommitment, getDemoPlay, listDemoPlays } from "@/lib/demo-store";
 
 const playSchema = z.object({
@@ -38,6 +38,7 @@ export async function POST(request: Request) {
   const parsed = playSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Prepare a round first, then submit a valid game choice." }, { status: 400 });
   const input = parsed.data;
+  if (!isLaunchGameEnabled(input.game)) return NextResponse.json({ error: "This game is not available in the current Setta release." }, { status: 403 });
   if (!db && demoModeEnabled) {
     const existing=getDemoPlay(input.requestId);
     if(existing){if(existing.userId!==session.user.id||existing.game!==input.game||existing.commitmentId!==input.commitmentId||existing.selection!==(input.selection??null))return NextResponse.json({error:"This request ID was already used for a different game round."},{status:409});return NextResponse.json({play:{id:existing.id,game:existing.game,selection:existing.selection,outcome:existing.outcome,points:existing.points,createdAt:existing.createdAt,commitmentId:existing.commitmentId},fairness:existing.fairness,replayed:true,mode:"DEMO"});}

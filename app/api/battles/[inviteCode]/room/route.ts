@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, gte, sum } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { decryptServerSeed, encryptServerSeed, getGameSelections, hashServerSeed, launchGames, resolveCommittedRound } from "@/lib/games/fairness";
+import { isLaunchGameEnabled } from "@/lib/games/availability";
 import { db } from "@/lib/db";
 import { battleEvents, battleParticipants, battleRoundSessions, battleRoundSubmissions, battleRounds, battles, profiles } from "@/lib/db/schema";
 import { demoModeEnabled, getDemoBattleRoom, runDemoBattleAction } from "@/lib/demo-store";
@@ -223,6 +224,9 @@ export async function POST(request: Request, { params }: Context) {
     const [battle] = await tx.select().from(battles)
       .where(eq(battles.inviteCode, inviteCode.toUpperCase())).for("update").limit(1);
     if (!battle) return { error: "Battle room not found.", status: 404 as const };
+    if (!isLaunchGameEnabled(battle.game) && ["START", "PREPARE_ROUND", "PLAY_ROUND"].includes(parsed.data.action)) {
+      return { error: "This battle uses a game that is not available in the current Setta release.", status: 403 as const };
+    }
     if (battle.status === "LIVE" && battle.startsAt && Date.now() >= battle.startsAt.getTime() + battle.durationMinutes * 60_000) {
       const endedAt = new Date();
       await tx.update(battles).set({ status: "COMPLETED", endsAt: endedAt }).where(eq(battles.id, battle.id));

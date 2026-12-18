@@ -900,3 +900,47 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .game-play-button:disabled{cursor:not-allowed;opacity:.58}
 .game-error{padding:10px 12px;border:1px solid #c94a5655;border-radius:5px;background:#c94a5610}
 @media(max-width:760px){.game-card .game-art svg{width:25px;height:25px}.game-card .game-info small{line-height:1.45}.game-tabs button{flex-basis:126px}}
+
+
+/* Focused game flow: short instructions first, then an immersive full-screen play surface. */
+.game-how-to{display:inline-flex;align-items:center;gap:7px;margin:12px 0 0;padding:8px 11px;border:1px solid var(--line);border-radius:5px;background:var(--surface2);color:var(--soft);font-size:10px;font-weight:750;cursor:pointer}
+.game-how-to:hover{border-color:var(--accent);color:var(--text)}
+.game-instructions-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:#050608c9;backdrop-filter:blur(9px)}
+.game-instructions-modal{width:min(100%,420px);max-height:min(88dvh,760px);overflow:auto;padding:18px;border:1px solid #ffffff20;border-radius:12px;background:#17191d;color:#f6f6f7;box-shadow:0 24px 90px #0009}
+.game-instructions-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:#e65a63;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.game-instructions-head button{width:30px;height:30px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff0b;color:#fff;font-size:20px;cursor:pointer}
+.game-instructions-modal>.game-artwork{height:128px;margin-bottom:17px;border-radius:8px}
+.game-instructions-modal h2{margin:0 0 7px;font-size:23px;line-height:1.1;letter-spacing:-.7px}
+.game-instructions-modal>p{margin:0 0 15px;color:#b5b7bd;font-size:12px;line-height:1.55}
+.game-instruction-steps{display:grid;grid-template-columns:23px 1fr;gap:9px 10px;align-items:start;margin:15px 0;padding:13px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff06}
+.game-instruction-steps>span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffffff12;color:#fff;font-size:10px;font-weight:900}
+.game-instruction-steps p{margin:2px 0 0;color:#d3d4d8;font-size:11px;line-height:1.5}
+.game-instructions-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 15px;color:#92959d;font-size:8px;letter-spacing:1px}
+.game-instructions-meta b{color:#e7e7e9;font-size:9px;letter-spacing:0;text-align:right}
+.game-instructions-modal .game-play-button{width:100%;min-height:48px;border-radius:6px}
+.game-active-fullscreen{position:fixed!important;inset:0!important;z-index:1100!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;padding:18px max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))!important;border:0!important;border-radius:0!important;background:#111316!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:12px!important}
+.game-fullscreen-top{position:sticky;top:-18px;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:48px;margin:-18px -16px 4px;padding:8px 16px;background:#17191d;border-bottom:1px solid #ffffff16}
+.game-fullscreen-top strong{font-size:14px;text-align:center}
+.game-fullscreen-top button{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:7px;border:0;background:transparent;color:#f3f3f5;font-size:11px;cursor:pointer}
+.game-fullscreen-top button:last-child{justify-self:end}
+.game-active-fullscreen>.game-active-top,.game-active-fullscreen>h2,.game-active-fullscreen>p{display:none}
+.game-active-fullscreen>.game-artwork{flex:0 0 auto;width:100%;height:min(34dvh,260px);min-height:170px;margin:0;border-radius:12px}
+.game-active-fullscreen>.game-odds{order:4;margin:0}
+.game-active-fullscreen>.game-play-button,.game-active-fullscreen>.fairness-commitment,.game-active-fullscreen>.game-result,.game-active-fullscreen>.game-auth-note{width:min(100%,560px);align-self:center}
+.game-active-fullscreen>.fairness-commitment{padding:14px;border:1px solid #ffffff16;border-radius:9px;background:#ffffff06}
+.game-active-fullscreen .game-choice-grid{gap:9px}
+.game-active-fullscreen .game-choice-grid button{min-height:66px;padding:12px;border-radius:8px}
+.game-active-fullscreen .game-play-button{min-height:50px;border-radius:7px}
+.game-active-fullscreen .game-result{padding:16px;border:1px solid #ffffff19;border-radius:9px;background:#ffffff08}
+.game-active-fullscreen .game-integrity-note{display:none}
+.game-history-hidden{display:none!important}
+.game-active-fullscreen .game-error{width:min(100%,560px);align-self:center}
+@media(max-width:600px){
+ .game-instructions-backdrop{align-items:end;padding:0}
+ .game-instructions-modal{width:100%;max-height:88dvh;padding:17px 16px max(18px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0}
+ .game-instructions-modal>.game-artwork{height:112px}
+ .game-instructions-modal h2{font-size:21px}
+ .game-active-fullscreen{padding-top:env(safe-area-inset-top)!important}
+ .game-fullscreen-top{top:calc(-1 * env(safe-area-inset-top));margin:calc(-1 * env(safe-area-inset-top)) -16px 4px}
+ .game-active-fullscreen>.game-artwork{height:28dvh;min-height:150px}
+}

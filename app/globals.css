@@ -960,3 +960,29 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 @media(max-width:760px){.game-active:not(.game-active-fullscreen)>.game-artwork{height:140px}}
 
 .game-active-fullscreen>.game-open-instructions{display:none!important}
+
+
+/* Even or Odd: first fully composed game surface. */
+.even-odd-stage{width:min(100%,430px);min-height:164px;margin:12px auto 18px;padding:17px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #4c79a8;border-radius:12px;background:radial-gradient(ellipse at 50% 0%,#28527c 0%,#172b43 62%,#111d2d 100%);box-shadow:inset 0 1px #ffffff18,0 16px 35px #0003;text-align:center}
+.even-odd-stage-label{color:#a9c9e9;font-size:9px;font-weight:900;letter-spacing:1.7px}
+.even-odd-stage>strong{display:grid;place-items:center;width:76px;height:76px;margin:3px 0;border:2px solid #8bb8e1;border-radius:50%;background:linear-gradient(145deg,#f5f9ff,#cbdcf0);color:#173653;font-size:38px;font-weight:900;line-height:1;box-shadow:0 5px 20px #0004}
+.even-odd-stage>strong.is-revealed{animation:even-odd-reveal .45s cubic-bezier(.2,.8,.2,1) both}
+.even-odd-stage>small{color:#e1ebf7;font-size:10px;font-weight:700;letter-spacing:.3px}
+@keyframes even-odd-reveal{0%{transform:scale(.55) rotateY(90deg);opacity:.2}100%{transform:scale(1) rotateY(0);opacity:1}}
+.game-instruction-tip{margin:12px 0 0!important;padding:10px 12px;border-left:2px solid var(--accent);background:#ffffff08;color:var(--muted)!important;font-size:10px!important;line-height:1.5!important}
+.game-instruction-steps{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:9px 10px;margin-top:16px}
+.game-instruction-steps>span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface3);color:var(--text);font-size:10px;font-weight:900}
+.game-instruction-steps>p{margin:2px 0 0;color:var(--soft);font-size:11px;line-height:1.5}
+.game-instructions-modal>.game-instruction-tip{margin-top:13px!important}
+.game-active-fullscreen>.even-odd-stage{width:min(100%,430px);min-height:190px;margin:10px auto 18px}
+.game-active-fullscreen>.game-artwork-even-or-odd{display:none}
+.game-active-fullscreen .game-choice-grid:not(.game-choice-grid-dense){grid-template-columns:repeat(2,minmax(0,1fr))}
+.game-active-fullscreen .game-choice-even,.game-active-fullscreen .game-choice-odd{min-height:90px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #4778a5!important;background:linear-gradient(145deg,#213d5b,#172b42)!important;color:#f4f8ff!important}
+.game-active-fullscreen .game-choice-even strong,.game-active-fullscreen .game-choice-odd strong{font-size:21px!important;letter-spacing:.5px}
+.game-active-fullscreen .game-choice-even small,.game-active-fullscreen .game-choice-odd small{color:#bfd4e8!important;font-size:9px!important}
+.game-active-fullscreen .game-choice-even.is-picked,.game-active-fullscreen .game-choice-odd.is-picked{border-color:#a8d2fa!important;background:linear-gradient(145deg,#356b9c,#21496f)!important;box-shadow:0 0 0 2px #8dc4f044,inset 0 1px #ffffff25}
+@media(max-width:600px){
+ .even-odd-stage{min-height:146px;margin:10px auto 14px}
+ .even-odd-stage>strong{width:68px;height:68px;font-size:34px}
+ .game-active-fullscreen>.even-odd-stage{min-height:175px}
+}

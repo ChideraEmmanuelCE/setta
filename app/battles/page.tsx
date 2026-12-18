@@ -33,7 +33,7 @@ export default function BattlesPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [title, setTitle] = useState("");
-  const [game, setGame] = useState(games[0]);
+  const [game, setGame] = useState<string>(games[0]);
   const [category, setCategory] = useState("Creator challenge");
   const [format, setFormat] = useState(formats[0]);
   const [visibility, setVisibility] = useState<"PUBLIC" | "INVITE_ONLY">("PUBLIC");

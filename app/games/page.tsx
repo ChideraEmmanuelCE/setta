@@ -68,7 +68,7 @@ export default function GamesPage(){
   const [showInstructions,setShowInstructions]=useState(false);
   const [gameLaunched,setGameLaunched]=useState(false);
   const activeGame=gameOptions.find(item=>item.name===selectedGame)!;
-  const revealedNumber = selectedGame==="Even or Odd" && result ? Number(result.outcome.match(/number was (\\d+)/i)?.[1] || 0) : 0;
+  const revealedNumber = selectedGame==="Even or Odd" && result ? Number(result.outcome.match(/number was (\d+)/i)?.[1] || 0) : 0;
   const instructionCopy:Record<GameName,{intro:string;steps:string[];tip:string}> = {
     "Even or Odd":{intro:"A number between 1 and 100 is picked after your choice is locked. Call its parity before the reveal.",steps:["Choose EVEN if the number divides by 2 with no remainder.","Choose ODD if it does not divide evenly by 2.","Reveal the number. A correct call earns 10 XP."],tip:"Example: 24 is even. 37 is odd."},
     "Spin the Bottle":{intro:"Give the bottle a spin and get one conversation prompt for your group.",steps:["Tap Spin the bottle.","Watch the bottle complete its spin.","Answer the prompt it points to."],tip:"This is a social prompt game. It does not award XP."},

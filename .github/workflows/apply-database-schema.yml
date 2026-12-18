@@ -2,9 +2,26 @@ name: Apply Setta database schema
 
 on:
   workflow_dispatch:
+    inputs:
+      confirm_backup:
+        description: "Confirm that a current, restorable database backup exists."
+        required: true
+        type: boolean
+        default: false
+      confirm_schema_review:
+        description: "Confirm that the pending Drizzle schema changes and SQL migrations were reviewed."
+        required: true
+        type: boolean
+        default: false
+      backup_reference:
+        description: "Backup identifier or reference recorded for this change."
+        required: true
+        type: string
 
 jobs:
   schema:
+    # This job is deliberately unavailable until both safety acknowledgements are checked.
+    if: ${{ inputs.confirm_backup == true && inputs.confirm_schema_review == true }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -13,28 +30,39 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install
-      - name: Apply Drizzle schema
+      - name: Verify manual safeguards and database secret
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_REFERENCE: ${{ inputs.backup_reference }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
             echo "Add DATABASE_URL as a GitHub Actions secret before running this workflow."
             exit 1
           fi
-          npm run db:push
+          if [ -z "$BACKUP_REFERENCE" ]; then
+            echo "A backup reference is required."
+            exit 1
+          fi
+          echo "Manual backup and schema-review acknowledgements received."
+      - name: Install dependencies
+        run: npm install
+      - name: Apply reviewed Drizzle schema
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run db:push
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
-      - name: Apply database safeguards
+      - name: Apply ordered SQL safeguards
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
+          set -euo pipefail
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0002_game_round_commit_reveal.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0003_email_password_auth.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0004_double_entry_wallet.sql
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0005_wallet_asset_balance_guard.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0005_battle_visibility.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0006_battle_category.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0007_wallet_asset_balance_guard.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0008_battle_round_persistence.sql

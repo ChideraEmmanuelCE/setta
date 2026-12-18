@@ -93,7 +93,7 @@ export default function GamesPage(){
     catch(reason){setError(reason instanceof Error?reason.message:"Game history could not be loaded.");}
     finally{setHistoryLoading(false);}
   },[status]);
-  useEffect(()=>{const params=new URLSearchParams(window.location.search);const requested=params.get("game");const match=gameOptions.find(item=>item.name===requested);if(match)setSelectedGame(match.name);if(params.get("welcome")==="1")setWelcomeSpin(true);},[]);
+  useEffect(()=>{const params=new URLSearchParams(window.location.search);const requested=params.get("game");const match=gameOptions.find(item=>item.name===requested);if(match&&isLaunchGameEnabled(match.name))setSelectedGame(match.name);if(params.get("welcome")==="1")setWelcomeSpin(true);},[]);
   useEffect(()=>{void loadHistory();},[loadHistory]);
 
   const prepareRound=async()=>{

@@ -65,6 +65,8 @@ export default function GamesPage(){
   const [loading,setLoading]=useState(false);
   const [historyLoading,setHistoryLoading]=useState(true);
   const [error,setError]=useState("");
+  const [showInstructions,setShowInstructions]=useState(false);
+  const [gameLaunched,setGameLaunched]=useState(false);
   const activeGame=gameOptions.find(item=>item.name===selectedGame)!;
 
   const loadHistory=useCallback(async()=>{
@@ -91,7 +93,7 @@ export default function GamesPage(){
     catch(reason){setError(reason instanceof Error?reason.message:"This round could not be resolved.");}
     finally{setLoading(false);}
   };
-  const changeGame=(game:GameName)=>{setSelectedGame(game);setSelectedChoice("");setCommitment(null);setResult(null);setError("");};
+  const changeGame=(game:GameName)=>{setSelectedGame(game);setSelectedChoice("");setCommitment(null);setResult(null);setError("");setGameLaunched(false);setShowInstructions(true);};
 
   return <main className="games-shell">
     <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></header>
@@ -102,10 +104,12 @@ export default function GamesPage(){
         <section className="game-play-panel">
           <div className="game-panel-kicker"><Gamepad2 size={14}/> CHOOSE YOUR GAME</div>
           <div className="game-tabs">{gameOptions.map(item=><button key={item.name} className={selectedGame===item.name?"is-selected":""} onClick={()=>changeGame(item.name)}><span className="game-tab-icon"><GameTabIcon game={item.name}/></span><b>{item.name}</b><small>{item.category}</small></button>)}</div>
-          <div className="game-active">
+          <div className={`game-active${gameLaunched?" game-active-fullscreen":""}`}>
+            {gameLaunched&&<div className="game-fullscreen-top"><button type="button" onClick={()=>{setGameLaunched(false);setCommitment(null);setResult(null);setSelectedChoice("");}} aria-label="Exit game"><ArrowLeft size={18}/><span>Exit</span></button><strong>{selectedGame}</strong><button type="button" onClick={()=>setShowInstructions(true)} aria-label="Game instructions"><CircleHelp size={19}/></button></div>}
+            {!gameLaunched&&<button className="game-how-to" type="button" onClick={()=>setShowInstructions(true)}><CircleHelp size={14}/> How to play</button>}
             <div className="game-active-top"><span>{activeGame.category}</span><span><ShieldCheck size={13}/> COMMIT–REVEAL</span></div>
             <h2>{selectedGame}</h2><p>{activeGame.description}</p><GameArtwork game={selectedGame} rotation={wheelRotation}/>
-            <div className="game-odds"><span>ROUND PROBABILITY</span><strong>{activeGame.odds}</strong></div>
+            <details className="game-odds"><summary>Round odds & details</summary><strong>{activeGame.odds}</strong></details>
             {status==="authenticated"?<>
               {!commitment&&!result&&<button className="game-play-button" onClick={()=>void prepareRound()} disabled={loading}>{loading?"Preparing secure round…":"Prepare round"} <ShieldCheck size={16}/></button>}
               {commitment&&<div className="fairness-commitment"><span>SERVER SEED HASH · COMMITTED BEFORE PLAY</span><code>{commitment.serverSeedHash}</code><p>Commitment published. Make your choice now; the server will reveal the seed after resolving this round.</p>
@@ -115,7 +119,7 @@ export default function GamesPage(){
             </>:status==="loading"?<div className="game-auth-note">Checking your account…</div>:<div className="game-auth-note"><p>Sign in to play and save your results.</p><Link href="/sign-in">Sign in to play <ArrowUpRight size={14}/></Link></div>}
             {loading&&<div className="game-loading-line"><i/></div>}{error&&<p className="game-error" role="alert">{error}</p>}
           </div>
-          <div className="game-integrity-note"><CircleHelp size={15}/><span>Each round uses a SHA-256 server-seed commitment and HMAC-SHA256 outcome. XP is progression-only and has no cash value. No wallet tokens are charged.</span></div>
+          <details className="game-integrity-note"><summary><ShieldCheck size={14}/> Fairness & XP details</summary><span>Each round uses a SHA-256 server-seed commitment and HMAC-SHA256 outcome. XP is progression-only and has no cash value. No wallet tokens are charged.</span></details>
         </section>
         <aside className="game-history-panel">
           <div className="game-history-head"><div><span>YOUR PROGRESS</span><h2>Recent rounds</h2></div><Trophy size={18}/></div>
@@ -124,6 +128,7 @@ export default function GamesPage(){
         </aside>
       </div>
     </section>
+    {showInstructions&&<div className="game-instructions-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setShowInstructions(false);}}><section className="game-instructions-modal" role="dialog" aria-modal="true" aria-labelledby="game-instructions-title"><div className="game-instructions-head"><span>READY TO PLAY</span><button type="button" onClick={()=>setShowInstructions(false)} aria-label="Close instructions">×</button></div><GameArtwork game={selectedGame} rotation={wheelRotation}/><h2 id="game-instructions-title">How to play {selectedGame}</h2><p>{activeGame.description}</p><div className="game-instruction-steps"><span>1</span><p>Tap <b>Start game</b> to prepare a secure round.</p><span>2</span><p>{activeGame.choices.length?"Choose your answer or tile when prompted.":"Tap the game action to reveal your result."}</p><span>3</span><p>See your result and earn XP. You can verify every completed round.</p></div><div className="game-instructions-meta"><span>ROUND INFO</span><b>{activeGame.odds}</b></div><button className="game-play-button" type="button" onClick={()=>{setShowInstructions(false);setGameLaunched(true);setSelectedChoice("");setCommitment(null);setResult(null);setError("");}}>Start game <ArrowUpRight size={16}/></button></section></div>}
     <footer className="games-footer"><Link href="/"><ArrowLeft size={13}/> Back to Setta</Link><span>PLAY THE MOMENT. PLAY RESPONSIBLY.</span></footer>
   </main>;
 }

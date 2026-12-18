@@ -131,7 +131,7 @@ export async function POST(request: Request) {
     } catch {
       return { error: "This round's fairness seed cannot be decrypted. Please contact support.", status: 503 as const };
     }
-    let resolved;
+    let resolved: ReturnType<typeof resolveCommittedRound>;
     try {
       resolved = resolveCommittedRound({
         game: input.game,

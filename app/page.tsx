@@ -21,7 +21,8 @@ const games = [
 function GameGlyph({name}:{name:string}) {
   const props={size:17,strokeWidth:2};
   if(name==="Even or Odd") return <CircleDot {...props}/>;
-  if(name==="Spin the Bottle"||name==="Lucky Spin") return <RotateCw {...props}/>;
+  if(name==="Spin the Bottle") return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 2h6v4c0 1.5 1 2.5 2.5 4S20 13 20 15v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5c0-2 1-3.5 2.5-5S9 7.5 9 6V2Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M9 3h6M7 15h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>;
+  if(name==="Lucky Spin") return <RotateCw {...props}/>;
   if(name==="Coin Flip") return <Coins {...props}/>;
   if(name==="High or Low") return <Spade {...props}/>;
   if(name==="Mystery Boxes") return <Gift {...props}/>;

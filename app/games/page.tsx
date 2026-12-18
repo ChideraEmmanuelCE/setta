@@ -37,7 +37,7 @@ function GameArtwork({game,rotation}:{game:GameName;rotation:number}){
 
 function GameTabIcon({game}:{game:GameName}){
   if(game==="Even or Odd")return <CircleDot size={15}/>;
-  if(game==="Spin the Bottle")return <span className="game-mini-bottle" aria-hidden="true">◆</span>;
+  if(game==="Spin the Bottle")return <svg className="game-mini-bottle" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 2h6v4c0 1.5 1 2.5 2.5 4S20 13 20 15v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5c0-2 1-3.5 2.5-5S9 7.5 9 6V2Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M9 3h6M7 15h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>;
   if(game==="Lucky Spin")return <RotateCw size={15}/>;
   if(game==="Coin Flip")return <Coins size={15}/>;
   if(game==="High or Low")return <Spade size={15}/>;

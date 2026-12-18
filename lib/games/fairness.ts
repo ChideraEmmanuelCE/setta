@@ -5,6 +5,12 @@ export const launchGames = [
   "Safe Tiles", "Target Dice", "Hot Seat Draw", "Color Drop",
 ] as const;
 export type LaunchGame = typeof launchGames[number];
+
+// Phase 1 exposes only the first three games. The remaining formats stay in the catalogue until their mechanics and release checks are complete.
+export const phaseOneGames = ["Even or Odd", "Spin the Bottle", "Lucky Spin"] as const satisfies readonly LaunchGame[];
+export function isLaunchGameEnabled(game: LaunchGame): boolean {
+  return (phaseOneGames as readonly string[]).includes(game);
+}
 export type GameSelection = "EVEN" | "ODD" | "HEADS" | "TAILS" | "HIGH" | "LOW" | "BOX_1" | "BOX_2" | "BOX_3" | "BOX_4" | "BOX_5" | "TILE_1" | "TILE_2" | "TILE_3" | "TILE_4" | "TILE_5" | "TILE_6" | "TILE_7" | "TILE_8" | "TILE_9" | "DICE_2" | "DICE_3" | "DICE_4" | "DICE_5" | "DICE_6" | "DICE_7" | "DICE_8" | "DICE_9" | "DICE_10" | "DICE_11" | "DICE_12" | "SEAT_1" | "SEAT_2" | "SEAT_3" | "SEAT_4" | "SEAT_5" | "SEAT_6" | "SEAT_7" | "SEAT_8" | "RED" | "BLUE" | "YELLOW" | "GREEN";
 
 const bottleSeats = ["Seat 1", "Seat 2", "Seat 3", "Seat 4", "Seat 5", "Seat 6", "Seat 7", "Seat 8"] as const;

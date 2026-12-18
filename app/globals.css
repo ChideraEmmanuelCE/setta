@@ -818,3 +818,38 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .game-art-colors i{width:34px;height:34px;border-radius:50%;border:4px solid var(--surface);box-shadow:0 5px 12px #00000020}
 .game-art-colors i:nth-child(1){background:#d64a4a}.game-art-colors i:nth-child(2){background:#477ed8}.game-art-colors i:nth-child(3){background:#d8b438}.game-art-colors i:nth-child(4){background:#3c9b69}
 @media(max-width:520px){.game-artwork{height:112px;margin:12px 0}.game-art-numbers b{width:62px;height:72px;font-size:30px}}
+
+
+/* Game-specific art direction: the Setta shell stays neutral; each game gets its own visual world. */
+.game-artwork-even-or-odd{background:radial-gradient(ellipse at 50% 100%,#284c7d 0,#17243a 48%,#111a2a 100%);border-color:#314c70}
+.game-artwork-spin-the-bottle{background:radial-gradient(ellipse at 50% 80%,#315d48 0,#183b31 48%,#10271f 100%);border-color:#3e7158}
+.game-artwork-lucky-spin{background:radial-gradient(circle at 50% 50%,#66421c 0,#352616 48%,#1b1712 100%);border-color:#8b642b}
+.game-artwork-coin-flip{background:radial-gradient(circle at 50% 50%,#765222 0,#3b2b17 48%,#21190f 100%);border-color:#a27a37}
+.game-artwork-high-or-low{background:radial-gradient(ellipse at 50% 100%,#762f42 0,#3c1c2a 52%,#21131c 100%);border-color:#8d4656}
+.game-artwork-mystery-boxes{background:radial-gradient(ellipse at 50% 100%,#67421d 0,#392717 55%,#21190f 100%);border-color:#90652f}
+.game-artwork-safe-tiles{background:radial-gradient(ellipse at 50% 100%,#1e5949 0,#15352e 55%,#10231f 100%);border-color:#347b63}
+.game-artwork-target-dice{background:radial-gradient(ellipse at 50% 100%,#315d8d 0,#1c3450 55%,#111e30 100%);border-color:#426d9c}
+.game-artwork-hot-seat-draw{background:radial-gradient(ellipse at 50% 100%,#6d3b6d 0,#3d2346 55%,#24172b 100%);border-color:#81538a}
+.game-artwork-color-drop{background:radial-gradient(ellipse at 50% 100%,#57417d 0,#30254b 55%,#1c1830 100%);border-color:#69539b}
+.game-artwork-even-or-odd .game-art-numbers b,.game-artwork-high-or-low .game-art-cards b,.game-artwork-mystery-boxes .game-art-boxes span,.game-artwork-safe-tiles .game-art-tiles span,.game-artwork-target-dice .game-art-dice b,.game-artwork-hot-seat-draw .game-art-seats span{background:#fff;color:#1b2431;border-color:#d9e0e9}
+.game-artwork-even-or-odd .game-art-numbers b:first-child{color:#2469bd}
+.game-artwork-high-or-low .game-art-cards b:first-child{color:#c72f45}
+.game-artwork-mystery-boxes .game-art-boxes span{color:#bb7b28;border-color:#d9a44e}
+.game-artwork-safe-tiles .game-art-tiles span:nth-child(5){background:#b9efd5;color:#17684a;border-color:#54bd8b}
+.game-artwork-target-dice .game-art-dice{color:#fff}
+.game-artwork-hot-seat-draw .game-art-seats span:nth-child(6){background:#f2d7ff;color:#79368c;border-color:#c18bd1}
+.game-artwork-spin-the-bottle:after{background:radial-gradient(circle at 50% 45%,#ffffff14,transparent 55%)}
+.game-art-bottle-stage{position:relative;display:grid;place-items:center;width:100%;height:100%;isolation:isolate}
+.bottle-stage-glow{position:absolute;width:130px;height:24px;bottom:15px;border-radius:50%;background:#8ee0ad55;filter:blur(13px)}
+.game-art-bottle{position:relative;z-index:1;display:grid;place-items:center;width:74px;height:112px;border:0;border-radius:0;background:transparent;box-shadow:none;transform-origin:50% 50%;transition:transform 1.8s cubic-bezier(.12,.72,.12,1);filter:drop-shadow(0 14px 12px #0008)}
+.game-art-bottle svg{width:66px;height:136px;overflow:visible}
+.bottle-spin-hint{position:absolute;z-index:2;bottom:10px;padding:4px 9px;border:1px solid #b3e6c055;border-radius:99px;background:#0b241ccc;color:#d9f7e4;font-size:7px;font-weight:900;letter-spacing:1.4px}
+.game-mini-bottle{display:grid;place-items:center;width:15px;height:15px;color:#75d69d;font-size:12px}
+.game-artwork-lucky-spin .game-art-wheel{border-color:#f8d98b;box-shadow:0 0 0 4px #523b1d,0 8px 24px #0008}
+.game-artwork-coin-flip .game-art-coin{border-color:#ffe09a}
+.game-artwork-color-drop .game-art-colors i{width:38px;height:38px;border:3px solid #ffffffb0;box-shadow:0 8px 16px #0007}
+.game-active{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 90%,#fff 2%),var(--page));}
+.game-active .game-artwork{border-radius:9px}
+.game-choice-grid button{border-radius:7px;transition:border-color .18s,background .18s,transform .18s}
+.game-choice-grid button:active{transform:scale(.98)}
+@media(max-width:760px){.game-artwork{height:144px}.game-art-bottle svg{height:128px}.bottle-spin-hint{bottom:8px}}

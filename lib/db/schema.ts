@@ -213,7 +213,9 @@ export const battleRoundSessions = pgTable("battle_round_sessions", {
   status: varchar("status", { length: 16 }).notNull().default("OPEN"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),
-});
+}, (t) => [
+  uniqueIndex("battle_round_sessions_battle_number_idx").on(t.battleId, t.roundNumber),
+]);
 
 export const battleRoundSubmissions = pgTable("battle_round_submissions", {
   roundId: uuid("round_id").notNull().references(() => battleRoundSessions.id, { onDelete: "cascade" }),
@@ -234,7 +236,9 @@ export const battleRounds = pgTable("battle_rounds", {
   outcome: varchar("outcome", { length: 240 }).notNull(),
   points: integer("points").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  uniqueIndex("battle_rounds_round_user_idx").on(t.roundId, t.userId),
+]);
 
 
 export const creatorDrafts = pgTable("creator_drafts", {

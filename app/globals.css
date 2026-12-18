@@ -1065,3 +1065,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 @media(min-width:1200px){.game-active-fullscreen>.fairness-commitment{max-width:760px}.game-active-fullscreen>.game-result{max-width:760px}.game-active-fullscreen>.game-artwork{max-width:980px;align-self:center}}
 @media(max-width:600px){.games-nav-tools{gap:8px}.games-xp-balance{padding:6px 8px}.games-xp-balance small{display:none}.game-fullscreen-tools{gap:5px}.game-fullscreen-xp{font-size:9px}.game-active-fullscreen{padding-top:max(12px,env(safe-area-inset-top))!important}.game-fullscreen-top{margin-top:calc(-1 * max(12px,env(safe-area-inset-top)))!important}.game-active-fullscreen>.game-artwork{height:clamp(155px,28dvh,260px);min-height:155px}}
 @media(prefers-reduced-motion:reduce){.game-artwork[data-animating="true"] *{animation-duration:.01ms!important;animation-iteration-count:1!important}.game-art-wheel{transition-duration:.01ms!important}}
+
+
+.game-tabs button.game-tab-locked{opacity:.42;cursor:not-allowed;filter:saturate(.45)}
+.game-tabs button.game-tab-locked:hover{transform:none;border-color:var(--line);background:var(--surface)}
+.game-tabs button.game-tab-locked small{color:var(--muted);letter-spacing:.7px}

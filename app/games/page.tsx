@@ -3,7 +3,8 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleDot, CircleHelp, Clock3, Coins, Dices, Gift, Gamepad2, Grid3X3, Palette, RotateCw, ShieldCheck, Spade, Target, Trophy, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleDot, CircleHelp, Clock3, Coins, Dices, Gift, Gamepad2, Grid3X3, Palette, RotateCw, ShieldCheck, Spade, Target, Trophy, Users, Volume2, VolumeX } from "lucide-react";
+import { playGameSound } from "@/lib/games/sound-effects";
 import { readJsonResponse } from "@/lib/client/read-json-response";
 
 const gameOptions = [
@@ -21,8 +22,8 @@ const gameOptions = [
 
 type GameName = typeof gameOptions[number]["name"];
 
-function GameArtwork({game,rotation}:{game:GameName;rotation:number}){
-  return <div className={`game-artwork game-artwork-${game.toLowerCase().replaceAll(" ","-")}`} aria-hidden="true">
+function GameArtwork({game,rotation,animating=false}:{game:GameName;rotation:number;animating?:boolean}){
+  return <div className={`game-artwork game-artwork-${game.toLowerCase().replaceAll(" ","-")}`} data-animating={animating?"true":"false"} aria-hidden="true">
     {game==="Even or Odd"&&<div className="game-art-numbers"><b>24</b><b>37</b></div>}
     {game==="Spin the Bottle"&&<div className="game-art-bottle-stage"><span className="bottle-stage-glow"/><div className="game-art-bottle" style={{transform:`rotate(${rotation}deg)`}}><svg viewBox="0 0 92 190" role="img" aria-label="Glass bottle"><defs><linearGradient id="bottleGlass" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#e5fff0" stopOpacity=".95"/><stop offset=".28" stopColor="#76c99a" stopOpacity=".75"/><stop offset=".58" stopColor="#1d8056" stopOpacity=".94"/><stop offset="1" stopColor="#0d4938"/></linearGradient><linearGradient id="bottleShine" x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity=".8"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient></defs><path d="M35 7h22v26c0 8 4 13 13 22 7 7 10 15 10 26v79c0 13-9 22-22 22H34c-13 0-22-9-22-22V81c0-11 3-19 10-26 9-9 13-14 13-22V7Z" fill="url(#bottleGlass)" stroke="#eafff2" strokeWidth="2"/><path d="M34 8h24v18H34z" fill="#e8f3e9" stroke="#fff" strokeWidth="1.5"/><path d="M33 3h26v8H33z" rx="2" fill="#d5e3d8"/><path d="M20 86c0-10 4-17 10-24 5-5 8-10 9-16h6c-2 11-6 18-13 25-6 6-7 11-7 20v61c0 9 4 15 11 18-10-1-16-8-16-18V86Z" fill="url(#bottleShine)"/><rect x="20" y="94" width="54" height="43" rx="5" fill="#f5f0dc"/><path d="M26 101h42v29H26z" fill="#176a4b"/><text x="47" y="119" textAnchor="middle" fill="#fff" fontSize="8" fontWeight="800" letterSpacing="1">SETTA</text><path d="M29 145h36" stroke="#d8f4e3" strokeWidth="2" opacity=".7"/></svg></div><span className="bottle-spin-hint">TAP TO SPIN</span></div>}
     {game==="Lucky Spin"&&<div className="game-art-wheel" style={{transform:`rotate(${rotation}deg)`}}><span>0 XP</span><span>5 XP</span><span>10 XP</span><span>15 XP</span><span>25 XP</span></div>}
@@ -68,6 +69,8 @@ export default function GamesPage(){
   const [error,setError]=useState("");
   const [showInstructions,setShowInstructions]=useState(false);
   const [gameLaunched,setGameLaunched]=useState(false);
+  const [soundEnabled,setSoundEnabled]=useState(true);
+  const [animating,setAnimating]=useState(false);
   const activeGame=gameOptions.find(item=>item.name===selectedGame)!;
   const revealedNumber = selectedGame==="Even or Odd" && result ? Number(result.outcome.match(/number was (\d+)/i)?.[1] || 0) : 0;
   const instructionCopy:Record<GameName,{intro:string;steps:string[];tip:string}> = {
@@ -102,15 +105,15 @@ export default function GamesPage(){
   const resolveRound=async(choice?:string)=>{
     if(!commitment)return;
     if(activeGame.choices.length&&!choice){setError("Choose an option before revealing the result.");return;}
-    setLoading(true);setError("");
-    try{const body={game:selectedGame,commitmentId:commitment.id,requestId:commitment.requestId,...(choice?{selection:choice}:{})};const response=await fetch("/api/games/play",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const payload=await readJsonResponse<{play:Play;fairness:FairnessProof|null;error?:string}>(response);if(!response.ok)throw new Error(payload.error||"This round could not be resolved.");if(selectedGame==="Spin the Bottle"){setWheelRotation(current=>current+1440+Math.floor(Math.random()*720));}if(selectedGame==="Lucky Spin"){const prizeIndex=payload.play.points===25?4:payload.play.points===15?3:payload.play.points===10?2:payload.play.points===5?1:0;setWheelRotation(current=>current+1800-(prizeIndex*72+36));}setResult({...payload.play,fairness:payload.fairness||null});setCommitment(null);await loadHistory();}
+    setLoading(true);setError("");setAnimating(true);if(soundEnabled)playGameSound(selectedGame);
+    try{const body={game:selectedGame,commitmentId:commitment.id,requestId:commitment.requestId,...(choice?{selection:choice}:{})};const response=await fetch("/api/games/play",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const payload=await readJsonResponse<{play:Play;fairness:FairnessProof|null;error?:string}>(response);if(!response.ok)throw new Error(payload.error||"This round could not be resolved.");if(selectedGame==="Spin the Bottle"){setWheelRotation(current=>current+1440+Math.floor(Math.random()*720));}if(selectedGame==="Lucky Spin"){const prizeIndex=payload.play.points===25?4:payload.play.points===15?3:payload.play.points===10?2:payload.play.points===5?1:0;setWheelRotation(current=>current+1800-(prizeIndex*72+36));}const animationDuration=selectedGame==="Spin the Bottle"||selectedGame==="Coin Flip"||selectedGame==="Lucky Spin"?2300:1500;await new Promise(resolve=>window.setTimeout(resolve,animationDuration));setResult({...payload.play,fairness:payload.fairness||null});setAnimating(false);if(soundEnabled)playGameSound("result");setCommitment(null);await loadHistory();}
     catch(reason){setError(reason instanceof Error?reason.message:"This round could not be resolved.");}
-    finally{setLoading(false);}
+    finally{setLoading(false);setAnimating(false);}
   };
   const changeGame=(game:GameName)=>{setSelectedGame(game);setSelectedChoice("");setCommitment(null);setResult(null);setError("");setGameLaunched(false);setShowInstructions(true);};
 
   return <main className="games-shell">
-    <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></header>
+    <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><div className="games-nav-tools"><span className="games-xp-balance"><Trophy size={13}/><b>{totalXp.toLocaleString()}</b><small>XP earned</small></span><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></div></header>
     <section className="games-main">
       {welcomeSpin&&<div className="welcome-spin-banner"><strong>Welcome to Setta.</strong><span>Your first prize spin is ready. Spin the wheel to reveal your welcome XP.</span></div>}
       <div className="games-heading"><span>SETTA GAME ROOM · 10 GAMES AVAILABLE</span><h1>Pick your<br/><em>next game.</em></h1><p>Ten distinct game formats. Every result is generated server-side, committed before play and revealed for independent verification.</p></div>
@@ -119,10 +122,10 @@ export default function GamesPage(){
           <div className="game-panel-kicker"><Gamepad2 size={14}/> CHOOSE YOUR GAME</div>
           <div className={`game-tabs${gameLaunched?" game-tabs-hidden":""}`}>{gameOptions.map(item=><button key={item.name} className={selectedGame===item.name?"is-selected":""} onClick={()=>changeGame(item.name)}><span className="game-tab-icon"><GameTabIcon game={item.name}/></span><b>{item.name}</b><small>{item.category}</small></button>)}</div>
           <div className={`game-active${gameLaunched?" game-active-fullscreen":""}`}>
-            {gameLaunched&&<div className="game-fullscreen-top"><button type="button" onClick={()=>{setGameLaunched(false);setCommitment(null);setResult(null);setSelectedChoice("");}} aria-label="Exit game"><ArrowLeft size={18}/><span>Exit</span></button><strong>{selectedGame}</strong><button type="button" onClick={()=>setShowInstructions(true)} aria-label="Game instructions"><CircleHelp size={19}/></button></div>}
+            {gameLaunched&&<div className="game-fullscreen-top"><button type="button" onClick={()=>{setGameLaunched(false);setCommitment(null);setResult(null);setSelectedChoice("");}} aria-label="Exit game"><ArrowLeft size={18}/><span>Exit</span></button><strong>{selectedGame}</strong><div className="game-fullscreen-tools"><span className="game-fullscreen-xp"><Trophy size={13}/>{totalXp.toLocaleString()} XP</span><button type="button" onClick={()=>setSoundEnabled(value=>!value)} aria-label={soundEnabled?"Mute game sounds":"Enable game sounds"}>{soundEnabled?<Volume2 size={18}/>:<VolumeX size={18}/>}</button><button type="button" onClick={()=>setShowInstructions(true)} aria-label="Game instructions"><CircleHelp size={19}/></button></div></div>}
             {!gameLaunched&&<button className="game-how-to" type="button" onClick={()=>setShowInstructions(true)}><CircleHelp size={14}/> How to play</button>}
             <div className="game-active-top"><span>{activeGame.category}</span><span><ShieldCheck size={13}/> COMMIT–REVEAL</span></div>
-            <h2>{selectedGame}</h2><p>{selectedGame==="Even or Odd"?"Pick whether the hidden number from 1 to 100 is EVEN or ODD.":activeGame.description}</p><GameArtwork game={selectedGame} rotation={wheelRotation}/>
+            <h2>{selectedGame}</h2><p>{selectedGame==="Even or Odd"?"Pick whether the hidden number from 1 to 100 is EVEN or ODD.":activeGame.description}</p><GameArtwork game={selectedGame} rotation={wheelRotation} animating={animating}/>
             {selectedGame==="Even or Odd"&&<div className="even-odd-stage" aria-live="polite"><span className="even-odd-stage-label">{result?"NUMBER REVEALED":commitment?"YOUR CALL IS LOCKED":"THE NUMBER IS HIDDEN"}</span><strong className={result?"is-revealed":""}>{result?revealedNumber||"—":"?"}</strong><small>{result?(revealedNumber%2===0?"EVEN NUMBER":"ODD NUMBER"):commitment?"Reveal is ready when you are":"Choose even or odd to make your call"}</small></div>}
             <details className="game-odds"><summary>Round odds & details</summary><strong>{activeGame.odds}</strong></details>
             <button className="game-open-instructions" type="button" onClick={()=>setShowInstructions(true)}>Play this game <ArrowUpRight size={15}/></button>

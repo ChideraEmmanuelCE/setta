@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleDot, CircleHelp, Clock3, Coins, Dices, Gift, Gamepad2, Grid3X3, Palette, RotateCw, ShieldCheck, Spade, Target, Trophy, Users, Volume2, VolumeX } from "lucide-react";
 import { playGameSound } from "@/lib/games/sound-effects";
-import { isLaunchGameEnabled } from "@/lib/games/fairness";
+import { isLaunchGameEnabled } from "@/lib/games/availability";
 import { readJsonResponse } from "@/lib/client/read-json-response";
 
 const gameOptions = [

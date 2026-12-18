@@ -11,7 +11,7 @@ type Context = { params: Promise<{ roundId: string }> };
 export async function GET(_request: Request, { params }: Context) {
   const { roundId } = await params;
   if (!z.string().uuid().safeParse(roundId).success) return NextResponse.json({ error: "Invalid round identifier." }, { status: 400 });
-  if (!db && demoModeEnabled) { const row=getDemoPlayById(roundId); if(!row)return NextResponse.json({error:"This round has no stored fairness proof."},{status:404}); const seedHashValid=hashServerSeed(row.fairness.serverSeed)===row.fairness.serverSeedHash; let resolved; try { resolved=resolveCommittedRound({game:row.game as LaunchGame,selection:row.selection??undefined,serverSeed:row.fairness.serverSeed,clientSeed:row.fairness.clientSeed,nonce:row.fairness.nonce}); } catch { return NextResponse.json({error:"Stored round data is invalid and cannot be verified."},{status:409}); } const outcomeValid=resolved.outcome===row.outcome&&resolved.points===row.points; return NextResponse.json({valid:seedHashValid&&outcomeValid,checks:{seedHashValid,outcomeValid},proof:{roundId:row.id,game:row.game,selection:row.selection,serverSeedHash:row.fairness.serverSeedHash,serverSeed:row.fairness.serverSeed,clientSeed:row.fairness.clientSeed,nonce:row.fairness.nonce,digest:resolved.digest,outcome:row.outcome,points:row.points},mode:"DEMO"},{headers:{"Cache-Control":"no-store"}}); }
+  if (!db && demoModeEnabled) { const row=getDemoPlayById(roundId); if(!row)return NextResponse.json({error:"This round has no stored fairness proof."},{status:404}); const seedHashValid=hashServerSeed(row.fairness.serverSeed)===row.fairness.serverSeedHash; let resolved: ReturnType<typeof resolveCommittedRound>; try { resolved=resolveCommittedRound({game:row.game as LaunchGame,selection:row.selection??undefined,serverSeed:row.fairness.serverSeed,clientSeed:row.fairness.clientSeed,nonce:row.fairness.nonce}); } catch { return NextResponse.json({error:"Stored round data is invalid and cannot be verified."},{status:409}); } const outcomeValid=resolved.outcome===row.outcome&&resolved.points===row.points; return NextResponse.json({valid:seedHashValid&&outcomeValid,checks:{seedHashValid,outcomeValid},proof:{roundId:row.id,game:row.game,selection:row.selection,serverSeedHash:row.fairness.serverSeedHash,serverSeed:row.fairness.serverSeed,clientSeed:row.fairness.clientSeed,nonce:row.fairness.nonce,digest:resolved.digest,outcome:row.outcome,points:row.points},mode:"DEMO"},{headers:{"Cache-Control":"no-store"}}); }
   if (!db) return NextResponse.json({error:"Database is not configured."},{status:503});
   const [row] = await db.select({
     id: gamePlays.id,
@@ -37,7 +37,7 @@ export async function GET(_request: Request, { params }: Context) {
   try { revealedServerSeed = decryptServerSeed(row.serverSeed); }
   catch { return NextResponse.json({ error: "This round seed could not be decrypted for verification." }, { status: 503 }); }
   const seedHashValid = hashServerSeed(revealedServerSeed) === row.serverSeedHash;
-  let resolved;
+  let resolved: ReturnType<typeof resolveCommittedRound>;
   try {
     resolved = resolveCommittedRound({
       game: row.game as LaunchGame,

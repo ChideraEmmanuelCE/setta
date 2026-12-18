@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3, Plus, RefreshCw, Swords, Users } from "lucide-react";
+import { phaseOneGames } from "@/lib/games/availability";
 
 type Battle = {
   id: string;
@@ -19,7 +20,7 @@ type Battle = {
   capacity: number;
 };
 
-const games = ["Even or Odd", "Spin the Bottle", "Lucky Spin", "Coin Flip", "High or Low", "Mystery Boxes", "Safe Tiles", "Target Dice", "Hot Seat Draw", "Color Drop"];
+const games = phaseOneGames;
 const formats = ["1 vs 1", "2 vs 2", "Open challenge"];
 const categories = ["Creator challenge", "Sports", "Gaming", "Music", "Lifestyle", "Trivia"];
 
@@ -84,7 +85,7 @@ export default function BattlesPage() {
         <section className="battle-create-panel">
           <div className="battle-panel-kicker"><Plus size={14}/> CREATE A CHALLENGE</div>
           <h2>Set up your battle</h2>
-          <p>Choose a launch game, select your format and set the round duration.</p>
+          <p>Choose one of the three live games, select your format and set the round duration.</p>
           {status === "authenticated" ? <form onSubmit={createBattle}>
             <label>Challenge title<input value={title} onChange={event => setTitle(event.target.value)} minLength={3} maxLength={72} required placeholder="e.g. Friday night showdown"/></label>
             <label>Category<select value={category} onChange={event => setCategory(event.target.value)}>{categories.map(item => <option key={item}>{item}</option>)}</select></label>

@@ -996,3 +996,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .game-choice-even.is-picked{border-color:#4d9b73!important;background:rgba(50,145,91,.16)!important;box-shadow:inset 0 0 0 1px rgba(77,155,115,.3)}
 .game-choice-odd.is-picked{border-color:#d1a24f!important;background:rgba(209,162,79,.14)!important;box-shadow:inset 0 0 0 1px rgba(209,162,79,.28)}
 @media(max-width:600px){.even-odd-selection-hint{font-size:10px}.game-choice-even,.game-choice-odd{min-height:76px!important}}
+
+/* Result states: distinguish a successful call from a completed miss or social prompt. */
+.game-result-earned{border-color:#3e9b70;background:linear-gradient(145deg,rgba(36,126,83,.17),rgba(22,54,43,.12))}
+.game-result-earned .game-result-head{color:#79d5a4}
+.game-result-earned .game-result-head span{color:#9be6b8}
+.game-result-no-xp{border-color:#66788d;background:linear-gradient(145deg,rgba(89,112,138,.13),rgba(25,38,54,.12))}
+.game-result-no-xp .game-result-head{color:#b8c8d8}
+.game-result-prompt{border-color:#a9874b;background:linear-gradient(145deg,rgba(169,135,75,.2),rgba(67,50,25,.14))}
+.game-result-prompt .game-result-head{color:#e8c47e}
+.game-result-prompt>p{font-size:clamp(14px,2.4vw,18px);font-weight:750;line-height:1.55}
+.game-result-head span{white-space:nowrap}

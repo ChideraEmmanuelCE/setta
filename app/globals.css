@@ -944,3 +944,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
  .game-fullscreen-top{top:calc(-1 * env(safe-area-inset-top));margin:calc(-1 * env(safe-area-inset-top)) -16px 4px}
  .game-active-fullscreen>.game-artwork{height:28dvh;min-height:150px}
 }
+
+
+.game-open-instructions{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:13px 0 0;border:0;border-radius:6px;background:var(--accent);color:#fff;font-size:11px;font-weight:850;cursor:pointer}
+.game-open-instructions:hover{filter:brightness(1.08)}
+.game-active:not(.game-active-fullscreen)>.game-active-top,
+.game-active:not(.game-active-fullscreen)>p,
+.game-active:not(.game-active-fullscreen)>.game-odds,
+.game-active:not(.game-active-fullscreen)>.game-how-to,
+.game-active:not(.game-active-fullscreen)>.game-play-button,
+.game-active:not(.game-active-fullscreen)>.fairness-commitment,
+.game-active:not(.game-active-fullscreen)>.game-result{display:none!important}
+.game-active:not(.game-active-fullscreen)>.game-artwork{height:155px;margin:12px 0 0}
+.game-active:not(.game-active-fullscreen)>.game-auth-note{margin-top:12px}
+@media(max-width:760px){.game-active:not(.game-active-fullscreen)>.game-artwork{height:140px}}

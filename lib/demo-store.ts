@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { getGameSelections, resolveCommittedRound } from "@/lib/games/fairness";
+import { isLaunchGameEnabled } from "@/lib/games/availability";
 
 export const demoModeEnabled = process.env.NODE_ENV !== "production" && process.env.SETTA_DEMO_MODE === "true" && !process.env.DATABASE_URL;
 
@@ -61,6 +62,7 @@ export function saveDemoProfile(id:string,input:Omit<DemoProfile,"userId"|"creat
 }
 export function listDemoProfiles() { return [...state.profiles.values()].filter(p=>p.isPublic); }
 export function createDemoBattle(input:{hostId:string;title:string;game:string;category:string;format:string;visibility:string;durationMinutes:number}) {
+  if(!isLaunchGameEnabled(input.game))return null;
   const user=getDemoUser(input.hostId);if(!user)return null;
   const id=randomUUID(),inviteCode=randomBytes(5).toString("hex").toUpperCase(),now=new Date();
   const battle:DemoBattle={id,inviteCode,...input,status:"OPEN",createdAt:now,startsAt:null,endsAt:null,
@@ -122,6 +124,7 @@ export function getDemoBattleRoom(code:string,userId:string) {
 }
 export function runDemoBattleAction(code:string,userId:string,action:{action:string;body?:string;game?:string;selection?:string;requestId?:string}) {
   const battle=getDemoBattle(code);if(!battle)return {error:"Battle room not found.",status:404 as const};
+  if(!isLaunchGameEnabled(battle.game)&&["START","PREPARE_ROUND","PLAY_ROUND"].includes(action.action))return {error:"This battle uses a game that is not available in the current Setta release.",status:403 as const};
   const participant=battle.participants.find(p=>p.userId===userId);if(!participant)return {error:"Only joined participants can use this room.",status:403 as const};
   const now=new Date();
   if(battle.status==="LIVE"&&battle.startsAt&&Date.now()>=battle.startsAt.getTime()+battle.durationMinutes*60_000){battle.status="COMPLETED";battle.endsAt=now;battle.activeRound=null;return {error:"This battle has reached its time limit.",status:409 as const};}

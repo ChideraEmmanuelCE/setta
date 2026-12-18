@@ -163,7 +163,7 @@ export default function LandingPage() {
           </section>
           <section className="section-block" id="games">
             <div className="section-heading"><div><div className="eyebrow">TEN GAMES TO PLAY</div><h2>Quick games</h2><p className="creator-section-intro">Ten distinct quick games. Results are saved to your Setta XP record.</p></div><Link className="section-link" href="/games">Open game room <ArrowRight size={15}/></Link></div>
-            <div className="game-grid">{games.map(g=><Link className="game-card" key={g.name} href={"/games?game="+encodeURIComponent(g.name)}><div className="game-art" aria-hidden="true"><GameGlyph name={g.name}/></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Open game <ArrowUpRight size={14} aria-hidden="true"/></span></div></Link>)}</div>
+            <div className="game-grid">{games.map(g=><Link className={"game-card game-card-"+g.name.toLowerCase().replaceAll(" ","-")} key={g.name} href={"/games?game="+encodeURIComponent(g.name)}><div className="game-art" aria-hidden="true"><GameGlyph name={g.name}/></div><div className="game-info"><b>{g.name}</b><small>{g.detail}</small><span>Open game <ArrowUpRight size={14} aria-hidden="true"/></span></div></Link>)}</div>
           </section>
 
           <section className="section-block battle-section">

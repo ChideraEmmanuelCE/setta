@@ -958,3 +958,5 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .game-active:not(.game-active-fullscreen)>.game-artwork{height:155px;margin:12px 0 0}
 .game-active:not(.game-active-fullscreen)>.game-auth-note{margin-top:12px}
 @media(max-width:760px){.game-active:not(.game-active-fullscreen)>.game-artwork{height:140px}}
+
+.game-active-fullscreen>.game-open-instructions{display:none!important}

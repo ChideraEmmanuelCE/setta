@@ -5,7 +5,8 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gameRoundCommitments } from "@/lib/db/schema";
-import { encryptServerSeed, isLaunchGameEnabled, launchGames } from "@/lib/games/fairness";
+import { encryptServerSeed, launchGames } from "@/lib/games/fairness";
+import { isLaunchGameEnabled } from "@/lib/games/availability";
 import { createDemoCommitment, demoModeEnabled } from "@/lib/demo-store";
 
 const commitSchema = z.object({

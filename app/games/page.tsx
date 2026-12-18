@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleDot, CircleHelp, Clock3, Coins, Dices, Gift, Gamepad2, Grid3X3, Palette, RotateCw, ShieldCheck, Spade, Target, Trophy, Users, Volume2, VolumeX } from "lucide-react";
 import { playGameSound } from "@/lib/games/sound-effects";
+import { isLaunchGameEnabled } from "@/lib/games/fairness";
 import { readJsonResponse } from "@/lib/client/read-json-response";
 
 const gameOptions = [
@@ -110,17 +111,17 @@ export default function GamesPage(){
     catch(reason){setError(reason instanceof Error?reason.message:"This round could not be resolved.");}
     finally{setLoading(false);setAnimating(false);}
   };
-  const changeGame=(game:GameName)=>{setSelectedGame(game);setSelectedChoice("");setCommitment(null);setResult(null);setError("");setGameLaunched(false);setShowInstructions(true);};
+  const changeGame=(game:GameName)=>{if(!isLaunchGameEnabled(game))return;setSelectedGame(game);setSelectedChoice("");setCommitment(null);setResult(null);setError("");setGameLaunched(false);setShowInstructions(true);};
 
   return <main className="games-shell">
     <header className="games-nav"><Link href="/" className="public-match-brand"><span>S</span> Setta</Link><div className="games-nav-tools"><span className="games-xp-balance"><Trophy size={13}/><b>{totalXp.toLocaleString()}</b><small>XP earned</small></span><Link href="/" className="games-back"><ArrowLeft size={14}/> Home</Link></div></header>
     <section className="games-main">
       {welcomeSpin&&<div className="welcome-spin-banner"><strong>Welcome to Setta.</strong><span>Your first prize spin is ready. Spin the wheel to reveal your welcome XP.</span></div>}
-      <div className="games-heading"><span>SETTA GAME ROOM · 10 GAMES AVAILABLE</span><h1>Pick your<br/><em>next game.</em></h1><p>Ten distinct game formats. Every result is generated server-side, committed before play and revealed for independent verification.</p></div>
+      <div className="games-heading"><span>SETTA GAME ROOM · 3 GAMES LIVE</span><h1>Pick your<br/><em>next game.</em></h1><p>Start with three games built for the first release. More formats will unlock after their gameplay and fairness checks are complete.</p></div>
       <div className="games-layout">
         <section className="game-play-panel">
           <div className="game-panel-kicker"><Gamepad2 size={14}/> CHOOSE YOUR GAME</div>
-          <div className={`game-tabs${gameLaunched?" game-tabs-hidden":""}`}>{gameOptions.map(item=><button key={item.name} className={selectedGame===item.name?"is-selected":""} onClick={()=>changeGame(item.name)}><span className="game-tab-icon"><GameTabIcon game={item.name}/></span><b>{item.name}</b><small>{item.category}</small></button>)}</div>
+          <div className={`game-tabs${gameLaunched?" game-tabs-hidden":""}`}>{gameOptions.map(item=>{const enabled=isLaunchGameEnabled(item.name);return <button key={item.name} type="button" className={`${selectedGame===item.name?"is-selected":""}${enabled?"":" game-tab-locked"}`} onClick={()=>changeGame(item.name)} disabled={!enabled} aria-disabled={!enabled}><span className="game-tab-icon"><GameTabIcon game={item.name}/></span><b>{item.name}</b><small>{enabled?item.category:"COMING SOON"}</small></button>})}</div>
           <div className={`game-active${gameLaunched?" game-active-fullscreen":""}`}>
             {gameLaunched&&<div className="game-fullscreen-top"><button type="button" onClick={()=>{setGameLaunched(false);setCommitment(null);setResult(null);setSelectedChoice("");}} aria-label="Exit game"><ArrowLeft size={18}/><span>Exit</span></button><strong>{selectedGame}</strong><div className="game-fullscreen-tools"><span className="game-fullscreen-xp"><Trophy size={13}/>{totalXp.toLocaleString()} XP</span><button type="button" onClick={()=>setSoundEnabled(value=>!value)} aria-label={soundEnabled?"Mute game sounds":"Enable game sounds"}>{soundEnabled?<Volume2 size={18}/>:<VolumeX size={18}/>}</button><button type="button" onClick={()=>setShowInstructions(true)} aria-label="Game instructions"><CircleHelp size={19}/></button></div></div>}
             {!gameLaunched&&<button className="game-how-to" type="button" onClick={()=>setShowInstructions(true)}><CircleHelp size={14}/> How to play</button>}

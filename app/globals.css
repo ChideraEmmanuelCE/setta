@@ -853,3 +853,50 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .game-choice-grid button{border-radius:7px;transition:border-color .18s,background .18s,transform .18s}
 .game-choice-grid button:active{transform:scale(.98)}
 @media(max-width:760px){.game-artwork{height:144px}.game-art-bottle svg{height:128px}.bottle-spin-hint{bottom:8px}}
+
+
+/* Phase 1: distinct game identities across discovery and the dedicated game room. */
+.game-card{overflow:hidden;min-width:0;transition:transform .18s,border-color .18s,box-shadow .18s}
+.game-card:hover{transform:translateY(-3px);border-color:var(--game-tone,#e32636);box-shadow:0 12px 26px #0003}
+.game-card .game-art{display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--game-tone) 35%,transparent),transparent 72%),var(--game-back,#202125);color:var(--game-tone,#e32636)}
+.game-card .game-art svg{width:27px;height:27px;filter:drop-shadow(0 4px 8px #0005)}
+.game-card-spin-the-bottle{--game-tone:#79d9a2;--game-back:#153c2d}
+.game-card-lucky-spin{--game-tone:#f3c36b;--game-back:#3c2b16}
+.game-card-coin-flip{--game-tone:#f2d18b;--game-back:#49351b}
+.game-card-even-or-odd{--game-tone:#85b8ff;--game-back:#1b2d49}
+.game-card-high-or-low{--game-tone:#ff8b9a;--game-back:#48212d}
+.game-card-mystery-boxes{--game-tone:#ffc36e;--game-back:#4b3016}
+.game-card-safe-tiles{--game-tone:#75d8b0;--game-back:#173e34}
+.game-card-target-dice{--game-tone:#8fc4ff;--game-back:#1c3552}
+.game-card-hot-seat-draw{--game-tone:#e5a8f0;--game-back:#3d2447}
+.game-card-color-drop{--game-tone:#c4a7ff;--game-back:#2d2449}
+.game-card .game-info b{letter-spacing:-.25px}
+.game-card .game-info>span{color:var(--game-tone,#e32636)}
+.game-tabs button{border-radius:5px;transition:background .18s,border-color .18s,transform .18s}
+.game-tabs button:hover{border-color:var(--game-tone,var(--accent));transform:translateY(-1px)}
+.game-tabs button .game-tab-icon{display:grid;place-items:center;width:31px;height:31px;border:1px solid var(--line);border-radius:50%;background:var(--surface2);color:var(--game-tone,var(--accent))}
+.game-tabs button.is-selected .game-tab-icon{border-color:var(--game-tone,var(--accent));background:color-mix(in srgb,var(--game-tone,var(--accent)) 16%,var(--surface))}
+.game-tabs button:nth-child(1){--game-tone:#85b8ff}
+.game-tabs button:nth-child(2){--game-tone:#79d9a2}
+.game-tabs button:nth-child(3){--game-tone:#f3c36b}
+.game-tabs button:nth-child(4){--game-tone:#f2d18b}
+.game-tabs button:nth-child(5){--game-tone:#ff8b9a}
+.game-tabs button:nth-child(6){--game-tone:#ffc36e}
+.game-tabs button:nth-child(7){--game-tone:#75d8b0}
+.game-tabs button:nth-child(8){--game-tone:#8fc4ff}
+.game-tabs button:nth-child(9){--game-tone:#e5a8f0}
+.game-tabs button:nth-child(10){--game-tone:#c4a7ff}
+.game-choice-grid button{min-width:0}
+.game-choice-grid button:focus-visible{outline-offset:3px}
+.game-result{border-radius:7px}
+.game-result-head{align-items:center}
+.fairness-reveal{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:5px;background:var(--surface)}
+.fairness-reveal summary{cursor:pointer;color:var(--soft);font-size:10px;font-weight:800}
+.fairness-reveal dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:7px;margin:10px 0 0;font-size:9px}
+.fairness-reveal dt{color:var(--muted)}
+.fairness-reveal dd{min-width:0;margin:0;overflow-wrap:anywhere;color:var(--soft);font-family:ui-monospace,monospace}
+.game-play-button{transition:filter .18s,transform .18s}
+.game-play-button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.game-play-button:disabled{cursor:not-allowed;opacity:.58}
+.game-error{padding:10px 12px;border:1px solid #c94a5655;border-radius:5px;background:#c94a5610}
+@media(max-width:760px){.game-card .game-art svg{width:25px;height:25px}.game-card .game-info small{line-height:1.45}.game-tabs button{flex-basis:126px}}

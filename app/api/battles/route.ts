@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { battleParticipants, battles, profiles } from "@/lib/db/schema";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { launchGames } from "@/lib/games/fairness";
+import { isLaunchGameEnabled } from "@/lib/games/availability";
 import { createDemoBattle, demoModeEnabled, getDemoProfile, listDemoBattles } from "@/lib/demo-store";
 
 const createBattleSchema = z.object({
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
 
   const parsed = createBattleSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid battle details.", issues: parsed.error.flatten() }, { status: 400 });
+  if (!isLaunchGameEnabled(parsed.data.game)) return NextResponse.json({ error: "Battles can only use games available in the current Setta release." }, { status: 403 });
   if (!db && demoModeEnabled) { const battle=createDemoBattle({hostId:session.user.id,...parsed.data}); return battle?NextResponse.json({battle,mode:"DEMO"},{status:201}):NextResponse.json({error:"Demo account not found."},{status:404}); }
   if (!db) return NextResponse.json({error:"Database is not configured."},{status:503});
 

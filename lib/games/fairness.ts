@@ -9,13 +9,21 @@ export type LaunchGame = typeof launchGames[number];
 export type GameSelection = "EVEN" | "ODD" | "HEADS" | "TAILS" | "HIGH" | "LOW" | "BOX_1" | "BOX_2" | "BOX_3" | "BOX_4" | "BOX_5" | "TILE_1" | "TILE_2" | "TILE_3" | "TILE_4" | "TILE_5" | "TILE_6" | "TILE_7" | "TILE_8" | "TILE_9" | "DICE_2" | "DICE_3" | "DICE_4" | "DICE_5" | "DICE_6" | "DICE_7" | "DICE_8" | "DICE_9" | "DICE_10" | "DICE_11" | "DICE_12" | "SEAT_1" | "SEAT_2" | "SEAT_3" | "SEAT_4" | "SEAT_5" | "SEAT_6" | "SEAT_7" | "SEAT_8" | "RED" | "BLUE" | "YELLOW" | "GREEN";
 
 const bottleSeats = ["Seat 1", "Seat 2", "Seat 3", "Seat 4", "Seat 5", "Seat 6", "Seat 7", "Seat 8"] as const;
-const wheel = [
-  { label: "No points this time", points: 0 },
-  { label: "5 experience points", points: 5 },
-  { label: "10 experience points", points: 10 },
-  { label: "15 experience points", points: 15 },
-  { label: "25 experience points", points: 25 },
-];
+// Ten weighted slices. The 94.25% theoretical return is a design target only;
+// this release awards demo XP and has no stake, cash value, or monetary payout.
+const luckySlices = [
+  { label: "0x", weight: 27, points: 0 },
+  { label: "0.5x", weight: 20, points: 5 },
+  { label: "0.75x", weight: 15, points: 8 },
+  { label: "1x", weight: 8, points: 10 },
+  { label: "1.2x", weight: 10, points: 12 },
+  { label: "1.5x", weight: 8, points: 15 },
+  { label: "2x", weight: 6, points: 20 },
+  { label: "3x", weight: 3, points: 30 },
+  { label: "5x", weight: 2, points: 50 },
+  { label: "10x", weight: 1, points: 100 },
+] as const;
+const luckyWeightTotal = luckySlices.reduce((sum, slice) => sum + slice.weight, 0);
 const colors = ["RED", "BLUE", "YELLOW", "GREEN"] as const;
 const hotSeatPrompts = [
   "Tell the room about a moment that made you proud.",
@@ -85,8 +93,9 @@ export function resolveCommittedRound(input: {
     return {digest,selection,outcome:`The number was ${number} (${actual}). ${correct?"Correct call — 10 experience points.":"Not this round — try again."}`,points:correct?10:0};
   }
   if(input.game==="Lucky Spin"){
-    const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,wheel.length);
-    const prize=wheel[index];return {digest,selection:null,outcome:`The wheel landed on: ${prize.label}.`,points:prize.points};
+    const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,luckyWeightTotal);
+    let cursor=0;const prize=luckySlices.find(slice=>{cursor+=slice.weight;return index<cursor;})??luckySlices[0];
+    return {digest,selection:null,outcome:`The wheel landed on ${prize.label}. Demo reward: ${prize.points} XP.`,points:prize.points};
   }
   if(input.game==="Spin the Bottle"){
     const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,bottleSeats.length);

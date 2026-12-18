@@ -79,19 +79,32 @@ export async function POST(request: Request) {
         clientSeed: gameRoundCommitments.clientSeed,
         nonce: gameRoundCommitments.nonce,
       }).from(gameRoundCommitments).where(eq(gameRoundCommitments.id, existing.commitmentId)).limit(1) : [];
-      const revealedServerSeed = commitment ? decryptServerSeed(commitment.serverSeed) : null;
-      return {
-        play: existing,
-        fairness: commitment && revealedServerSeed ? {
-          ...commitment,
-          serverSeed: revealedServerSeed,
-          digest: resolveCommittedRound({
+      let revealedServerSeed: string | null = null;
+      let replayDigest: string | null = null;
+      if (commitment) {
+        try {
+          revealedServerSeed = decryptServerSeed(commitment.serverSeed);
+        } catch {
+          return { error: "This round's fairness seed cannot be decrypted. Please contact support.", status: 503 as const };
+        }
+        try {
+          replayDigest = resolveCommittedRound({
             game: existing.game as LaunchGame,
             selection: existing.selection ?? undefined,
             serverSeed: revealedServerSeed,
             clientSeed: commitment.clientSeed,
             nonce: commitment.nonce,
-          }).digest,
+          }).digest;
+        } catch {
+          return { error: "Stored round data is invalid and cannot be replayed safely.", status: 409 as const };
+        }
+      }
+      return {
+        play: existing,
+        fairness: commitment && revealedServerSeed ? {
+          ...commitment,
+          serverSeed: revealedServerSeed,
+          digest: replayDigest,
         } : null,
         replayed: true,
       };
@@ -112,7 +125,12 @@ export async function POST(request: Request) {
     if (commitment.consumedAt) return { error: "This round commitment has already been used. Prepare a new round.", status: 409 as const };
     if (commitment.expiresAt <= new Date()) return { error: "This round commitment expired. Prepare a new round.", status: 410 as const };
 
-    const revealedServerSeed = decryptServerSeed(commitment.serverSeed);
+    let revealedServerSeed: string;
+    try {
+      revealedServerSeed = decryptServerSeed(commitment.serverSeed);
+    } catch {
+      return { error: "This round's fairness seed cannot be decrypted. Please contact support.", status: 503 as const };
+    }
     let resolved;
     try {
       resolved = resolveCommittedRound({

@@ -7,16 +7,7 @@ export const launchGames = [
 export type LaunchGame = typeof launchGames[number];
 export type GameSelection = "EVEN" | "ODD" | "HEADS" | "TAILS" | "HIGH" | "LOW" | "BOX_1" | "BOX_2" | "BOX_3" | "BOX_4" | "BOX_5" | "TILE_1" | "TILE_2" | "TILE_3" | "TILE_4" | "TILE_5" | "TILE_6" | "TILE_7" | "TILE_8" | "TILE_9" | "DICE_2" | "DICE_3" | "DICE_4" | "DICE_5" | "DICE_6" | "DICE_7" | "DICE_8" | "DICE_9" | "DICE_10" | "DICE_11" | "DICE_12" | "SEAT_1" | "SEAT_2" | "SEAT_3" | "SEAT_4" | "SEAT_5" | "SEAT_6" | "SEAT_7" | "SEAT_8" | "RED" | "BLUE" | "YELLOW" | "GREEN";
 
-const socialPrompts = [
-  "Give someone in the room a genuine compliment.",
-  "Name a song that matches your mood right now.",
-  "Tell the group about a small win from this week.",
-  "Describe your dream weekend in ten seconds.",
-  "Share one skill you wish you could master instantly.",
-  "Give your best sports commentator introduction.",
-  "Name a film you think everyone should watch.",
-  "Tell a short story about an unexpected good moment.",
-];
+const bottleSeats = ["Seat 1", "Seat 2", "Seat 3", "Seat 4", "Seat 5", "Seat 6", "Seat 7", "Seat 8"] as const;
 const wheel = [
   { label: "No points this time", points: 0 },
   { label: "5 experience points", points: 5 },
@@ -97,8 +88,9 @@ export function resolveCommittedRound(input: {
     const prize=wheel[index];return {digest,selection:null,outcome:`The wheel landed on: ${prize.label}.`,points:prize.points};
   }
   if(input.game==="Spin the Bottle"){
-    const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,socialPrompts.length);
-    return {digest,selection:null,outcome:socialPrompts[index],points:0};
+    const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,bottleSeats.length);
+    const seat=bottleSeats[index];
+    return {digest,selection:null,outcome:`The bottle stopped at ${seat}. The selected seat is ${index+1} of ${bottleSeats.length}.`,points:0};
   }
   if(input.game==="Coin Flip"){
     const {index,digest}=fairIndex(input.serverSeed,input.clientSeed,input.nonce,input.game,2);

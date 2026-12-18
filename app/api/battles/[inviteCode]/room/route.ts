@@ -379,7 +379,15 @@ export async function POST(request: Request, { params }: Context) {
         const clientSeed = `${battle.id}:${round.roundNumber}`;
         const nonce = round.roundNumber;
         const submissions = await tx.select({ userId: battleRoundSubmissions.userId, selection: battleRoundSubmissions.selection })
-          .from(battleRoundSubmissions).where(eq(battleRoundSubmissions.roundId, round.id));
+          .from(battleRoundSubmissions)
+          .innerJoin(battleParticipants, and(
+            eq(battleParticipants.battleId, battle.id),
+            eq(battleParticipants.userId, battleRoundSubmissions.userId),
+          ))
+          .where(eq(battleRoundSubmissions.roundId, round.id));
+        if (submissions.length !== total.value) {
+          return { error: "The round submissions do not match the current participant list. This round cannot be settled.", status: 409 as const };
+        }
         const firstResolution = resolveCommittedRound({
           game: action.game,
           selection: getGameSelections(action.game).includes(submissions[0]?.selection ?? "") ? submissions[0]?.selection ?? undefined : undefined,
@@ -427,7 +435,13 @@ export async function POST(request: Request, { params }: Context) {
         }
         const resolvedAt = new Date();
         const revealedResult = `${sharedOutcome} |P1|${commitmentHash}|${serverSeed}|${nonce}|${submissions[0]?.selection ?? "PROMPT"}`;
-        await tx.update(battleRoundSessions).set({ resultNumber, resultText: revealedResult, status: "RESOLVED", resolvedAt }).where(eq(battleRoundSessions.id, round.id));
+        const [settledRound] = await tx.update(battleRoundSessions)
+          .set({ resultNumber, resultText: revealedResult, status: "RESOLVED", resolvedAt })
+          .where(and(eq(battleRoundSessions.id, round.id), eq(battleRoundSessions.status, "OPEN")))
+          .returning({ id: battleRoundSessions.id });
+        if (!settledRound) {
+          return { error: "This round has already been settled. Refresh the battle room for its result.", status: 409 as const };
+        }
         for (const submission of submissions) {
           const playerResolution = resolveCommittedRound({
             game: action.game,

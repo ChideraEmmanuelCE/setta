@@ -110,6 +110,7 @@ export default function GamesPage(){
             <div className="game-active-top"><span>{activeGame.category}</span><span><ShieldCheck size={13}/> COMMIT–REVEAL</span></div>
             <h2>{selectedGame}</h2><p>{activeGame.description}</p><GameArtwork game={selectedGame} rotation={wheelRotation}/>
             <details className="game-odds"><summary>Round odds & details</summary><strong>{activeGame.odds}</strong></details>
+            <button className="game-open-instructions" type="button" onClick={()=>setShowInstructions(true)}>Play this game <ArrowUpRight size={15}/></button>
             {status==="authenticated"?<>
               {!commitment&&!result&&<button className="game-play-button" onClick={()=>void prepareRound()} disabled={loading}>{loading?"Preparing secure round…":"Prepare round"} <ShieldCheck size={16}/></button>}
               {commitment&&<div className="fairness-commitment"><span>SERVER SEED HASH · COMMITTED BEFORE PLAY</span><code>{commitment.serverSeedHash}</code><p>Commitment published. Make your choice now; the server will reveal the seed after resolving this round.</p>

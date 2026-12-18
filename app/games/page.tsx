@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, CircleDot, CircleHelp, Clock3, Coins, Dices, Gift, Gamepad2, Grid3X3, Palette, RotateCw, ShieldCheck, Spade, Target, Trophy, Users } from "lucide-react";
@@ -143,7 +143,7 @@ export default function GamesPage(){
         </aside>
       </div>
     </section>
-    {showInstructions&&<div className="game-instructions-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setShowInstructions(false);}}><section className="game-instructions-modal" role="dialog" aria-modal="true" aria-labelledby="game-instructions-title"><div className="game-instructions-head"><span>READY TO PLAY</span><button type="button" onClick={()=>setShowInstructions(false)} aria-label="Close instructions">×</button></div><GameArtwork game={selectedGame} rotation={wheelRotation}/><h2 id="game-instructions-title">How to play {selectedGame}</h2><p>{instructionCopy[selectedGame].intro}</p><div className="game-instruction-steps">{instructionCopy[selectedGame].steps.map((step,index)=><React.Fragment key={step}><span>{index+1}</span><p>{step}</p></React.Fragment>)}</div><p className="game-instruction-tip">{instructionCopy[selectedGame].tip}</p><div className="game-instructions-meta"><span>ROUND INFO</span><b>{activeGame.odds}</b></div><button className="game-play-button" type="button" onClick={()=>{setShowInstructions(false);setGameLaunched(true);setSelectedChoice("");setCommitment(null);setResult(null);setError("");}}>Start game <ArrowUpRight size={16}/></button></section></div>}
+    {showInstructions&&<div className="game-instructions-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setShowInstructions(false);}}><section className="game-instructions-modal" role="dialog" aria-modal="true" aria-labelledby="game-instructions-title"><div className="game-instructions-head"><span>READY TO PLAY</span><button type="button" onClick={()=>setShowInstructions(false)} aria-label="Close instructions">×</button></div><GameArtwork game={selectedGame} rotation={wheelRotation}/><h2 id="game-instructions-title">How to play {selectedGame}</h2><p>{instructionCopy[selectedGame].intro}</p><div className="game-instruction-steps">{instructionCopy[selectedGame].steps.map((step,index)=><Fragment key={step}><span>{index+1}</span><p>{step}</p></Fragment>)}</div><p className="game-instruction-tip">{instructionCopy[selectedGame].tip}</p><div className="game-instructions-meta"><span>ROUND INFO</span><b>{activeGame.odds}</b></div><button className="game-play-button" type="button" onClick={()=>{setShowInstructions(false);setGameLaunched(true);setSelectedChoice("");setCommitment(null);setResult(null);setError("");}}>Start game <ArrowUpRight size={16}/></button></section></div>}
     <footer className="games-footer"><Link href="/"><ArrowLeft size={13}/> Back to Setta</Link><span>PLAY THE MOMENT. PLAY RESPONSIBLY.</span></footer>
   </main>;
 }

@@ -839,6 +839,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .game-artwork-target-dice .game-art-dice{color:#fff}
 .game-artwork-hot-seat-draw .game-art-seats span:nth-child(6){background:#f2d7ff;color:#79368c;border-color:#c18bd1}
 .game-artwork-spin-the-bottle:after{background:radial-gradient(circle at 50% 45%,#ffffff14,transparent 55%)}
+
+/* Spin the Bottle: fixed eight-seat ring around a centered bottle. */
+.game-art-bottle-stage{position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%,330px);aspect-ratio:1;border-radius:50%;margin-inline:auto;background:radial-gradient(circle,rgba(31,125,82,.16),rgba(9,25,20,.04) 62%,transparent 70%)}
+.bottle-seat-ring{position:absolute;inset:7%;border:1px solid rgba(132,190,155,.22);border-radius:50%;pointer-events:none}
+.bottle-seat-ring span{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:30px;height:30px;margin:-15px;border:1px solid rgba(150,190,164,.35);border-radius:50%;background:#14251d;color:#d9e9dd;font-size:11px;font-weight:800;transform:rotate(calc(var(--seat-index)*45deg)) translateY(-138px) rotate(calc(var(--seat-index)*-45deg))}
+.bottle-seat-ring span:nth-child(1){--seat-index:0}.bottle-seat-ring span:nth-child(2){--seat-index:1}.bottle-seat-ring span:nth-child(3){--seat-index:2}.bottle-seat-ring span:nth-child(4){--seat-index:3}.bottle-seat-ring span:nth-child(5){--seat-index:4}.bottle-seat-ring span:nth-child(6){--seat-index:5}.bottle-seat-ring span:nth-child(7){--seat-index:6}.bottle-seat-ring span:nth-child(8){--seat-index:7}
+.bottle-seat-ring span.is-target-seat{border-color:#a8e0b9;background:#26754c;color:#fff;box-shadow:0 0 0 5px rgba(90,180,125,.14),0 0 24px rgba(90,180,125,.35)}
+.game-art-bottle-stage .game-art-bottle{position:relative;z-index:2;transform-origin:50% 50%;}
+@media(max-width:600px){.game-art-bottle-stage{width:min(100%,290px)}.bottle-seat-ring span{transform:rotate(calc(var(--seat-index)*45deg)) translateY(-118px) rotate(calc(var(--seat-index)*-45deg))}}
 .game-art-bottle-stage{position:relative;display:grid;place-items:center;width:100%;height:100%;isolation:isolate}
 .bottle-stage-glow{position:absolute;width:130px;height:24px;bottom:15px;border-radius:50%;background:#8ee0ad55;filter:blur(13px)}
 .game-art-bottle{position:relative;z-index:1;display:grid;place-items:center;width:74px;height:112px;border:0;border-radius:0;background:transparent;box-shadow:none;transform-origin:50% 50%;transition:transform 1.8s cubic-bezier(.12,.72,.12,1);filter:drop-shadow(0 14px 12px #0008)}

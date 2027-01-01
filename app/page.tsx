@@ -145,7 +145,7 @@ export default function SettaSportsDemo() {
   const openDedicated=(kind:"game"|"sport"|"tournament"|"category",title:string,subtitle:string)=>{setDedicated({kind,title,subtitle});setDetail(null);setMobileNav(false);setSlipOpen(false);};
   const heading=view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":view==="My bets"?"My bets":view==="Results"?"Results":view==="Promotions"?"Promotions":view==="Account"?"Demo account":view==="How to play"?"How to play":"Sports overview";
 
-  return <main className="setta-sports">
+  return <main className={"setta-sports"+(dedicated?" ss-has-dedicated":"")}>
     <div className="ss-mobile-promo"><span>SETTA REWARDS</span><b>Explore the demo arena and discover new games</b><button onClick={()=>openView("Promotions")}>Explore</button></div>
     <div className="ss-mobile-brandbar">
       <Link href="/" className="ss-mobile-brand"><span className="ss-brand-symbol">S</span>setta<span>.</span></Link>

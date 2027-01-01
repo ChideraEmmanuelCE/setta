@@ -64,7 +64,11 @@ async function fetchFixtures(key: string, params: string) {
 
   const payload = await response.json();
   if (payload.errors && Object.keys(payload.errors).length > 0) {
-    throw new Error("The sports data provider rejected the request. Check the API plan and key.");
+    const details = Object.entries(payload.errors as Record<string, unknown>)
+      .map(([field, value]) => `${field}: ${String(value)}`)
+      .join("; ");
+    const safeDetails = details.split(key).join("[redacted]");
+    throw new Error(`API-Sports rejected the request: ${safeDetails || "No error details supplied"}`);
   }
 
   return (Array.isArray(payload.response) ? payload.response : []) as ProviderFixture[];

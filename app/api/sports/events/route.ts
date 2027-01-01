@@ -21,7 +21,7 @@ const LIVE_STATUSES = new Set(["1H", "HT", "2H", "ET", "P", "LIVE", "INT"]);
 const FINISHED_STATUSES = new Set(["FT", "AET", "PEN", "CANC", "ABD", "AWD", "WO"]);
 
 function shortCode(name: string, code: string | null) {
-  return (code || name.split(/\\s+/).map((part) => part[0]).join("")).slice(0, 3).toUpperCase();
+  return (code || name.split(/\s+/).map((part) => part[0]).join("")).slice(0, 3).toUpperCase();
 }
 
 function mapFixture(item: ProviderFixture) {

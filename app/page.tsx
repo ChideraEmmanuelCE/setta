@@ -80,7 +80,7 @@ export default function SettaSportsDemo() {
   const detailMarketOptions = useMemo<Market[]>(()=>{
     if(!detail)return [];
     if(detailTab==="Goals")return [{id:"goals-15",name:"Over 1.5 goals",odds:1.28},{id:"goals-25",name:"Over 2.5 goals",odds:1.82},{id:"goals-under",name:"Under 2.5 goals",odds:1.94}];
-    if(detailTab==="Half time")return [{id:"half-home",name:detail.home half-time lead,odds:2.2},{id:"half-draw",name:"Half-time draw",odds:2.05},{id:"half-away",name:detail.away+" half-time lead",odds:3.4}];
+    if(detailTab==="Half time")return [{id:"half-home",name:detail.home+" half-time lead",odds:2.2},{id:"half-draw",name:"Half-time draw",odds:2.05},{id:"half-away",name:detail.away+" half-time lead",odds:3.4}];
     if(detailTab==="Player markets")return [{id:"player-shot",name:"Anytime scorer",odds:2.1},{id:"player-assist",name:"Player assist",odds:3.25},{id:"player-card",name:"Player booked",odds:2.65}];
     if(detailTab==="Match result")return detail.markets;
     return detail.markets;

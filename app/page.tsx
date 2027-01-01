@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowRight, BarChart3, Bell, CalendarDays, Check,
   ChevronDown, ChevronLeft, ChevronRight, Clock3, Crown, Filter, Gift, Home,
@@ -31,7 +31,7 @@ const sports = ["All sports","Football","Basketball","Tennis","Virtual"];
 const nav = [
   {label:"Overview",icon:Home},{label:"Live",icon:Activity},{label:"Upcoming",icon:CalendarDays},
   {label:"Virtual games",icon:Zap},{label:"My bets",icon:Ticket},{label:"Results",icon:Trophy},
-  {label:"Promotions",icon:Gift}
+  {label:"Promotions",icon:Gift},{label:"Account",icon:ShieldCheck},{label:"How to play",icon:Info}
 ];
 const fmt = (n:number) => n.toLocaleString("en-NG",{maximumFractionDigits:2});
 const initials = (s:string) => s.split(" ").map(x=>x[0]).join("").slice(0,3).toUpperCase();
@@ -75,7 +75,7 @@ export default function SettaSportsDemo() {
     setBalance(v=>v-stakeAmount);setSelected([]);setSlipOpen(false);setView("My bets");notify("Demo bet recorded. No money was used.");
   };
   const openView=(v:string)=>{setView(v);if(v==="Virtual games")setSport("All sports");setDetail(null);setMobileNav(false);setSlipOpen(false);};
-  const heading=view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":view==="My bets"?"My bets":view==="Results"?"Results":view==="Promotions"?"Promotions":"Sports overview";
+  const heading=view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":view==="My bets"?"My bets":view==="Results"?"Results":view==="Promotions"?"Promotions":view==="Account"?"Demo account":view==="How to play"?"How to play":"Sports overview";
 
   return <main className="setta-sports">
     <aside className={"ss-sidebar "+(mobileNav?"ss-sidebar-open":"")}>
@@ -87,7 +87,7 @@ export default function SettaSportsDemo() {
       <nav className="ss-nav ss-sports-nav">{sports.slice(1).map((s,i)=><button key={s} className={sport===s?"active":""} onClick={()=>{setSport(s);openView(s==="Virtual"?"Virtual games":"Overview");}}><span className={"ss-sport-glyph glyph-"+i}>{["F","B","T","V"][i]}</span><span>{s}</span></button>)}</nav>
       <div className="ss-sidebar-foot">
         <div className="ss-safe"><ShieldCheck size={17}/><div><b>Demo environment</b><p>Credits have no cash value.</p></div></div>
-        <button className="ss-account" onClick={()=>notify("Account settings are part of the next interface pass.")}><span className="ss-avatar">DP</span><span><b>Demo player</b><small>Free play account</small></span><ChevronDown size={15}/></button>
+        <button className="ss-account" onClick={()=>openView("Account")}><span className="ss-avatar">DP</span><span><b>Demo player</b><small>Free play account</small></span><ChevronDown size={15}/></button>
       </div>
     </aside>
     {mobileNav&&<button className="ss-scrim" aria-label="Close navigation" onClick={()=>setMobileNav(false)}/>}
@@ -112,9 +112,9 @@ export default function SettaSportsDemo() {
           <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>{detailTab}</b><small>Illustrative demo prices</small></div><SlidersHorizontal size={17}/></div><div className="ss-detail-odds">{detail.markets.map(m=><button key={m.id} className={selected.some(p=>p.eventId===detail.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(detail,m)}><span>{m.name}</span><b>{m.odds.toFixed(2)}</b></button>)}</div></div>
           <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>More markets</b><small>Market catalogue preview</small></div></div><div className="ss-coming-grid">{["Double chance","Both teams to score","Total goals","Asian handicap"].map(m=><button key={m} onClick={()=>notify("This market will be supplied by the licensed sportsbook API.")}>{m}<ArrowRight size={14}/></button>)}</div></div>
         </section> : view==="My bets" ? <section className="ss-page">
-          <div className="ss-page-heading"><div><span className="ss-eyebrow">YOUR ACTIVITY</span><h1>My bets</h1><p>Review your demo selections and their simulated status.</p></div><span className="ss-count-pill">{history.length} BETS</span></div>
+          <div className="ss-page-heading"><div><span className="ss-eyebrow">YOUR ACTIVITY</span><h1>My bets</h1><p>Review your demo selections and their simulated status.</p></div><span className="ss-demo-status"><i/> {history.length} DEMO BETS</span></div>
           <div className="ss-history-tabs"><button className="active">All bets</button><button onClick={()=>setHistory(h=>h.filter(x=>x.status.startsWith("Open")))}>Open</button><button onClick={()=>notify("Settled demo results will appear after the simulation engine is added.")}>Settled</button></div>
-          {history.length===0?<div className="ss-empty"><div><Ticket size={23}/></div><b>No bets placed yet</b><p>Your demo bet history will appear here when you make a selection.</p><button onClick={()=>openView("Overview")}>Explore sports <ArrowRight size={15}/></button></div>:history.map(b=><article className="ss-bet-card" key={b.id}><div className="ss-bet-top"><span>BET #{String(b.id).slice(-7)}</span><i>{b.status}</i></div>{b.picks.map(p=><div className="ss-bet-pick" key={p.eventId}><div><b>{p.market}</b><small>{p.event}</small></div><strong>{p.odds.toFixed(2)}</strong></div>)}<div className="ss-bet-foot"><span>Stake <b>{fmt(b.stake)} SC</b></span><span>Potential return <b>{fmt(b.return)} SC</b></span><time>{b.date}</time></div></article>)}
+          {history.length===0?<div className="ss-empty"><div><Ticket size={23}/></div><b>No bets placed yet</b><p>{history.length===0?"Your demo bet history will appear here when you make a selection.":"There are no "+historyFilter.toLowerCase()+" bets in this view."}</p><button onClick={()=>openView("Overview")}>Explore sports <ArrowRight size={15}/></button></div>:visibleHistory.map(b=><article className="ss-bet-card" key={b.id}><div className="ss-bet-top"><span>BET #{String(b.id).slice(-7)}</span><i>{b.status}</i></div>{b.picks.map(p=><div className="ss-bet-pick" key={p.eventId}><div><b>{p.market}</b><small>{p.event}</small></div><strong>{p.odds.toFixed(2)}</strong></div>)}<div className="ss-bet-foot"><span>Stake <b>{fmt(b.stake)} SC</b></span><span>Potential return <b>{fmt(b.return)} SC</b></span><time>{b.date}</time></div></article>)}
         </section> : view==="Promotions" ? <section className="ss-page">
           <div className="ss-page-heading"><div><span className="ss-eyebrow">SETTA EXTRAS</span><h1>Promotions</h1><p>Explore the reward areas prepared for future provider integration.</p></div></div>
           <div className="ss-promo-grid"><article className="ss-promo-card promo-dark"><span>01 / WELCOME</span><Gift size={25}/><h2>Welcome to Setta</h2><p>Start exploring the sportsbook simulator with your demo balance.</p><button onClick={()=>openView("Overview")}>Explore sports <ArrowRight size={15}/></button></article><article className="ss-promo-card"><span>02 / CHALLENGES</span><Trophy size={25}/><h2>Prediction challenges</h2><p>Challenge formats and leaderboard rewards will be configured in a later stage.</p><button onClick={()=>notify("Challenge rewards are not active in this build.")}>View details <ArrowRight size={15}/></button></article><article className="ss-promo-card"><span>03 / REWARDS</span><Crown size={25}/><h2>Player rewards</h2><p>A dedicated space for future loyalty and activity rewards.</p><button onClick={()=>notify("Rewards are not active in this build.")}>Learn more <ArrowRight size={15}/></button></article></div>
@@ -133,11 +133,12 @@ export default function SettaSportsDemo() {
         </section>}
       </div>
     </section>
-    <aside className={"ss-slip "+(slipOpen?"ss-slip-open":"")}><div className="ss-slip-head"><div><span>YOUR SELECTIONS</span><h2>Bet slip <i>{selected.length}</i></h2></div><button className="ss-slip-close" onClick={()=>setSlipOpen(false)} aria-label="Close bet slip"><X size={18}/></button><button className="ss-clear" onClick={()=>setSelected([])} disabled={!selected.length}>Clear</button></div><div className="ss-slip-type"><button className="active">Multiple / Single</button><button onClick={()=>notify("System bet types will be added in the next interaction pass.")}>System</button></div>
+    <aside className={"ss-slip "+(slipOpen?"ss-slip-open":"")}><div className="ss-slip-head"><div><span>YOUR SELECTIONS</span><h2>Bet slip <i>{selected.length}</i></h2></div><button className="ss-slip-close" onClick={()=>setSlipOpen(false)} aria-label="Close bet slip"><X size={18}/></button><button className="ss-clear" onClick={()=>setSelected([])} disabled={!selected.length}>Clear</button></div><div className="ss-slip-type"><button className={betType==="multiple"?"active":""} onClick={()=>setBetType("multiple")}>Multiple</button><button className={betType==="single"?"active":""} onClick={()=>setBetType("single")}>Singles</button></div>
       {selected.length===0?<div className="ss-slip-empty"><div><Ticket size={22}/></div><b>Your slip is empty</b><p>Select an outcome from any event to add it here.</p></div>:<div className="ss-slip-items">{selected.map(p=><article key={p.eventId}><button onClick={()=>setSelected(v=>v.filter(x=>x.eventId!==p.eventId))} aria-label="Remove selection"><X size={13}/></button><div><b>{p.market}</b><small>{p.event}</small></div><strong>{p.odds.toFixed(2)}</strong></article>)}</div>}
-      <div className="ss-slip-calc"><label>STAKE <span>Available {fmt(balance)} SC</span></label><div className="ss-stake"><input type="number" min="1" value={stake} onChange={e=>setStake(e.target.value)}/><b>SC</b></div><div className="ss-stake-presets">{[500,1000,2500,5000].map(n=><button key={n} onClick={()=>setStake(String(n))}>{fmt(n)}</button>)}</div><div className="ss-calc-row"><span>Total odds</span><b>{totalOdds.toFixed(2)}</b></div><div className="ss-calc-row"><span>Potential return</span><b className="ss-return">{fmt(potential)} SC</b></div><button className="ss-place" disabled={!selected.length||stakeAmount<=0||stakeAmount>balance} onClick={placeBet}>Place demo bet <ArrowRight size={16}/></button><p>Virtual credits only. No real wager is placed.</p></div>
+      <div className="ss-slip-calc"><label>{betType==="single"?"STAKE PER SELECTION":"STAKE"} <span>Available {fmt(balance)} SC</span></label><div className="ss-stake"><input type="number" min="1" value={stake} onChange={e=>setStake(e.target.value)}/><b>SC</b></div><div className="ss-stake-presets">{[500,1000,2500,5000].map(n=><button key={n} onClick={()=>setStake(String(n))}>{fmt(n)}</button>)}</div>{betType==="single"&&<div className="ss-calc-row"><span>Selections</span><b>{selected.length}</b></div>}
+      <div className="ss-calc-row"><span>Total odds</span><b>{betType==="single"?"Varies":totalOdds.toFixed(2)}</b></div><div className="ss-calc-row"><span>Total stake</span><b>{fmt(totalStake)} SC</b></div><div className="ss-calc-row"><span>Potential return</span><b className="ss-return">{fmt(potential)} SC</b></div><button className="ss-place" disabled={!selected.length||stakeAmount<=0||totalStake>balance} onClick={placeBet}>Place demo bet <ArrowRight size={16}/></button><p>Virtual credits only. No real wager is placed.</p></div>
     </aside>
-    <button className={"ss-mobile-slip "+(selected.length?"has-selection":"")} onClick={()=>setSlipOpen(true)}><span><Ticket size={17}/> Bet slip <b>{selected.length}</b></span><strong>{selected.length?totalOdds.toFixed(2)+" odds":"Open slip"}</strong><ArrowRight size={16}/></button>
+    <button className={"ss-mobile-slip "+(selected.length?"has-selection":"")} onClick={()=>setSlipOpen(true)}><span><Ticket size={17}/> Bet slip <b>{selected.length}</b></span><strong>{selected.length?fmt(totalStake)+" SC stake":"Open slip"}</strong><ArrowRight size={16}/></button>
     <nav className="ss-mobile-nav">{[{label:"Overview",icon:Home},{label:"Live",icon:Activity},{label:"Virtual games",icon:Zap},{label:"My bets",icon:Ticket}].map(item=><button key={item.label} className={view===item.label?"active":""} onClick={()=>openView(item.label)}><item.icon size={18}/><span>{item.label==="Virtual games"?"Virtual":item.label}</span></button>)}</nav>
     {toast&&<div className="ss-toast"><Check size={16}/>{toast}</div>}
   </main>;

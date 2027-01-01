@@ -11,8 +11,8 @@ type ProviderFixture = {
   };
   league: { name: string; country: string };
   teams: {
-    home: { name: string; code: string | null };
-    away: { name: string; code: string | null };
+    home: { name: string; code: string | null; logo: string | null };
+    away: { name: string; code: string | null; logo: string | null };
   };
   goals: { home: number | null; away: number | null };
 };
@@ -56,6 +56,8 @@ function mapFixture(item: ProviderFixture) {
     away: item.teams.away.name,
     homeCode: shortCode(item.teams.home.name, item.teams.home.code),
     awayCode: shortCode(item.teams.away.name, item.teams.away.code),
+    homeLogo: item.teams.home.logo || undefined,
+    awayLogo: item.teams.away.logo || undefined,
     start: live
       ? (item.fixture.status.elapsed !== null ? `${item.fixture.status.elapsed}'` : "Live")
       : kickoff.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" }) + " WAT",

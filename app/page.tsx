@@ -68,16 +68,23 @@ export default function SettaSportsDemo() {
       const saved=localStorage.getItem("setta-sports-demo-v2");
       if(saved){
         const data=JSON.parse(saved);
-        if(typeof data.balance==="number"&&Number.isFinite(data.balance))setBalance(data.balance);
-        if(Array.isArray(data.history))setHistory(data.history);
+        if(typeof data.balance==="number"&&Number.isFinite(data.balance)&&data.balance>=0)setBalance(data.balance);
+        if(Array.isArray(data.history)){
+          const safeHistory=data.history.filter((bet)=>bet&&typeof bet.id==="number"&&Number.isFinite(bet.id)&&Array.isArray(bet.picks)&&bet.picks.length>0&&bet.picks.every((pick:unknown)=>!!pick&&typeof pick==="object"&&typeof (pick as Selection).eventId==="string"&&typeof (pick as Selection).event==="string"&&typeof (pick as Selection).market==="string"&&typeof (pick as Selection).odds==="number"&&Number.isFinite((pick as Selection).odds))&&typeof bet.stake==="number"&&Number.isFinite(bet.stake)&&bet.stake>=0&&typeof bet.return==="number"&&Number.isFinite(bet.return)&&bet.return>=0&&typeof bet.status==="string"&&typeof bet.date==="string");
+          setHistory(safeHistory);
+        }
       }
     } catch { /* Ignore invalid local demo state. */ }
     setHydrated(true);
   },[]);
   useEffect(()=>{
-    if(hydrated)localStorage.setItem("setta-sports-demo-v2",JSON.stringify({balance,history}));
+    if(hydrated){
+      try { localStorage.setItem("setta-sports-demo-v2",JSON.stringify({balance,history})); }
+      catch { /* Keep the simulator usable when browser storage is unavailable. */ }
+    }
   },[balance,history,hydrated]);
-  const stakeAmount = Math.max(0,Number(stake)||0);
+  const parsedStake=Number(stake);
+  const stakeAmount=Number.isFinite(parsedStake)&&parsedStake>0?parsedStake:0;
   const totalOdds = selected.reduce((v,p)=>v*p.odds,1);
   const totalStake = betType==="single" ? stakeAmount*selected.length : stakeAmount;
   const potential = betType==="single" ? selected.reduce((v,p)=>v+stakeAmount*p.odds,0) : stakeAmount*totalOdds;
@@ -105,7 +112,8 @@ export default function SettaSportsDemo() {
       : [...old.filter(p=>p.eventId!==event.id),{eventId:event.id,event:event.home+" vs "+event.away,marketId:market.id,market:market.name,odds:market.odds}]);
   };
   const placeBet=()=>{
-    if(!selected.length||stakeAmount<=0)return notify("Choose an outcome and enter a valid stake.");
+    if(!selected.length||!Number.isFinite(stakeAmount)||stakeAmount<=0)return notify("Choose an outcome and enter a valid stake.");
+    if(!Number.isFinite(totalStake)||!Number.isFinite(potential))return notify("That stake is too large. Enter a smaller amount.");
     if(totalStake>balance)return notify("Your demo balance is too low for this stake.");
     setHistory(old=>[{id:Date.now(),picks:[...selected],stake:totalStake,return:potential,status:"Open · simulation",date:new Date().toLocaleString()},...old]);
     setBalance(v=>v-totalStake);setSelected([]);setSlipOpen(false);setView("My bets");notify("Demo bet recorded. No money was used.");

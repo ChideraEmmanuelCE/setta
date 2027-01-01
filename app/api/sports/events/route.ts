@@ -37,7 +37,7 @@ function lagosDate(offsetDays = 0) {
 }
 
 function shortCode(name: string, code: string | null) {
-  return (code || name.split(/\s+/).map((part) => part[0]).join("")).slice(0, 3).toUpperCase();
+  return (code || name.split(/\\s+/).map((part) => part[0]).join("")).slice(0, 3).toUpperCase();
 }
 
 function mapFixture(item: ProviderFixture) {
@@ -100,9 +100,11 @@ export async function GET() {
   }
 
   try {
+    // The API-Sports Free plan only permits a rolling three-day date window.
+    // Request yesterday, today, and tomorrow in Lagos time to avoid rejected future dates.
     const [live, ...scheduledByDate] = await Promise.all([
       fetchFixtures(key, "live=all", 1200),
-      ...Array.from({ length: 8 }, (_, offset) =>
+      ...[-1, 0, 1].map((offset) =>
         fetchFixtures(key, `date=${lagosDate(offset)}`, 86400),
       ),
     ]);

@@ -51,9 +51,28 @@ export default function SettaSportsDemo() {
   const [history,setHistory] = useState<{id:number; picks:Selection[]; stake:number; return:number; status:string; date:string}[]>([]);
   const [showBalance,setShowBalance] = useState(true);
   const [filter,setFilter] = useState("All");
+  const [betType,setBetType] = useState<"multiple"|"single">("multiple");
+  const [historyFilter,setHistoryFilter] = useState<"All"|"Open"|"Settled">("All");
+  const [hydrated,setHydrated] = useState(false);
+  useEffect(()=>{
+    try {
+      const saved=localStorage.getItem("setta-sports-demo-v2");
+      if(saved){
+        const data=JSON.parse(saved);
+        if(typeof data.balance==="number"&&Number.isFinite(data.balance))setBalance(data.balance);
+        if(Array.isArray(data.history))setHistory(data.history);
+      }
+    } catch { /* Ignore invalid local demo state. */ }
+    setHydrated(true);
+  },[]);
+  useEffect(()=>{
+    if(hydrated)localStorage.setItem("setta-sports-demo-v2",JSON.stringify({balance,history}));
+  },[balance,history,hydrated]);
   const stakeAmount = Math.max(0,Number(stake)||0);
   const totalOdds = selected.reduce((v,p)=>v*p.odds,1);
-  const potential = stakeAmount*totalOdds;
+  const totalStake = betType==="single" ? stakeAmount*selected.length : stakeAmount;
+  const potential = betType==="single" ? selected.reduce((v,p)=>v+stakeAmount*p.odds,0) : stakeAmount*totalOdds;
+  const visibleHistory=history.filter(b=>historyFilter==="All"||(historyFilter==="Open"?b.status.startsWith("Open"):!b.status.startsWith("Open")));
   const filtered = useMemo(()=>events.filter(e=>
     (view==="Virtual games"||sport==="All sports"||e.sport===sport) &&
     (view!=="Live"||e.state==="LIVE") &&
@@ -70,9 +89,9 @@ export default function SettaSportsDemo() {
   };
   const placeBet=()=>{
     if(!selected.length||stakeAmount<=0)return notify("Choose an outcome and enter a valid stake.");
-    if(stakeAmount>balance)return notify("Your demo balance is too low for this stake.");
-    setHistory(old=>[{id:Date.now(),picks:[...selected],stake:stakeAmount,return:potential,status:"Open · simulation",date:new Date().toLocaleString()},...old]);
-    setBalance(v=>v-stakeAmount);setSelected([]);setSlipOpen(false);setView("My bets");notify("Demo bet recorded. No money was used.");
+    if(totalStake>balance)return notify("Your demo balance is too low for this stake.");
+    setHistory(old=>[{id:Date.now(),picks:[...selected],stake:totalStake,return:potential,status:"Open · simulation",date:new Date().toLocaleString()},...old]);
+    setBalance(v=>v-totalStake);setSelected([]);setSlipOpen(false);setView("My bets");notify("Demo bet recorded. No money was used.");
   };
   const openView=(v:string)=>{setView(v);if(v==="Virtual games")setSport("All sports");setDetail(null);setMobileNav(false);setSlipOpen(false);};
   const heading=view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":view==="My bets"?"My bets":view==="Results"?"Results":view==="Promotions"?"Promotions":view==="Account"?"Demo account":view==="How to play"?"How to play":"Sports overview";
@@ -113,7 +132,7 @@ export default function SettaSportsDemo() {
           <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>More markets</b><small>Market catalogue preview</small></div></div><div className="ss-coming-grid">{["Double chance","Both teams to score","Total goals","Asian handicap"].map(m=><button key={m} onClick={()=>notify("This market will be supplied by the licensed sportsbook API.")}>{m}<ArrowRight size={14}/></button>)}</div></div>
         </section> : view==="My bets" ? <section className="ss-page">
           <div className="ss-page-heading"><div><span className="ss-eyebrow">YOUR ACTIVITY</span><h1>My bets</h1><p>Review your demo selections and their simulated status.</p></div><span className="ss-demo-status"><i/> {history.length} DEMO BETS</span></div>
-          <div className="ss-history-tabs"><button className="active">All bets</button><button onClick={()=>setHistory(h=>h.filter(x=>x.status.startsWith("Open")))}>Open</button><button onClick={()=>notify("Settled demo results will appear after the simulation engine is added.")}>Settled</button></div>
+          <div className="ss-history-tabs">{(["All","Open","Settled"] as const).map(t=><button key={t} className={historyFilter===t?"active":""} onClick={()=>setHistoryFilter(t)}>{t==="All"?"All bets":t}</button>)}</div>
           {history.length===0?<div className="ss-empty"><div><Ticket size={23}/></div><b>No bets placed yet</b><p>{history.length===0?"Your demo bet history will appear here when you make a selection.":"There are no "+historyFilter.toLowerCase()+" bets in this view."}</p><button onClick={()=>openView("Overview")}>Explore sports <ArrowRight size={15}/></button></div>:visibleHistory.map(b=><article className="ss-bet-card" key={b.id}><div className="ss-bet-top"><span>BET #{String(b.id).slice(-7)}</span><i>{b.status}</i></div>{b.picks.map(p=><div className="ss-bet-pick" key={p.eventId}><div><b>{p.market}</b><small>{p.event}</small></div><strong>{p.odds.toFixed(2)}</strong></div>)}<div className="ss-bet-foot"><span>Stake <b>{fmt(b.stake)} SC</b></span><span>Potential return <b>{fmt(b.return)} SC</b></span><time>{b.date}</time></div></article>)}
         </section> : view==="Promotions" ? <section className="ss-page">
           <div className="ss-page-heading"><div><span className="ss-eyebrow">SETTA EXTRAS</span><h1>Promotions</h1><p>Explore the reward areas prepared for future provider integration.</p></div></div>

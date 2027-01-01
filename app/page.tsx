@@ -16,12 +16,12 @@ type Match = {
 type Pick = { matchId: string; match: string; marketId: string; market: string; odds: number };
 
 const matches: Match[] = [
-  { id:"m1", league:"Premier League", country:"ENGLAND", time:"62'", status:"LIVE", home:"Arsenal", away:"Liverpool", homeCode:"ARS", awayCode:"LIV", score:"2 : 1", markets:[{id:"h",label:"Arsenal",odds:2.12},{id:"d",label:"Draw",odds:3.25},{id:"a",label:"Liverpool",odds:3.4}] },
-  { id:"m2", league:"La Liga", country:"SPAIN", time:"78'", status:"LIVE", home:"Real Madrid", away:"Sevilla", homeCode:"RMA", awayCode:"SEV", score:"1 : 0", markets:[{id:"h",label:"Real Madrid",odds:1.42},{id:"d",label:"Draw",odds:4.3},{id:"a",label:"Sevilla",odds:7.2}] },
-  { id:"m3", league:"Serie A", country:"ITALY", time:"Today, 20:45", status:"UPCOMING", home:"Inter Milan", away:"Juventus", homeCode:"INT", awayCode:"JUV", markets:[{id:"h",label:"Inter Milan",odds:2.05},{id:"d",label:"Draw",odds:3.1},{id:"a",label:"Juventus",odds:3.65}] },
-  { id:"m4", league:"UEFA Champions League", country:"EUROPE", time:"Today, 21:00", status:"UPCOMING", home:"Barcelona", away:"Bayern Munich", homeCode:"BAR", awayCode:"BAY", markets:[{id:"h",label:"Barcelona",odds:2.3},{id:"d",label:"Draw",odds:3.6},{id:"a",label:"Bayern Munich",odds:2.8}] },
-  { id:"m5", league:"NBA", country:"USA", time:"Today, 23:30", status:"UPCOMING", home:"Boston Celtics", away:"LA Lakers", homeCode:"BOS", awayCode:"LAL", markets:[{id:"h",label:"Boston Celtics",odds:1.72},{id:"d",label:"Draw",odds:12},{id:"a",label:"LA Lakers",odds:2.15}] },
-  { id:"m6", league:"Premier League", country:"ENGLAND", time:"Tomorrow, 17:30", status:"UPCOMING", home:"Chelsea", away:"Tottenham", homeCode:"CHE", awayCode:"TOT", markets:[{id:"h",label:"Chelsea",odds:2.4},{id:"d",label:"Draw",odds:3.4},{id:"a",label:"Tottenham",odds:2.75}] },
+  { id:"m1", league:"Premier League", sport:"Football", country:"ENGLAND", time:"62'", status:"LIVE", home:"Arsenal", away:"Liverpool", homeCode:"ARS", awayCode:"LIV", score:"2 : 1", markets:[{id:"h",label:"Arsenal",odds:2.12},{id:"d",label:"Draw",odds:3.25},{id:"a",label:"Liverpool",odds:3.4}] },
+  { id:"m2", league:"La Liga", sport:"Football", country:"SPAIN", time:"78'", status:"LIVE", home:"Real Madrid", away:"Sevilla", homeCode:"RMA", awayCode:"SEV", score:"1 : 0", markets:[{id:"h",label:"Real Madrid",odds:1.42},{id:"d",label:"Draw",odds:4.3},{id:"a",label:"Sevilla",odds:7.2}] },
+  { id:"m3", league:"Serie A", sport:"Football", country:"ITALY", time:"Today, 20:45", status:"UPCOMING", home:"Inter Milan", away:"Juventus", homeCode:"INT", awayCode:"JUV", markets:[{id:"h",label:"Inter Milan",odds:2.05},{id:"d",label:"Draw",odds:3.1},{id:"a",label:"Juventus",odds:3.65}] },
+  { id:"m4", league:"UEFA Champions League", sport:"Football", country:"EUROPE", time:"Today, 21:00", status:"UPCOMING", home:"Barcelona", away:"Bayern Munich", homeCode:"BAR", awayCode:"BAY", markets:[{id:"h",label:"Barcelona",odds:2.3},{id:"d",label:"Draw",odds:3.6},{id:"a",label:"Bayern Munich",odds:2.8}] },
+  { id:"m5", league:"NBA", sport:"Basketball", country:"USA", time:"Today, 23:30", status:"UPCOMING", home:"Boston Celtics", away:"LA Lakers", homeCode:"BOS", awayCode:"LAL", markets:[{id:"h",label:"Boston Celtics",odds:1.72},{id:"d",label:"Draw",odds:12},{id:"a",label:"LA Lakers",odds:2.15}] },
+  { id:"m6", league:"Premier League", sport:"Football", country:"ENGLAND", time:"Tomorrow, 17:30", status:"UPCOMING", home:"Chelsea", away:"Tottenham", homeCode:"CHE", awayCode:"TOT", markets:[{id:"h",label:"Chelsea",odds:2.4},{id:"d",label:"Draw",odds:3.4},{id:"a",label:"Tottenham",odds:2.75}] },
 ];
 
 const sports = ["All sports","Football","Basketball","Tennis","Virtual"];
@@ -46,7 +46,7 @@ export default function SettaSportsDemo() {
   const totalOdds = useMemo(()=>picks.reduce((n,p)=>n*p.odds,1),[picks]);
   const stakeValue = Math.max(0,Number(stake)||0);
   const potential = stakeValue*totalOdds;
-  const visible = matches.filter(m=>(sport==="All sports" || (sport==="Football" ? m.league!=="NBA" : sport==="Basketball" ? m.league==="NBA" : sport==="Tennis" ? false : false)) && (section!=="Live now" || m.status==="LIVE") && (search==="" || (m.home+" "+m.away+" "+m.league).toLowerCase().includes(search.toLowerCase())));
+  const visible = matches.filter(m=>(sport==="All sports" || m.sport===sport) && (section!=="Live now" || m.status==="LIVE") && (search==="" || (m.home+" "+m.away+" "+m.league).toLowerCase().includes(search.toLowerCase())));
   const notify = (message:string)=>{setToast(message);window.setTimeout(()=>setToast(""),2600);};
   const togglePick = (match:Match, outcome:{id:string;label:string;odds:number})=>{
     const exists=picks.some(p=>p.matchId===match.id);

@@ -17,6 +17,7 @@ type Event = {
   score?: string; minute?: string; markets: Market[];
 };
 type Selection = { eventId: string; event: string; marketId: string; market: string; odds: number };
+type DemoBet = { id:number; picks:Selection[]; stake:number; return:number; status:string; date:string };
 
 const events: Event[] = [
   { id:"ev-01", sport:"Football", league:"Premier League", country:"England", home:"Arsenal", away:"Liverpool", homeCode:"ARS", awayCode:"LIV", start:"62 min", state:"LIVE", score:"2 : 1", minute:"62'", markets:[{id:"home",name:"Arsenal",odds:2.12},{id:"draw",name:"Draw",odds:3.25},{id:"away",name:"Liverpool",odds:3.4}] },
@@ -57,7 +58,7 @@ export default function SettaSportsDemo() {
   const [detailTab,setDetailTab] = useState("Popular");
   const [liveDetailTab,setLiveDetailTab] = useState("Commentary");
   const [toast,setToast] = useState("");
-  const [history,setHistory] = useState<{id:number; picks:Selection[]; stake:number; return:number; status:string; date:string}[]>([]);
+  const [history,setHistory] = useState<DemoBet[]>([]);
   const [showBalance,setShowBalance] = useState(true);
   const [filter,setFilter] = useState("All");
   const [betType,setBetType] = useState<"multiple"|"single">("multiple");
@@ -70,7 +71,11 @@ export default function SettaSportsDemo() {
         const data=JSON.parse(saved);
         if(typeof data.balance==="number"&&Number.isFinite(data.balance)&&data.balance>=0)setBalance(data.balance);
         if(Array.isArray(data.history)){
-          const safeHistory=data.history.filter((bet)=>bet&&typeof bet.id==="number"&&Number.isFinite(bet.id)&&Array.isArray(bet.picks)&&bet.picks.length>0&&bet.picks.every((pick:unknown)=>!!pick&&typeof pick==="object"&&typeof (pick as Selection).eventId==="string"&&typeof (pick as Selection).event==="string"&&typeof (pick as Selection).market==="string"&&typeof (pick as Selection).odds==="number"&&Number.isFinite((pick as Selection).odds))&&typeof bet.stake==="number"&&Number.isFinite(bet.stake)&&bet.stake>=0&&typeof bet.return==="number"&&Number.isFinite(bet.return)&&bet.return>=0&&typeof bet.status==="string"&&typeof bet.date==="string");
+          const safeHistory=(data.history as unknown[]).filter((value):value is DemoBet=>{
+            if(!value||typeof value!=="object")return false;
+            const bet=value as Partial<DemoBet>;
+            return typeof bet.id==="number"&&Number.isFinite(bet.id)&&Array.isArray(bet.picks)&&bet.picks.length>0&&bet.picks.every((pick:unknown)=>!!pick&&typeof pick==="object"&&typeof (pick as Selection).eventId==="string"&&typeof (pick as Selection).event==="string"&&typeof (pick as Selection).marketId==="string"&&typeof (pick as Selection).market==="string"&&typeof (pick as Selection).odds==="number"&&Number.isFinite((pick as Selection).odds))&&typeof bet.stake==="number"&&Number.isFinite(bet.stake)&&bet.stake>=0&&typeof bet.return==="number"&&Number.isFinite(bet.return)&&bet.return>=0&&typeof bet.status==="string"&&typeof bet.date==="string";
+          });
           setHistory(safeHistory);
         }
       }

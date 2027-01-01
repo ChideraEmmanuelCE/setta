@@ -727,3 +727,26 @@
 .ss-team-mark img{display:block;width:22px;height:22px;max-width:100%;max-height:100%;object-fit:contain}
 .ss-detail-score .ss-team-mark img{width:38px;height:38px}
 .ss-team-mark b{font-size:8px;line-height:1}
+
+
+/* Keep homepage-only content off every other screen and stop fixed controls covering games. */
+@media(max-width:680px){
+ .ss-not-home .ss-mobile-promo,
+ .ss-not-home .ss-mobile-brandbar,
+ .ss-not-home .ss-mobile-showcase,
+ .ss-not-home .ss-mobile-ticker,
+ .ss-not-home .ss-mobile-categories,
+ .ss-not-home .ss-mobile-hot{display:none!important}
+ .ss-mobile-hot{padding-bottom:190px}
+ .ss-mobile-game-grid{row-gap:18px}
+ .ss-game-tile{min-height:132px}
+ .ss-game-art{display:grid;place-items:center}
+ .ss-mobile-slip{z-index:120}
+ .ss-mobile-nav{z-index:110}
+ .ss-has-dedicated .ss-mobile-nav,
+ .ss-has-dedicated .ss-mobile-slip{display:none!important}
+}
+.ss-game-list-mark{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid #d7e77a;border-radius:12px;background:radial-gradient(circle at 28% 20%,#fff0a0,#d49b2d 48%,#78451e);color:#38270d;font:900 15px Georgia,serif;box-shadow:0 4px 12px #0003}
+.ss-game-list-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.ss-game-list-copy b{display:block}
+.ss-game-list-copy small{display:block}

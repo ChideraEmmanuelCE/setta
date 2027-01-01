@@ -51,6 +51,7 @@ export default function SettaSportsDemo() {
   const [mobileNav,setMobileNav] = useState(false);
   const [detail,setDetail] = useState<Event|null>(null);
   const [detailTab,setDetailTab] = useState("Popular");
+  const [liveDetailTab,setLiveDetailTab] = useState("Commentary");
   const [toast,setToast] = useState("");
   const [history,setHistory] = useState<{id:number; picks:Selection[]; stake:number; return:number; status:string; date:string}[]>([]);
   const [showBalance,setShowBalance] = useState(true);
@@ -139,6 +140,11 @@ export default function SettaSportsDemo() {
             <div className="ss-detail-score"><div><span className="ss-team-mark">{detail.homeCode}</span><b>{detail.home}</b></div><strong>{detail.score||"VS"}</strong><div><span className="ss-team-mark">{detail.awayCode}</span><b>{detail.away}</b></div></div>
             <div className="ss-detail-sub">Sample event for interface testing · Not connected to a live sports feed</div>
           </div>
+          {detail.state==="LIVE"&&<div className="ss-live-centre">
+            <div className="ss-live-centre-head"><div><span className="ss-live-dot"/><b>IN-PLAY MATCH CENTRE</b></div><small>SIMULATED EVENT</small></div>
+            <div className="ss-live-centre-tabs">{["Commentary","Statistics","Line-ups"].map(t=><button key={t} className={liveDetailTab===t?"active":""} onClick={()=>setLiveDetailTab(t)}>{t}</button>)}</div>
+            {liveDetailTab==="Commentary"?<div className="ss-live-empty"><span><Activity size={18}/></span><div><b>Live commentary panel</b><p>Match incidents, goals and referee updates will appear here when the live event feed is connected.</p></div></div>:liveDetailTab==="Statistics"?<div className="ss-live-empty"><span><BarChart3 size={18}/></span><div><b>Match statistics</b><p>Possession, shots, corners and other verified match statistics will populate from the provider feed.</p></div></div>:<div className="ss-live-empty"><span><Ticket size={18}/></span><div><b>Team line-ups</b><p>Confirmed starting line-ups, substitutes and player information will appear here when supplied by the event provider.</p></div></div>}
+          </div>}
           <div className="ss-market-tabs">{["Popular","Match result","Goals","Half time","Player markets"].map(t=><button key={t} className={detailTab===t?"active":""} onClick={()=>setDetailTab(t)}>{t}</button>)}</div>
           <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>{detailTab}</b><small>Illustrative demo prices</small></div><SlidersHorizontal size={17}/></div><div className="ss-detail-odds">{detailMarketOptions.map(m=><button key={m.id} className={selected.some(p=>p.eventId===detail.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(detail,m)}><span>{m.name}</span><b>{m.odds.toFixed(2)}</b></button>)}</div></div>
           <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>More markets</b><small>Market catalogue preview</small></div></div><div className="ss-coming-grid">{["Double chance","Both teams to score","Total goals","Asian handicap"].map(m=><button key={m} onClick={()=>notify("This market will be supplied by the licensed sportsbook API.")}>{m}<ArrowRight size={14}/></button>)}</div></div>

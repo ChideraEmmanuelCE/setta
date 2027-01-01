@@ -112,9 +112,11 @@ export default function SettaSportsDemo() {
   ),[sport,view,filter,query]);
   const notify=(message:string)=>{setToast(message);window.setTimeout(()=>setToast(""),2600);};
   const choose=(event:Event,market:Market)=>{
-    setSelected(old=>old.some(p=>p.eventId===event.id)
-      ? old.filter(p=>p.eventId!==event.id)
-      : [...old.filter(p=>p.eventId!==event.id),{eventId:event.id,event:event.home+" vs "+event.away,marketId:market.id,market:market.name,odds:market.odds}]);
+    setSelected(old=>{
+      const existing=old.find(p=>p.eventId===event.id);
+      if(existing?.marketId===market.id)return old.filter(p=>p.eventId!==event.id);
+      return [...old.filter(p=>p.eventId!==event.id),{eventId:event.id,event:event.home+" vs "+event.away,marketId:market.id,market:market.name,odds:market.odds}];
+    });
   };
   const placeBet=()=>{
     if(!selected.length||!Number.isFinite(stakeAmount)||stakeAmount<=0)return notify("Choose an outcome and enter a valid stake.");

@@ -30,9 +30,13 @@ const events: Event[] = [
   { id:"ev-09", sport:"Virtual", league:"Virtual Football Cup", country:"Setta Arena", home:"Metro FC", away:"Coastal Rovers", homeCode:"MFC", awayCode:"CR", start:"Next round · 02:04", state:"UPCOMING", markets:[{id:"home",name:"Metro FC",odds:1.91},{id:"draw",name:"Draw",odds:3.35},{id:"away",name:"Coastal Rovers",odds:3.8}] },
   { id:"ev-10", sport:"Virtual", league:"Virtual Basketball Series", country:"Setta Arena", home:"North Comets", away:"South Titans", homeCode:"NC", awayCode:"ST", start:"Next round · 02:08", state:"UPCOMING", markets:[{id:"home",name:"North Comets",odds:1.76},{id:"away",name:"South Titans",odds:2.12}] },
   { id:"ev-11", sport:"Virtual", league:"Virtual Tennis Tour", country:"Setta Arena", home:"Apex One", away:"Velocity Pro", homeCode:"APX", awayCode:"VPR", start:"Next round · 02:12", state:"UPCOMING", markets:[{id:"home",name:"Apex One",odds:1.83},{id:"away",name:"Velocity Pro",odds:1.97}] },
-  { id:"ev-12", sport:"Virtual", league:"Virtual Football Cup", country:"Setta Arena", home:"Harbour Athletic", away:"Valley United", homeCode:"HA", awayCode:"VU", start:"Next round · 02:16", state:"UPCOMING", markets:[{id:"home",name:"Harbour Athletic",odds:2.25},{id:"draw",name:"Draw",odds:3.15},{id:"away",name:"Valley United",odds:2.7}] }
+  { id:"ev-12", sport:"Virtual", league:"Virtual Football Cup", country:"Setta Arena", home:"Harbour Athletic", away:"Valley United", homeCode:"HA", awayCode:"VU", start:"Next round · 02:16", state:"UPCOMING", markets:[{id:"home",name:"Harbour Athletic",odds:2.25},{id:"draw",name:"Draw",odds:3.15},{id:"away",name:"Valley United",odds:2.7}] },
+  { id:"ev-13", sport:"Baseball", league:"MLB", country:"United States", home:"New York Mets", away:"Chicago Cubs", homeCode:"NYM", awayCode:"CHC", start:"Tomorrow · 19:10", state:"UPCOMING", markets:[{id:"home",name:"New York Mets",odds:1.88},{id:"away",name:"Chicago Cubs",odds:1.96}] },
+  { id:"ev-14", sport:"Volleyball", league:"Nations League", country:"International", home:"Brazil", away:"Poland", homeCode:"BRA", awayCode:"POL", start:"Tomorrow · 20:00", state:"UPCOMING", markets:[{id:"home",name:"Brazil",odds:1.75},{id:"away",name:"Poland",odds:2.08}] },
+  { id:"ev-15", sport:"Cricket", league:"T20 International", country:"International", home:"India", away:"Australia", homeCode:"IND", awayCode:"AUS", start:"Tomorrow · 14:30", state:"UPCOMING", markets:[{id:"home",name:"India",odds:1.92},{id:"away",name:"Australia",odds:1.9}] },
+  { id:"ev-16", sport:"Esports", league:"Global Championship", country:"International", home:"Nova Gaming", away:"Orbit Esports", homeCode:"NOVA", awayCode:"ORB", start:"Tomorrow · 18:00", state:"UPCOMING", markets:[{id:"home",name:"Nova Gaming",odds:1.84},{id:"away",name:"Orbit Esports",odds:2.02}] }
 ];
-const sports = ["All sports","Football","Basketball","Tennis","Virtual"];
+const sports = ["All sports","Football","Basketball","Tennis","Baseball","Volleyball","Cricket","Esports","Virtual"];
 const nav = [
   {label:"Overview",icon:Home},{label:"Live",icon:Activity},{label:"Upcoming",icon:CalendarDays},
   {label:"Virtual games",icon:Zap},{label:"My bets",icon:Ticket},{label:"Results",icon:Trophy},
@@ -116,7 +120,7 @@ export default function SettaSportsDemo() {
       <div className="ss-nav-label">WORKSPACE</div>
       <nav className="ss-nav">{nav.map(item=><button key={item.label} onClick={()=>openView(item.label)} className={view===item.label?"active":""}><item.icon size={17}/><span>{item.label}</span>{item.label==="Live"&&<i className="ss-live-indicator"/>}</button>)}</nav>
       <div className="ss-nav-label ss-sports-label">SPORTS</div>
-      <nav className="ss-nav ss-sports-nav">{sports.slice(1).map((s,i)=><button key={s} className={sport===s?"active":""} onClick={()=>{setSport(s);openView(s==="Virtual"?"Virtual games":"Overview");}}><span className={"ss-sport-glyph glyph-"+i}>{["F","B","T","V"][i]}</span><span>{s}</span></button>)}</nav>
+      <nav className="ss-nav ss-sports-nav">{sports.slice(1).map((s,i)=><button key={s} className={sport===s?"active":""} onClick={()=>{setSport(s);openView(s==="Virtual"?"Virtual games":"Overview");}}><span className={"ss-sport-glyph glyph-"+i}>{s.slice(0,1)}</span><span>{s}</span></button>)}</nav>
       <div className="ss-sidebar-foot">
         <div className="ss-safe"><ShieldCheck size={17}/><div><b>Demo environment</b><p>Credits have no cash value.</p></div></div>
         <button className="ss-account" onClick={()=>openView("Account")}><span className="ss-avatar">DP</span><span><b>Demo player</b><small>Free play account</small></span><ChevronDown size={15}/></button>

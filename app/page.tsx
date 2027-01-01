@@ -110,7 +110,7 @@ export default function SettaSportsDemo() {
     setHistory(old=>[{id:Date.now(),picks:[...selected],stake:totalStake,return:potential,status:"Open · simulation",date:new Date().toLocaleString()},...old]);
     setBalance(v=>v-totalStake);setSelected([]);setSlipOpen(false);setView("My bets");notify("Demo bet recorded. No money was used.");
   };
-  const openView=(v:string)=>{setView(v);if(v==="Virtual games"){setSport("All sports");setFilter("All");}setDetail(null);setMobileNav(false);setSlipOpen(false);};
+  const openView=(v:string)=>{setView(v);if(v==="Virtual games"){setSport("Virtual");setFilter("All");}setDetail(null);setMobileNav(false);setSlipOpen(false);};
   const heading=view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":view==="My bets"?"My bets":view==="Results"?"Results":view==="Promotions"?"Promotions":view==="Account"?"Demo account":view==="How to play"?"How to play":"Sports overview";
 
   return <main className="setta-sports">

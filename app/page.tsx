@@ -14,12 +14,12 @@ type Market = { id: string; name: string; odds: number };
 type Event = {
   id: string; sport: string; league: string; country: string; home: string; away: string;
   homeCode: string; awayCode: string; start: string; state: "LIVE" | "UPCOMING";
-  score?: string; minute?: string; markets: Market[];
+  score?: string; minute?: string; markets: Market[]; source?: "provider" | "sample";
 };
 type Selection = { eventId: string; event: string; marketId: string; market: string; odds: number };
 type DemoBet = { id:number; picks:Selection[]; stake:number; return:number; status:string; date:string };
 
-const events: Event[] = [
+const sampleEvents: Event[] = [
   { id:"ev-01", sport:"Football", league:"Premier League", country:"England", home:"Arsenal", away:"Liverpool", homeCode:"ARS", awayCode:"LIV", start:"62 min", state:"LIVE", score:"2 : 1", minute:"62'", markets:[{id:"home",name:"Arsenal",odds:2.12},{id:"draw",name:"Draw",odds:3.25},{id:"away",name:"Liverpool",odds:3.4}] },
   { id:"ev-02", sport:"Football", league:"La Liga", country:"Spain", home:"Real Madrid", away:"Sevilla", homeCode:"RMA", awayCode:"SEV", start:"78 min", state:"LIVE", score:"1 : 0", minute:"78'", markets:[{id:"home",name:"Real Madrid",odds:1.42},{id:"draw",name:"Draw",odds:4.3},{id:"away",name:"Sevilla",odds:7.2}] },
   { id:"ev-03", sport:"Football", league:"Serie A", country:"Italy", home:"Inter Milan", away:"Juventus", homeCode:"INT", awayCode:"JUV", start:"20:45", state:"UPCOMING", markets:[{id:"home",name:"Inter Milan",odds:2.05},{id:"draw",name:"Draw",odds:3.1},{id:"away",name:"Juventus",odds:3.65}] },
@@ -64,6 +64,16 @@ export default function SettaSportsDemo() {
   const [betType,setBetType] = useState<"multiple"|"single">("multiple");
   const [historyFilter,setHistoryFilter] = useState<"All"|"Open"|"Settled">("All");
   const [hydrated,setHydrated] = useState(false);
+  const [eventList,setEventList] = useState<Event[]>(sampleEvents);
+  const [feedStatus,setFeedStatus] = useState<"loading"|"live"|"fallback">("loading");
+  useEffect(()=>{
+    let active=true;
+    fetch("/api/sports/events",{cache:"no-store"})
+      .then(async response=>{const payload=await response.json();if(!response.ok||!payload.ok)throw new Error(payload.error||"Sports feed unavailable");return payload as {events:Event[]}})
+      .then(payload=>{if(!active)return;const football=Array.isArray(payload.events)?payload.events:[];setEventList([...football,...sampleEvents.filter(event=>event.sport!=="Football")]);setFeedStatus("live");})
+      .catch(()=>{if(active){setEventList(sampleEvents);setFeedStatus("fallback");}});
+    return ()=>{active=false;};
+  },[]);
   useEffect(()=>{
     try {
       const saved=localStorage.getItem("setta-sports-demo-v2");
@@ -96,20 +106,21 @@ export default function SettaSportsDemo() {
   const visibleHistory=history.filter(b=>historyFilter==="All"||(historyFilter==="Open"?b.status.startsWith("Open"):!b.status.startsWith("Open")));
   const detailMarketOptions = useMemo<Market[]>(()=>{
     if(!detail)return [];
+    if(detail.source==="provider")return detail.markets;
     if(detailTab==="Goals")return [{id:"goals-15",name:"Over 1.5 goals",odds:1.28},{id:"goals-25",name:"Over 2.5 goals",odds:1.82},{id:"goals-under",name:"Under 2.5 goals",odds:1.94}];
     if(detailTab==="Half time")return [{id:"half-home",name:detail.home+" half-time lead",odds:2.2},{id:"half-draw",name:"Half-time draw",odds:2.05},{id:"half-away",name:detail.away+" half-time lead",odds:3.4}];
     if(detailTab==="Player markets")return [{id:"player-shot",name:"Anytime scorer",odds:2.1},{id:"player-assist",name:"Player assist",odds:3.25},{id:"player-card",name:"Player booked",odds:2.65}];
     if(detailTab==="Match result")return detail.markets;
     return detail.markets;
   },[detail,detailTab]);
-  const filtered = useMemo(()=>events.filter(e=>
+  const filtered = useMemo(()=>eventList.filter(e=>
     (view==="Virtual games"||sport==="All sports"||e.sport===sport) &&
     (view!=="Live"||e.state==="LIVE") &&
     (view!=="Upcoming"||e.state==="UPCOMING") &&
     (view!=="Virtual games"||e.sport==="Virtual") &&
     (filter==="All"||e.sport===filter) &&
     (query===""||(e.home+" "+e.away+" "+e.league+" "+e.sport).toLowerCase().includes(query.toLowerCase()))
-  ),[sport,view,filter,query]);
+  ),[eventList,sport,view,filter,query]);
   const notify=(message:string)=>{setToast(message);window.setTimeout(()=>setToast(""),2600);};
   const choose=(event:Event,market:Market)=>{
     setSelected(old=>{
@@ -155,9 +166,9 @@ export default function SettaSportsDemo() {
         {detail ? <section className="ss-detail-view">
           <button className="ss-back" onClick={()=>setDetail(null)}><ChevronLeft size={16}/> Back to events</button>
           <div className="ss-detail-card">
-            <div className="ss-detail-meta"><span>{detail.country} · {detail.league}</span><b className={detail.state==="LIVE"?"is-live":""}>{detail.state==="LIVE"?"LIVE SIMULATION":detail.start}</b></div>
+            <div className="ss-detail-meta"><span>{detail.country} · {detail.league}</span><b className={detail.state==="LIVE"?"is-live":""}>{detail.state==="LIVE"?"LIVE":detail.start}</b></div>
             <div className="ss-detail-score"><div><span className="ss-team-mark">{detail.homeCode}</span><b>{detail.home}</b></div><strong>{detail.score||"VS"}</strong><div><span className="ss-team-mark">{detail.awayCode}</span><b>{detail.away}</b></div></div>
-            <div className="ss-detail-sub">Sample event for interface testing · Not connected to a live sports feed</div>
+            <div className="ss-detail-sub">{detail.source==="provider"?"Live fixture supplied by API-Sports. Match odds are not included in this free data connection.":"Sample event for interface testing."}</div>
           </div>
           {detail.state==="LIVE"&&<div className="ss-live-centre">
             <div className="ss-live-centre-head"><div><span className="ss-live-dot"/><b>IN-PLAY MATCH CENTRE</b></div><small>SIMULATED EVENT</small></div>
@@ -165,7 +176,7 @@ export default function SettaSportsDemo() {
             {liveDetailTab==="Commentary"?<div className="ss-live-empty"><span><Activity size={18}/></span><div><b>Live commentary panel</b><p>Match incidents, goals and referee updates will appear here when the live event feed is connected.</p></div></div>:liveDetailTab==="Statistics"?<div className="ss-live-empty"><span><BarChart3 size={18}/></span><div><b>Match statistics</b><p>Possession, shots, corners and other verified match statistics will populate from the provider feed.</p></div></div>:<div className="ss-live-empty"><span><Ticket size={18}/></span><div><b>Team line-ups</b><p>Confirmed starting line-ups, substitutes and player information will appear here when supplied by the event provider.</p></div></div>}
           </div>}
           <div className="ss-market-tabs">{["Popular","Match result","Goals","Half time","Player markets"].map(t=><button key={t} className={detailTab===t?"active":""} onClick={()=>setDetailTab(t)}>{t}</button>)}</div>
-          <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>{detailTab}</b><small>Illustrative demo prices</small></div><SlidersHorizontal size={17}/></div><div className="ss-detail-odds">{detailMarketOptions.map(m=><button key={m.id} className={selected.some(p=>p.eventId===detail.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(detail,m)}><span>{m.name}</span><b>{m.odds.toFixed(2)}</b></button>)}</div></div>
+          <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>{detailTab}</b><small>{detail.source==="provider"?"Odds feed not connected":"Illustrative demo prices"}</small></div><SlidersHorizontal size={17}/></div>{detailMarketOptions.length? <div className="ss-detail-odds">{detailMarketOptions.map(m=><button key={m.id} className={selected.some(p=>p.eventId===detail.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(detail,m)}><span>{m.name}</span><b>{m.odds.toFixed(2)}</b></button>)}</div>:<div className="ss-no-events">Live match data is connected. Odds and betting markets are not available from this free feed.</div>}</div>
           <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>More markets</b><small>Market catalogue preview</small></div></div><div className="ss-coming-grid">{["Double chance","Both teams to score","Total goals","Asian handicap"].map(m=><button key={m} onClick={()=>notify("This market will be supplied by the licensed sportsbook API.")}>{m}<ArrowRight size={14}/></button>)}</div></div>
         </section> : view==="My bets" ? <section className="ss-page">
           <div className="ss-page-heading"><div><span className="ss-eyebrow">YOUR ACTIVITY</span><h1>My bets</h1><p>Review your demo selections and their simulated status.</p></div><span className="ss-demo-status"><i/> {history.length} DEMO BETS</span></div>
@@ -189,17 +200,17 @@ export default function SettaSportsDemo() {
           </div>
           <div className="ss-data-note"><ShieldCheck size={16}/><p><b>Important.</b> This is a front-end simulator. Fixtures, odds, scores and outcomes are illustrative. No real wager, deposit, withdrawal or cash payout is possible.</p></div>
         </section> : view==="Results" ? <section className="ss-page"><div className="ss-page-heading"><div><span className="ss-eyebrow">EVENT CENTRE</span><h1>Results</h1><p>Completed event results will appear here when a sports data provider is connected.</p></div></div><div className="ss-empty"><div><Trophy size={23}/></div><b>Results are not connected yet</b><p>This screen is ready for verified scores, final results and settled market outcomes from the licensed provider.</p><button onClick={()=>openView("Overview")}>Browse events <ArrowRight size={15}/></button></div></section> : <section className="ss-page">
-          <div className="ss-page-heading"><div><span className="ss-eyebrow">SETTA SPORTS / DEMO ENVIRONMENT</span><h1>{view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":"Your next match starts here."}</h1><p>{view==="Live"?"A dedicated view for in-play event cards and match centre layouts.":view==="Upcoming"?"Browse scheduled events and explore available demo markets.":view==="Virtual games"?"A separate arena for simulated competitions and virtual event formats.":"A clearer way to discover events, compare markets and build your bet slip."}</p></div><span className="ss-demo-status"><i/> SIMULATED DATA</span></div>
+          <div className="ss-page-heading"><div><span className="ss-eyebrow">SETTA SPORTS / DEMO ENVIRONMENT</span><h1>{view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":"Your next match starts here."}</h1><p>{view==="Live"?"A dedicated view for in-play event cards and match centre layouts.":view==="Upcoming"?"Browse scheduled events and explore available demo markets.":view==="Virtual games"?"A separate arena for simulated competitions and virtual event formats.":"A clearer way to discover events, compare markets and build your bet slip."}</p></div><span className="ss-demo-status"><i/> {feedStatus==="live"?"API-SPORTS FIXTURES":"SAMPLE FIXTURES"}</span></div>
           {view==="Overview"&&<div className="ss-hero"><div className="ss-hero-copy"><span className="ss-hero-label"><Sparkles size={14}/> THE SETTA MATCH CENTRE</span><h2>Every fixture.<br/><em>One clear view.</em></h2><p>Explore event cards, compare outcomes and build a demo bet slip in a cleaner sportsbook experience.</p><button onClick={()=>document.getElementById("ss-events")?.scrollIntoView({behavior:"smooth"})}>Explore events <ArrowRight size={16}/></button></div><div className="ss-hero-visual"><div className="ss-visual-ring ring-one"/><div className="ss-visual-ring ring-two"/><div className="ss-visual-core"><Activity size={32}/></div><div className="ss-visual-tag tag-top"><span/> MATCH CENTRE <b>01</b></div><div className="ss-visual-tag tag-bottom">BUILT FOR THE MOMENT <b>SETTA</b></div></div></div>}
           <div className="ss-feature-row"><div><span className="ss-feature-icon"><Activity size={17}/></span><div><b>Live centre</b><small>Dedicated in-play match view</small></div></div><div><span className="ss-feature-icon"><BarChart3 size={17}/></span><div><b>Clear markets</b><small>Quick, readable selections</small></div></div><div><span className="ss-feature-icon"><ShieldCheck size={17}/></span><div><b>Demo only</b><small>No cash deposits or payouts</small></div></div></div>
           <div className="ss-event-toolbar" id="ss-events"><div className="ss-sport-tabs">{sports.map(s=><button key={s} className={sport===s?"active":""} onClick={()=>setSport(s)}>{s}</button>)}</div><label className="ss-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search teams, leagues or sports"/></label></div>
           <div className="ss-section-title"><div><span className="ss-eyebrow">{view==="Live"?"IN-PLAY CENTRE":view==="Upcoming"?"SCHEDULED EVENTS":view==="Virtual games"?"SIMULATED COMPETITIONS":"DISCOVER EVENTS"}</span><h2>{view==="Live"?"Live now":view==="Upcoming"?"Coming up":view==="Virtual games"?"Virtual competitions":"Featured events"} <small>{filtered.length} EVENTS</small></h2></div><button className="ss-filter" onClick={()=>setFilter(v=>v==="All"?"Football":"All")}><Filter size={15}/> {filter==="All"?"Filter":"Football only"}</button></div>
           <div className="ss-event-list">{filtered.length===0?<div className="ss-no-events">No sample events match this filter. Try another sport or search.</div>:filtered.map(e=><article className="ss-event-card" key={e.id}>
-            <div className="ss-event-meta"><span>{e.country.toUpperCase()} <i>·</i> {e.league}</span>{e.state==="LIVE"?<b className="ss-live-badge"><i/> LIVE SIM <em>{e.minute}</em></b>:<b className="ss-start-time"><Clock3 size={13}/>{e.start}</b>}</div>
-            <div className="ss-event-main"><div className="ss-teams"><div className="ss-team-row"><span className="ss-team-mark">{e.homeCode}</span><b>{e.home}</b>{e.score&&<strong>{e.score.split(" : ")[0]}</strong>}</div><div className="ss-team-row"><span className="ss-team-mark">{e.awayCode}</span><b>{e.away}</b>{e.score&&<strong>{e.score.split(" : ")[1]}</strong>}</div></div><div className="ss-quick-markets"><div className="ss-market-caption"><span>POPULAR MARKETS</span><span>DEMO ODDS</span></div><div className="ss-quick-odds">{e.markets.map(m=><button key={m.id} className={selected.some(p=>p.eventId===e.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(e,m)}><small>{m.name}</small><b>{m.odds.toFixed(2)}</b>{selected.some(p=>p.eventId===e.id&&p.marketId===m.id)&&<Check size={12}/>}</button>)}</div></div></div>
-            <div className="ss-event-foot"><span><Info size={13}/> Sample event · not live provider data</span><button onClick={()=>{setDetail(e);setDetailTab("Popular");}}>View match details <ArrowRight size={14}/></button></div>
+            <div className="ss-event-meta"><span>{e.country.toUpperCase()} <i>·</i> {e.league}</span>{e.state==="LIVE"?<b className="ss-live-badge"><i/> LIVE <em>{e.minute}</em></b>:<b className="ss-start-time"><Clock3 size={13}/>{e.start}</b>}</div>
+            <div className="ss-event-main"><div className="ss-teams"><div className="ss-team-row"><span className="ss-team-mark">{e.homeCode}</span><b>{e.home}</b>{e.score&&<strong>{e.score.split(" : ")[0]}</strong>}</div><div className="ss-team-row"><span className="ss-team-mark">{e.awayCode}</span><b>{e.away}</b>{e.score&&<strong>{e.score.split(" : ")[1]}</strong>}</div></div><div className="ss-quick-markets"><div className="ss-market-caption"><span>{e.source==="provider"?"MARKETS":"POPULAR MARKETS"}</span><span>{e.source==="provider"?"ODDS NOT AVAILABLE":"DEMO ODDS"}</span></div>{e.markets.length?<div className="ss-quick-odds">{e.markets.map(m=><button key={m.id} className={selected.some(p=>p.eventId===e.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(e,m)}><small>{m.name}</small><b>{m.odds.toFixed(2)}</b>{selected.some(p=>p.eventId===e.id&&p.marketId===m.id)&&<Check size={12}/>}</button>)}</div>:<div className="ss-no-events">Fixture loaded. Odds are not included in this free API feed.</div>}</div></div>
+            <div className="ss-event-foot"><span><Info size={13}/> {e.source==="provider"?"Live API-Sports fixture":"Sample event · demo data"}</span><button onClick={()=>{setDetail(e);setDetailTab("Popular");}}>View match details <ArrowRight size={14}/></button></div>
           </article>)}</div>
-          <div className="ss-data-note"><ShieldCheck size={16}/><p><b>Demo environment.</b> Fixtures, scores and odds shown here are illustrative sample data. Live schedules, in-play updates, markets and settlement will be connected to the licensed sportsbook provider in the next integration stage.</p></div>
+          <div className="ss-data-note"><ShieldCheck size={16}/><p><b>{feedStatus==="live"?"Live fixture feed connected.":"Sample fixture mode."}</b> {feedStatus==="live"?"Football fixtures and live scores are supplied by API-Sports. The free feed does not supply the betting odds shown by a sportsbook, so no live odds are being invented. Other sports and virtual competitions remain illustrative demo data.":"Setta is showing illustrative fixtures because the API-Sports feed is not currently available. Virtual credits and demo bet history remain local to this browser."}</p></div>
         </section>}
       </div>
     </section>

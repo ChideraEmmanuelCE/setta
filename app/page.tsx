@@ -1,122 +1,144 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  Activity, ArrowDownLeft, ArrowLeft, ArrowRight, BarChart3, Bell, Check, ChevronDown,
-  CircleHelp, Clock3, Flame, Gift, Home, Menu, Minus, Plus, Search, ShieldCheck,
-  ShoppingBag, Sparkles, Ticket, Trophy, Wallet, X, Zap, Target, CircleUserRound,
+  Activity, ArrowDownRight, ArrowRight, BarChart3, Bell, CalendarDays, Check,
+  ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Compass, Crown,
+  Filter, Gift, Headphones, Home, Info, Menu, Minus, Plus, Search, Settings2,
+  ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Trophy, Wallet, X, Zap
 } from "lucide-react";
 import "./sports-demo.css";
 
-type Match = {
-  id: string; league: string; sport: string; country: string; time: string; status: "LIVE" | "UPCOMING";
-  home: string; away: string; homeCode: string; awayCode: string; score?: string;
-  markets: { id: string; label: string; odds: number }[];
+type Market = { id: string; name: string; odds: number };
+type Event = {
+  id: string; sport: string; league: string; country: string; home: string; away: string;
+  homeCode: string; awayCode: string; start: string; state: "LIVE" | "UPCOMING";
+  score?: string; minute?: string; markets: Market[];
 };
-type Pick = { matchId: string; match: string; marketId: string; market: string; odds: number };
+type Selection = { eventId: string; event: string; marketId: string; market: string; odds: number };
 
-const matches: Match[] = [
-  { id:"m1", league:"Premier League", sport:"Football", country:"ENGLAND", time:"62'", status:"LIVE", home:"Arsenal", away:"Liverpool", homeCode:"ARS", awayCode:"LIV", score:"2 : 1", markets:[{id:"h",label:"Arsenal",odds:2.12},{id:"d",label:"Draw",odds:3.25},{id:"a",label:"Liverpool",odds:3.4}] },
-  { id:"m2", league:"La Liga", sport:"Football", country:"SPAIN", time:"78'", status:"LIVE", home:"Real Madrid", away:"Sevilla", homeCode:"RMA", awayCode:"SEV", score:"1 : 0", markets:[{id:"h",label:"Real Madrid",odds:1.42},{id:"d",label:"Draw",odds:4.3},{id:"a",label:"Sevilla",odds:7.2}] },
-  { id:"m3", league:"Serie A", sport:"Football", country:"ITALY", time:"Today, 20:45", status:"UPCOMING", home:"Inter Milan", away:"Juventus", homeCode:"INT", awayCode:"JUV", markets:[{id:"h",label:"Inter Milan",odds:2.05},{id:"d",label:"Draw",odds:3.1},{id:"a",label:"Juventus",odds:3.65}] },
-  { id:"m4", league:"UEFA Champions League", sport:"Football", country:"EUROPE", time:"Today, 21:00", status:"UPCOMING", home:"Barcelona", away:"Bayern Munich", homeCode:"BAR", awayCode:"BAY", markets:[{id:"h",label:"Barcelona",odds:2.3},{id:"d",label:"Draw",odds:3.6},{id:"a",label:"Bayern Munich",odds:2.8}] },
-  { id:"m5", league:"NBA", sport:"Basketball", country:"USA", time:"Today, 23:30", status:"UPCOMING", home:"Boston Celtics", away:"LA Lakers", homeCode:"BOS", awayCode:"LAL", markets:[{id:"h",label:"Boston Celtics",odds:1.72},{id:"d",label:"Draw",odds:12},{id:"a",label:"LA Lakers",odds:2.15}] },
-  { id:"m6", league:"Premier League", sport:"Football", country:"ENGLAND", time:"Tomorrow, 17:30", status:"UPCOMING", home:"Chelsea", away:"Tottenham", homeCode:"CHE", awayCode:"TOT", markets:[{id:"h",label:"Chelsea",odds:2.4},{id:"d",label:"Draw",odds:3.4},{id:"a",label:"Tottenham",odds:2.75}] },\n  { id:"m7", league:"ATP Tour", sport:"Tennis", country:"AUSTRALIA", time:"Today, 18:00", status:"UPCOMING", home:"Jannik Sinner", away:"Carlos Alcaraz", homeCode:"SIN", awayCode:"ALC", markets:[{id:"h",label:"Jannik Sinner",odds:1.88},{id:"d",label:"Retired",odds:15},{id:"a",label:"Carlos Alcaraz",odds:1.95}] },\n  { id:"m8", league:"Setta Virtual League", sport:"Virtual", country:"SETTA ARENA", time:"Next round, 2 min", status:"UPCOMING", home:"City Legends", away:"United Stars", homeCode:"CL", awayCode:"US", markets:[{id:"h",label:"City Legends",odds:2.05},{id:"d",label:"Draw",odds:3.2},{id:"a",label:"United Stars",odds:2.95}] },
+const events: Event[] = [
+  { id:"ev-01", sport:"Football", league:"Premier League", country:"England", home:"Arsenal", away:"Liverpool", homeCode:"ARS", awayCode:"LIV", start:"62 min", state:"LIVE", score:"2 : 1", minute:"62'", markets:[{id:"home",name:"Arsenal",odds:2.12},{id:"draw",name:"Draw",odds:3.25},{id:"away",name:"Liverpool",odds:3.4}] },
+  { id:"ev-02", sport:"Football", league:"La Liga", country:"Spain", home:"Real Madrid", away:"Sevilla", homeCode:"RMA", awayCode:"SEV", start:"78 min", state:"LIVE", score:"1 : 0", minute:"78'", markets:[{id:"home",name:"Real Madrid",odds:1.42},{id:"draw",name:"Draw",odds:4.3},{id:"away",name:"Sevilla",odds:7.2}] },
+  { id:"ev-03", sport:"Football", league:"Serie A", country:"Italy", home:"Inter Milan", away:"Juventus", homeCode:"INT", awayCode:"JUV", start:"20:45", state:"UPCOMING", markets:[{id:"home",name:"Inter Milan",odds:2.05},{id:"draw",name:"Draw",odds:3.1},{id:"away",name:"Juventus",odds:3.65}] },
+  { id:"ev-04", sport:"Football", league:"UEFA Champions League", country:"Europe", home:"Barcelona", away:"Bayern Munich", homeCode:"BAR", awayCode:"BAY", start:"21:00", state:"UPCOMING", markets:[{id:"home",name:"Barcelona",odds:2.3},{id:"draw",name:"Draw",odds:3.6},{id:"away",name:"Bayern Munich",odds:2.8}] },
+  { id:"ev-05", sport:"Basketball", league:"NBA", country:"United States", home:"Boston Celtics", away:"LA Lakers", homeCode:"BOS", awayCode:"LAL", start:"23:30", state:"UPCOMING", markets:[{id:"home",name:"Boston Celtics",odds:1.72},{id:"draw",name:"Draw",odds:12},{id:"away",name:"LA Lakers",odds:2.15}] },
+  { id:"ev-06", sport:"Football", league:"Premier League", country:"England", home:"Chelsea", away:"Tottenham", homeCode:"CHE", awayCode:"TOT", start:"Tomorrow, 17:30", state:"UPCOMING", markets:[{id:"home",name:"Chelsea",odds:2.4},{id:"draw",name:"Draw",odds:3.4},{id:"away",name:"Tottenham",odds:2.75}] },
+  { id:"ev-07", sport:"Tennis", league:"ATP Tour", country:"Australia", home:"Jannik Sinner", away:"Carlos Alcaraz", homeCode:"SIN", awayCode:"ALC", start:"18:00", state:"UPCOMING", markets:[{id:"home",name:"Jannik Sinner",odds:1.88},{id:"away",name:"Carlos Alcaraz",odds:1.95}] },
+  { id:"ev-08", sport:"Virtual", league:"Setta Virtual League", country:"Setta Arena", home:"City Legends", away:"United Stars", homeCode:"CL", awayCode:"US", start:"Next round · 02:00", state:"UPCOMING", markets:[{id:"home",name:"City Legends",odds:2.05},{id:"draw",name:"Draw",odds:3.2},{id:"away",name:"United Stars",odds:2.95}] }
 ];
-
 const sports = ["All sports","Football","Basketball","Tennis","Virtual"];
-const navItems = [{label:"Sports",icon:Home},{label:"Live now",icon:Activity},{label:"My bets",icon:Ticket},{label:"Promotions",icon:Gift}];
-const money = (n:number) => n.toLocaleString("en-NG",{maximumFractionDigits:2});
+const nav = [
+  {label:"Overview",icon:Home},{label:"Live",icon:Activity},{label:"Upcoming",icon:CalendarDays},
+  {label:"Virtual games",icon:Zap},{label:"My bets",icon:Ticket},{label:"Results",icon:Trophy},
+  {label:"Promotions",icon:Gift}
+];
+const fmt = (n:number) => n.toLocaleString("en-NG",{maximumFractionDigits:2});
+const initials = (s:string) => s.split(" ").map(x=>x[0]).join("").slice(0,3).toUpperCase();
 
 export default function SettaSportsDemo() {
-  const [balance,setBalance] = useState(100000);
-  const [picks,setPicks] = useState<Pick[]>([]);
-  const [stake,setStake] = useState("500");
-  const [section,setSection] = useState("Sports");
+  const [view,setView] = useState("Overview");
   const [sport,setSport] = useState("All sports");
-  const [market,setMarket] = useState("1X2");
-  const [search,setSearch] = useState("");
+  const [query,setQuery] = useState("");
+  const [selected,setSelected] = useState<Selection[]>([]);
+  const [stake,setStake] = useState("500");
+  const [balance,setBalance] = useState(100000);
   const [slipOpen,setSlipOpen] = useState(false);
-  const [history,setHistory] = useState<{id:number;selections:Pick[];stake:number;return:number;time:string;status:string}[]>([]);
+  const [mobileNav,setMobileNav] = useState(false);
+  const [detail,setDetail] = useState<Event|null>(null);
+  const [detailTab,setDetailTab] = useState("Popular");
   const [toast,setToast] = useState("");
-  const [mobileMenu,setMobileMenu] = useState(false);
-
-  useEffect(()=>{ const saved=window.localStorage.getItem("setta-demo-balance"); if(saved && Number.isFinite(Number(saved))) setBalance(Number(saved)); },[]);
-  useEffect(()=>{ window.localStorage.setItem("setta-demo-balance",String(balance)); },[balance]);
-  const totalOdds = useMemo(()=>picks.reduce((n,p)=>n*p.odds,1),[picks]);
-  const stakeValue = Math.max(0,Number(stake)||0);
-  const potential = stakeValue*totalOdds;
-  const visible = matches.filter(m=>(sport==="All sports" || m.sport===sport) && (section!=="Live now" || m.status==="LIVE") && (search==="" || (m.home+" "+m.away+" "+m.league).toLowerCase().includes(search.toLowerCase())));
-  const notify = (message:string)=>{setToast(message);window.setTimeout(()=>setToast(""),2600);};
-  const togglePick = (match:Match, outcome:{id:string;label:string;odds:number})=>{
-    const exists=picks.some(p=>p.matchId===match.id);
-    if(exists) setPicks(old=>old.filter(p=>p.matchId!==match.id));
-    else setPicks(old=>[...old.filter(p=>p.matchId!==match.id),{matchId:match.id,match:match.home+" vs "+match.away,marketId:outcome.id,market:outcome.label,odds:outcome.odds}]);
+  const [history,setHistory] = useState<{id:number; picks:Selection[]; stake:number; return:number; status:string; date:string}[]>([]);
+  const [showBalance,setShowBalance] = useState(true);
+  const [filter,setFilter] = useState("All");
+  const stakeAmount = Math.max(0,Number(stake)||0);
+  const totalOdds = selected.reduce((v,p)=>v*p.odds,1);
+  const potential = stakeAmount*totalOdds;
+  const filtered = useMemo(()=>events.filter(e=>
+    (sport==="All sports"||e.sport===sport) &&
+    (view!=="Live"||e.state==="LIVE") &&
+    (view!=="Upcoming"||e.state==="UPCOMING") &&
+    (view!=="Virtual games"||e.sport==="Virtual") &&
+    (filter==="All"||e.sport===filter) &&
+    (query===""||(e.home+" "+e.away+" "+e.league+" "+e.sport).toLowerCase().includes(query.toLowerCase()))
+  ),[sport,view,filter,query]);
+  const notify=(message:string)=>{setToast(message);window.setTimeout(()=>setToast(""),2600);};
+  const choose=(event:Event,market:Market)=>{
+    setSelected(old=>old.some(p=>p.eventId===event.id)
+      ? old.filter(p=>p.eventId!==event.id)
+      : [...old.filter(p=>p.eventId!==event.id),{eventId:event.id,event:event.home+" vs "+event.away,marketId:market.id,market:market.name,odds:market.odds}]);
   };
-  const placeBet = ()=>{
-    if(!picks.length || stakeValue<=0) return notify("Add a selection and enter a stake first.");
-    if(stakeValue>balance) return notify("Not enough demo credits. Add more demo credits to continue.");
-    const record={id:Date.now(),selections:[...picks],stake:stakeValue,return:potential,time:new Date().toLocaleString(),status:"Pending demo result"};
-    setHistory(old=>[record,...old]);setBalance(old=>old-stakeValue);setPicks([]);setSlipOpen(false);setSection("My bets");notify("Demo bet placed. No money was used.");
+  const placeBet=()=>{
+    if(!selected.length||stakeAmount<=0)return notify("Choose an outcome and enter a valid stake.");
+    if(stakeAmount>balance)return notify("Your demo balance is too low for this stake.");
+    setHistory(old=>[{id:Date.now(),picks:[...selected],stake:stakeAmount,return:potential,status:"Open · simulation",date:new Date().toLocaleString()},...old]);
+    setBalance(v=>v-stakeAmount);setSelected([]);setSlipOpen(false);setView("My bets");notify("Demo bet recorded. No money was used.");
   };
-  const addCredits=()=>{setBalance(old=>old+50000);notify("50,000 demo credits added to your balance.");};
+  const openView=(v:string)=>{setView(v);setDetail(null);setMobileNav(false);setSlipOpen(false);};
+  const heading=view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":view==="My bets"?"My bets":view==="Results"?"Results":view==="Promotions"?"Promotions":"Sports overview";
 
-  return <main className="sd-app">
-    <aside className={"sd-sidebar "+(mobileMenu?"sd-sidebar-open":"")}>
-      <a className="sd-brand" href="/"><span className="sd-brand-mark">S</span><span>setta<span className="sd-brand-dot">.</span></span></a>
-      <div className="sd-demo-tag"><span/> DEMO ARENA</div>
-      <div className="sd-side-label">MENU</div>
-      <nav className="sd-nav">{navItems.map(item=><button key={item.label} onClick={()=>{setSection(item.label);setMobileMenu(false);}} className={section===item.label?"active":""}><item.icon size={17}/>{item.label}{item.label==="Live now"&&<i className="sd-nav-live"/>}</button>)}</nav>
-      <div className="sd-side-label sd-sport-label">SPORTS</div>
-      <nav className="sd-nav sd-sport-nav">{["Football","Basketball","Tennis","Virtual"].map((s,i)=><button key={s} onClick={()=>{setSport(s);setSection("Sports");setMobileMenu(false);}} className={sport===s?"active":""}><span className="sd-sport-icon">{["⚽","🏀","🎾","✦"][i]}</span>{s}</button>)}</nav>
-      <div className="sd-sidebar-bottom">
-        <div className="sd-responsible"><ShieldCheck size={17}/><b>Play responsibly</b><p>This is a simulation using virtual credits only.</p></div>
-        <button className="sd-profile" onClick={()=>notify("Profile settings will be available in a later build.")}><span className="sd-avatar">S</span><span><b>Demo player</b><small>Free play account</small></span><ChevronDown size={15}/></button>
+  return <main className="setta-sports">
+    <aside className={"ss-sidebar "+(mobileNav?"ss-sidebar-open":"")}>
+      <a href="/" className="ss-brand"><span className="ss-brand-symbol">S</span><span>setta<span>.</span></span></a>
+      <div className="ss-mode"><i/> SPORTS SIMULATOR <b>DEMO</b></div>
+      <div className="ss-nav-label">WORKSPACE</div>
+      <nav className="ss-nav">{nav.map(item=><button key={item.label} onClick={()=>openView(item.label)} className={view===item.label?"active":""}><item.icon size={17}/><span>{item.label}</span>{item.label==="Live"&&<i className="ss-live-indicator"/>}</button>)}</nav>
+      <div className="ss-nav-label ss-sports-label">SPORTS</div>
+      <nav className="ss-nav ss-sports-nav">{sports.slice(1).map((s,i)=><button key={s} className={sport===s?"active":""} onClick={()=>{setSport(s);openView(s==="Virtual"?"Virtual games":"Overview");}}><span className={"ss-sport-glyph glyph-"+i}>{["F","B","T","V"][i]}</span><span>{s}</span></button>)}</nav>
+      <div className="ss-sidebar-foot">
+        <div className="ss-safe"><ShieldCheck size={17}/><div><b>Demo environment</b><p>Credits have no cash value.</p></div></div>
+        <button className="ss-account" onClick={()=>notify("Account settings are part of the next interface pass.")}><span className="ss-avatar">DP</span><span><b>Demo player</b><small>Free play account</small></span><ChevronDown size={15}/></button>
       </div>
     </aside>
-    {mobileMenu&&<button className="sd-scrim" onClick={()=>setMobileMenu(false)} aria-label="Close menu"/>}
-    <section className="sd-main">
-      <header className="sd-topbar">
-        <button className="sd-menu-btn" onClick={()=>setMobileMenu(true)} aria-label="Open menu"><Menu size={21}/></button>
-        <div className="sd-breadcrumb">Setta <span>/</span> <b>{section}</b></div>
-        <div className="sd-top-actions"><div className="sd-balance"><span className="sd-coin">S</span><span><small>DEMO BALANCE</small><b>{money(balance)} <i>SC</i></b></span><button onClick={addCredits} aria-label="Add demo credits"><Plus size={16}/></button></div><button className="sd-icon-btn" onClick={()=>notify("You're all caught up.")} aria-label="Notifications"><Bell size={18}/><i/></button></div>
+    {mobileNav&&<button className="ss-scrim" aria-label="Close navigation" onClick={()=>setMobileNav(false)}/>}
+    <section className="ss-main">
+      <header className="ss-header">
+        <button className="ss-menu" onClick={()=>setMobileNav(true)} aria-label="Open navigation"><Menu size={20}/></button>
+        <div className="ss-crumb"><span>Setta</span><ChevronRight size={13}/><b>{heading}</b></div>
+        <div className="ss-header-right">
+          <div className="ss-wallet"><span className="ss-wallet-icon"><Wallet size={17}/></span><div><small>DEMO BALANCE</small><b>{showBalance?fmt(balance):"••••••"} <em>SC</em></b></div><button onClick={()=>setShowBalance(v=>!v)} aria-label="Toggle balance visibility"><Info size={15}/></button></div>
+          <button className="ss-notify" aria-label="Notifications" onClick={()=>notify("You're all caught up.")}><Bell size={18}/><i/></button>
+        </div>
       </header>
-      <div className="sd-content">
-        <div className="sd-welcome"><div><div className="sd-kicker"><span/> SETTA SPORTS SIMULATOR</div><h1>{section==="My bets"?"Your bet history":section==="Live now"?"Live action. Live energy.":"The game is always on."}</h1><p>{section==="My bets"?"Every demo selection, all in one place.": "Explore the fixtures, make your picks and test your instincts."}</p></div><div className="sd-welcome-actions"><span className="sd-demo-pill"><span/> VIRTUAL CREDITS ONLY</span></div></div>
-
-        {section!=="My bets"&&<div className="sd-hero">
-          <div className="sd-hero-copy"><div className="sd-hero-eyebrow"><Flame size={14}/> THE SETTA MATCHDAY</div><h2>Every match.<br/><em>Your call.</em></h2><p>Pick your outcome, build your slip and see how your predictions stack up. All in demo mode.</p><button onClick={()=>{setSection("Sports");document.getElementById("sd-fixtures")?.scrollIntoView({behavior:"smooth"});}}>Explore fixtures <ArrowRight size={16}/></button></div>
-          <div className="sd-hero-art"><div className="sd-hero-orbit sd-orbit-a"/><div className="sd-hero-orbit sd-orbit-b"/><div className="sd-ball">⚽</div><div className="sd-hero-stat"><span className="sd-live-dot"/> LIVE MATCHES <b>02</b></div><div className="sd-hero-foot">PICK YOUR SIDE <span>01 / 04</span></div></div>
-        </div>}
-
-        {section==="My bets"?<div className="sd-history">
-          <div className="sd-section-title"><div><span>YOUR ACTIVITY</span><h2>My demo bets</h2></div><span className="sd-history-count">{history.length} BETS</span></div>
-          {history.length===0?<div className="sd-empty"><div><Ticket size={25}/></div><h3>No bets yet</h3><p>Your demo bets will show up here after you place a selection.</p><button onClick={()=>setSection("Sports")}>Browse fixtures <ArrowRight size={15}/></button></div>:history.map(b=><article className="sd-history-card" key={b.id}><div className="sd-history-head"><span>DEMO BET #{String(b.id).slice(-6)}</span><i>{b.status}</i></div>{b.selections.map(p=><div className="sd-history-pick" key={p.matchId}><span>{p.match}<small>{p.market}</small></span><b>{p.odds.toFixed(2)}</b></div>)}<div className="sd-history-foot"><span>Stake <b>{money(b.stake)} SC</b></span><span>Potential return <b>{money(b.return)} SC</b></span><small>{b.time}</small></div></article>)}
-        </div>:<>
-          <div className="sd-toolbar" id="sd-fixtures"><div className="sd-sport-tabs">{sports.map(s=><button key={s} onClick={()=>setSport(s)} className={sport===s?"selected":""}>{s}</button>)}</div><label className="sd-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search teams or leagues"/></label></div>
-          <div className="sd-section-title"><div><span>{section==="Live now"?"HAPPENING RIGHT NOW":"TOP EVENTS"}</span><h2>{section==="Live now"?"Live matches":"Popular fixtures"} <i className="sd-count">{visible.length} EVENTS</i></h2></div><button className="sd-view-all" onClick={()=>{setSection("Live now");setSport("All sports");}}>View live <ArrowRight size={15}/></button></div>
-          <div className="sd-match-list">
-            {visible.length===0?<div className="sd-no-matches">No demo fixtures match this filter. Try another sport or search.</div>:visible.map(m=><article className="sd-match-card" key={m.id}>
-              <div className="sd-match-meta"><span>{m.country} <i>·</i> {m.league}</span>{m.status==="LIVE"?<b className="sd-live-label"><i/> LIVE <em>{m.time}</em></b>:<b className="sd-time"><Clock3 size={12}/>{m.time}</b>}</div>
-              <div className="sd-match-body"><div className="sd-teams"><div className="sd-team"><span className={"sd-team-badge badge-"+m.homeCode}>{m.homeCode.slice(0,1)}</span><b>{m.home}</b>{m.score&&<strong>{m.score.split(" : ")[0]}</strong>}</div><div className="sd-team"><span className={"sd-team-badge badge-"+m.awayCode}>{m.awayCode.slice(0,1)}</span><b>{m.away}</b>{m.score&&<strong>{m.score.split(" : ")[1]}</strong>}</div></div>
-                <div className="sd-markets"><div className="sd-market-head"><span>1X2</span><span>DEMO ODDS</span></div><div className="sd-odds">{m.markets.map(o=>{const active=picks.some(p=>p.matchId===m.id&&p.marketId===o.id);return <button key={o.id} className={active?"picked":""} onClick={()=>togglePick(m,o)}><small>{o.label}</small><b>{o.odds.toFixed(2)}</b>{active&&<Check size={12}/>}</button>})}</div></div>
-              </div>
-              <div className="sd-match-bottom"><span><BarChart3 size={13}/> Match winner</span><button onClick={()=>notify("Additional demo markets are coming soon.")}>More markets <ArrowRight size={13}/></button></div>
-            </article>)}
+      <div className="ss-content">
+        {detail ? <section className="ss-detail-view">
+          <button className="ss-back" onClick={()=>setDetail(null)}><ChevronLeft size={16}/> Back to events</button>
+          <div className="ss-detail-card">
+            <div className="ss-detail-meta"><span>{detail.country} · {detail.league}</span><b className={detail.state==="LIVE"?"is-live":""}>{detail.state==="LIVE"?"LIVE SIMULATION":detail.start}</b></div>
+            <div className="ss-detail-score"><div><span className="ss-team-mark">{detail.homeCode}</span><b>{detail.home}</b></div><strong>{detail.score||"VS"}</strong><div><span className="ss-team-mark">{detail.awayCode}</span><b>{detail.away}</b></div></div>
+            <div className="ss-detail-sub">Sample event for interface testing · Not connected to a live sports feed</div>
           </div>
-        </>}
-        <div className="sd-footer-note"><ShieldCheck size={15}/><span>Setta Demo Arena is for entertainment and product testing. Credits have no cash value and cannot be purchased, withdrawn or exchanged.</span></div>
+          <div className="ss-market-tabs">{["Popular","Match result","Goals","Half time","Player markets"].map(t=><button key={t} className={detailTab===t?"active":""} onClick={()=>setDetailTab(t)}>{t}</button>)}</div>
+          <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>{detailTab}</b><small>Illustrative demo prices</small></div><SlidersHorizontal size={17}/></div><div className="ss-detail-odds">{detail.markets.map(m=><button key={m.id} className={selected.some(p=>p.eventId===detail.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(detail,m)}><span>{m.name}</span><b>{m.odds.toFixed(2)}</b></button>)}</div></div>
+          <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>More markets</b><small>Market catalogue preview</small></div></div><div className="ss-coming-grid">{["Double chance","Both teams to score","Total goals","Asian handicap"].map(m=><button key={m} onClick={()=>notify("This market will be supplied by the licensed sportsbook API.")}>{m}<ArrowRight size={14}/></button>)}</div></div>
+        </section> : view==="My bets" ? <section className="ss-page">
+          <div className="ss-page-heading"><div><span className="ss-eyebrow">YOUR ACTIVITY</span><h1>My bets</h1><p>Review your demo selections and their simulated status.</p></div><span className="ss-count-pill">{history.length} BETS</span></div>
+          <div className="ss-history-tabs"><button className="active">All bets</button><button onClick={()=>setHistory(h=>h.filter(x=>x.status.startsWith("Open")))}>Open</button><button onClick={()=>notify("Settled demo results will appear after the simulation engine is added.")}>Settled</button></div>
+          {history.length===0?<div className="ss-empty"><div><Ticket size={23}/></div><b>No bets placed yet</b><p>Your demo bet history will appear here when you make a selection.</p><button onClick={()=>openView("Overview")}>Explore sports <ArrowRight size={15}/></button></div>:history.map(b=><article className="ss-bet-card" key={b.id}><div className="ss-bet-top"><span>BET #{String(b.id).slice(-7)}</span><i>{b.status}</i></div>{b.picks.map(p=><div className="ss-bet-pick" key={p.eventId}><div><b>{p.market}</b><small>{p.event}</small></div><strong>{p.odds.toFixed(2)}</strong></div>)}<div className="ss-bet-foot"><span>Stake <b>{fmt(b.stake)} SC</b></span><span>Potential return <b>{fmt(b.return)} SC</b></span><time>{b.date}</time></div></article>)}
+        </section> : view==="Promotions" ? <section className="ss-page">
+          <div className="ss-page-heading"><div><span className="ss-eyebrow">SETTA EXTRAS</span><h1>Promotions</h1><p>Explore the reward areas prepared for future provider integration.</p></div></div>
+          <div className="ss-promo-grid"><article className="ss-promo-card promo-dark"><span>01 / WELCOME</span><Gift size={25}/><h2>Welcome to Setta</h2><p>Start exploring the sportsbook simulator with your demo balance.</p><button onClick={()=>openView("Overview")}>Explore sports <ArrowRight size={15}/></button></article><article className="ss-promo-card"><span>02 / CHALLENGES</span><Trophy size={25}/><h2>Prediction challenges</h2><p>Challenge formats and leaderboard rewards will be configured in a later stage.</p><button onClick={()=>notify("Challenge rewards are not active in this build.")}>View details <ArrowRight size={15}/></button></article><article className="ss-promo-card"><span>03 / REWARDS</span><Crown size={25}/><h2>Player rewards</h2><p>A dedicated space for future loyalty and activity rewards.</p><button onClick={()=>notify("Rewards are not active in this build.")}>Learn more <ArrowRight size={15}/></button></article></div>
+        </section> : view==="Results" ? <section className="ss-page"><div className="ss-page-heading"><div><span className="ss-eyebrow">EVENT CENTRE</span><h1>Results</h1><p>Completed event results will appear here when a sports data provider is connected.</p></div></div><div className="ss-empty"><div><Trophy size={23}/></div><b>Results are not connected yet</b><p>This screen is ready for verified scores, final results and settled market outcomes from the licensed provider.</p><button onClick={()=>openView("Overview")}>Browse events <ArrowRight size={15}/></button></div></section> : <section className="ss-page">
+          <div className="ss-page-heading"><div><span className="ss-eyebrow">SETTA SPORTS / DEMO ENVIRONMENT</span><h1>{view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":"Your next match starts here."}</h1><p>{view==="Live"?"A dedicated view for in-play event cards and match centre layouts.":view==="Upcoming"?"Browse scheduled events and explore available demo markets.":view==="Virtual games"?"A separate arena for simulated competitions and virtual event formats.":"A clearer way to discover events, compare markets and build your bet slip."}</p></div><span className="ss-demo-status"><i/> SIMULATED DATA</span></div>
+          {view==="Overview"&&<div className="ss-hero"><div className="ss-hero-copy"><span className="ss-hero-label"><Sparkles size={14}/> THE SETTA MATCH CENTRE</span><h2>Every fixture.<br/><em>One clear view.</em></h2><p>Explore event cards, compare outcomes and build a demo bet slip in a cleaner sportsbook experience.</p><button onClick={()=>document.getElementById("ss-events")?.scrollIntoView({behavior:"smooth"})}>Explore events <ArrowRight size={16}/></button></div><div className="ss-hero-visual"><div className="ss-visual-ring ring-one"/><div className="ss-visual-ring ring-two"/><div className="ss-visual-core"><Activity size={32}/></div><div className="ss-visual-tag tag-top"><span/> MATCH CENTRE <b>01</b></div><div className="ss-visual-tag tag-bottom">BUILT FOR THE MOMENT <b>SETTA</b></div></div></div>}
+          <div className="ss-feature-row"><div><span className="ss-feature-icon"><Activity size={17}/></span><div><b>Live centre</b><small>Dedicated in-play match view</small></div></div><div><span className="ss-feature-icon"><BarChart3 size={17}/></span><div><b>Clear markets</b><small>Quick, readable selections</small></div></div><div><span className="ss-feature-icon"><ShieldCheck size={17}/></span><div><b>Demo only</b><small>No cash deposits or payouts</small></div></div></div>
+          <div className="ss-event-toolbar" id="ss-events"><div className="ss-sport-tabs">{sports.map(s=><button key={s} className={sport===s?"active":""} onClick={()=>setSport(s)}>{s}</button>)}</div><label className="ss-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search teams, leagues or sports"/></label></div>
+          <div className="ss-section-title"><div><span className="ss-eyebrow">{view==="Live"?"IN-PLAY CENTRE":view==="Upcoming"?"SCHEDULED EVENTS":view==="Virtual games"?"SIMULATED COMPETITIONS":"DISCOVER EVENTS"}</span><h2>{view==="Live"?"Live now":view==="Upcoming"?"Coming up":view==="Virtual games"?"Virtual competitions":"Featured events"} <small>{filtered.length} EVENTS</small></h2></div><button className="ss-filter" onClick={()=>setFilter(v=>v==="All"?"Football":"All")}><Filter size={15}/> {filter==="All"?"Filter":"Football only"}</button></div>
+          <div className="ss-event-list">{filtered.length===0?<div className="ss-no-events">No sample events match this filter. Try another sport or search.</div>:filtered.map(e=><article className="ss-event-card" key={e.id}>
+            <div className="ss-event-meta"><span>{e.country.toUpperCase()} <i>·</i> {e.league}</span>{e.state==="LIVE"?<b className="ss-live-badge"><i/> LIVE SIM <em>{e.minute}</em></b>:<b className="ss-start-time"><Clock3 size={13}/>{e.start}</b>}</div>
+            <div className="ss-event-main"><div className="ss-teams"><div className="ss-team-row"><span className="ss-team-mark">{e.homeCode}</span><b>{e.home}</b>{e.score&&<strong>{e.score.split(" : ")[0]}</strong>}</div><div className="ss-team-row"><span className="ss-team-mark">{e.awayCode}</span><b>{e.away}</b>{e.score&&<strong>{e.score.split(" : ")[1]}</strong>}</div></div><div className="ss-quick-markets"><div className="ss-market-caption"><span>POPULAR MARKETS</span><span>DEMO ODDS</span></div><div className="ss-quick-odds">{e.markets.map(m=><button key={m.id} className={selected.some(p=>p.eventId===e.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(e,m)}><small>{m.name}</small><b>{m.odds.toFixed(2)}</b>{selected.some(p=>p.eventId===e.id&&p.marketId===m.id)&&<Check size={12}/>}</button>)}</div></div></div>
+            <div className="ss-event-foot"><span><Info size={13}/> Sample event · not live provider data</span><button onClick={()=>{setDetail(e);setDetailTab("Popular");}}>View match details <ArrowRight size={14}/></button></div>
+          </article>)}</div>
+          <div className="ss-data-note"><ShieldCheck size={16}/><p><b>Demo environment.</b> Fixtures, scores and odds shown here are illustrative sample data. Live schedules, in-play updates, markets and settlement will be connected to the licensed sportsbook provider in the next integration stage.</p></div>
+        </section>}
       </div>
     </section>
-
-    <aside className={"sd-slip "+(slipOpen?"sd-slip-open":"")}>
-      <div className="sd-slip-head"><div><span>YOUR SELECTIONS</span><h3>Bet slip <i>{picks.length}</i></h3></div><button onClick={()=>setSlipOpen(false)} className="sd-slip-close"><X size={18}/></button><button className="sd-clear" onClick={()=>setPicks([])} disabled={!picks.length}>Clear all</button></div>
-      <div className="sd-slip-tabs"><button className="active">Single / Multiple</button><button onClick={()=>notify("System bets are coming soon.")}>System</button></div>
-      {picks.length===0?<div className="sd-slip-empty"><div><Ticket size={24}/></div><b>Your slip is empty</b><p>Tap an odd in any match to add your first selection.</p></div>:<div className="sd-slip-selections">{picks.map(p=><div className="sd-slip-pick" key={p.matchId}><button onClick={()=>setPicks(old=>old.filter(x=>x.matchId!==p.matchId))} aria-label="Remove selection"><X size={14}/></button><span><b>{p.market}</b><small>{p.match}</small></span><strong>{p.odds.toFixed(2)}</strong></div>)}</div>}
-      <div className="sd-slip-bottom"><label className="sd-stake-label">STAKE <span>Available: {money(balance)} SC</span></label><div className="sd-stake-input"><input type="number" min="1" value={stake} onChange={e=>setStake(e.target.value)} aria-label="Stake in demo credits"/><span>SC</span></div><div className="sd-stake-chips">{[500,1000,2500,5000].map(n=><button key={n} onClick={()=>setStake(String(n))}>{money(n)}</button>)}</div><div className="sd-return-row"><span>Total odds</span><b>{totalOdds.toFixed(2)}</b></div><div className="sd-return-row"><span>Potential return</span><b className="sd-potential">{money(potential)} SC</b></div><button className="sd-place-bet" disabled={!picks.length||stakeValue<=0||stakeValue>balance} onClick={placeBet}>Place demo bet <ArrowRight size={16}/></button><p className="sd-slip-disclaimer">Virtual credits only. This does not place a real wager.</p></div>
+    <aside className={"ss-slip "+(slipOpen?"ss-slip-open":"")}><div className="ss-slip-head"><div><span>YOUR SELECTIONS</span><h2>Bet slip <i>{selected.length}</i></h2></div><button className="ss-slip-close" onClick={()=>setSlipOpen(false)} aria-label="Close bet slip"><X size={18}/></button><button className="ss-clear" onClick={()=>setSelected([])} disabled={!selected.length}>Clear</button></div><div className="ss-slip-type"><button className="active">Multiple / Single</button><button onClick={()=>notify("System bet types will be added in the next interaction pass.")}>System</button></div>
+      {selected.length===0?<div className="ss-slip-empty"><div><Ticket size={22}/></div><b>Your slip is empty</b><p>Select an outcome from any event to add it here.</p></div>:<div className="ss-slip-items">{selected.map(p=><article key={p.eventId}><button onClick={()=>setSelected(v=>v.filter(x=>x.eventId!==p.eventId))} aria-label="Remove selection"><X size={13}/></button><div><b>{p.market}</b><small>{p.event}</small></div><strong>{p.odds.toFixed(2)}</strong></article>)}</div>}
+      <div className="ss-slip-calc"><label>STAKE <span>Available {fmt(balance)} SC</span></label><div className="ss-stake"><input type="number" min="1" value={stake} onChange={e=>setStake(e.target.value)}/><b>SC</b></div><div className="ss-stake-presets">{[500,1000,2500,5000].map(n=><button key={n} onClick={()=>setStake(String(n))}>{fmt(n)}</button>)}</div><div className="ss-calc-row"><span>Total odds</span><b>{totalOdds.toFixed(2)}</b></div><div className="ss-calc-row"><span>Potential return</span><b className="ss-return">{fmt(potential)} SC</b></div><button className="ss-place" disabled={!selected.length||stakeAmount<=0||stakeAmount>balance} onClick={placeBet}>Place demo bet <ArrowRight size={16}/></button><p>Virtual credits only. No real wager is placed.</p></div>
     </aside>
-    <button className={"sd-mobile-slip "+(picks.length?"has-picks":"")} onClick={()=>setSlipOpen(true)}><span><Ticket size={17}/> Bet slip <b>{picks.length}</b></span><strong>{picks.length?totalOdds.toFixed(2)+" odds":"Open slip"}</strong><ArrowRight size={16}/></button>
-    <nav className="sd-mobile-nav">{[{label:"Sports",icon:Home},{label:"Live now",icon:Activity},{label:"My bets",icon:Ticket},{label:"Promotions",icon:Gift}].map(item=><button key={item.label} className={section===item.label?"active":""} onClick={()=>setSection(item.label)}><item.icon size={18}/><span>{item.label}</span></button>)}</nav>
-    {toast&&<div className="sd-toast"><Check size={16}/>{toast}</div>}
+    <button className={"ss-mobile-slip "+(selected.length?"has-selection":"")} onClick={()=>setSlipOpen(true)}><span><Ticket size={17}/> Bet slip <b>{selected.length}</b></span><strong>{selected.length?totalOdds.toFixed(2)+" odds":"Open slip"}</strong><ArrowRight size={16}/></button>
+    <nav className="ss-mobile-nav">{[{label:"Overview",icon:Home},{label:"Live",icon:Activity},{label:"Virtual games",icon:Zap},{label:"My bets",icon:Ticket}].map(item=><button key={item.label} className={view===item.label?"active":""} onClick={()=>openView(item.label)}><item.icon size={18}/><span>{item.label==="Virtual games"?"Virtual":item.label}</span></button>)}</nav>
+    {toast&&<div className="ss-toast"><Check size={16}/>{toast}</div>}
   </main>;
 }

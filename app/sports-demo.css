@@ -362,3 +362,212 @@
 @media(min-width:681px){
   .ss-mobile-promo,.ss-mobile-brandbar,.ss-mobile-showcase,.ss-mobile-ticker,.ss-mobile-categories,.ss-mobile-hot{display:none!important}
 }
+
+
+/* Reference-led casino home, colourful game artwork and clearer labels */
+@media(max-width:680px){
+  .setta-sports{
+    background:linear-gradient(180deg,#078b19 0%,#078319 52%,#087b1d 100%);
+    color:#fff;
+  }
+  .ss-mobile-promo{
+    background:#064f12;
+    color:#fff5c4;
+    border-bottom:1px solid #ffffff18;
+  }
+  .ss-mobile-promo>span{
+    background:#f5d52c;
+    color:#24551b;
+    font-size:7px;
+    border-radius:4px;
+  }
+  .ss-mobile-promo>button{
+    background:linear-gradient(180deg,#ffed42,#f2c900);
+    color:#22591b;
+    border-radius:6px;
+    font-weight:900;
+  }
+  .ss-mobile-brandbar{
+    background:#078a16;
+    border-bottom:3px solid #e2c52c;
+  }
+  .ss-mobile-brand{
+    color:#ffe36c;
+    font-family:Georgia,serif;
+    font-size:28px;
+    font-weight:900;
+    text-shadow:0 2px 0 #754b08,0 3px 8px #003b0d66;
+  }
+  .ss-brand-symbol{
+    background:linear-gradient(145deg,#fff3a0,#dba923 55%,#8b5b0d);
+    color:#17571d;
+    border:1px solid #fff1a2;
+    box-shadow:0 2px 7px #003a1266;
+  }
+  .ss-mobile-brandbar>div button:first-child{
+    background:#13972a;
+    border-color:#25a83a;
+    color:#fff;
+  }
+  .ss-mobile-brandbar>div button:last-child{
+    background:linear-gradient(180deg,#fff044,#f3ca00);
+    border-color:#ffec50;
+    color:#23601a;
+    box-shadow:0 3px 8px #00440e55;
+  }
+  .ss-mobile-showcase{
+    min-height:212px;
+    background:
+      radial-gradient(ellipse at 80% 30%,#ffce4a 0%,#f18b31 15%,transparent 35%),
+      radial-gradient(ellipse at 90% 85%,#ef4f91 0%,transparent 38%),
+      radial-gradient(ellipse at 42% 100%,#226de0 0%,transparent 50%),
+      linear-gradient(120deg,#075b2c 0%,#087a37 42%,#174c82 100%);
+    border:1px solid #ffdf7199;
+    box-shadow:0 7px 20px #00370f55,inset 0 1px #ffffff45;
+  }
+  .ss-showcase-copy>span{color:#ffe86b}
+  .ss-showcase-copy h1{
+    color:#ffe16a;
+    text-shadow:0 2px 0 #75470c,0 4px 14px #001d1766;
+  }
+  .ss-showcase-copy p{color:#fff9e6}
+  .ss-showcase-copy button{
+    background:linear-gradient(180deg,#fff15b,#f3c900);
+    color:#215719;
+    border:1px solid #fff6a0;
+  }
+  .ss-showcase-art{
+    right:0;
+    top:18px;
+    width:145px;
+    height:154px;
+    filter:drop-shadow(0 9px 12px #001a2a66);
+  }
+  .ss-art-orbit{
+    width:134px;height:134px;
+    border:2px solid #ffe887;
+    box-shadow:0 0 26px #ffcc4e99,inset 0 0 24px #fff2a044;
+  }
+  .ss-art-orbit:before,.ss-art-orbit:after{border-color:#fff2b9}
+  .ss-art-ball{
+    width:83px;height:83px;
+    background:radial-gradient(circle at 28% 22%,#fff7b7 0%,#ffd84c 25%,#f19b25 58%,#b53a61 100%);
+    border:2px solid #fff0a1;
+    color:#73400a;
+    box-shadow:0 9px 25px #30123b88,inset -9px -10px 20px #a3423270;
+  }
+  .ss-showcase-art>span{color:#fff1a1}
+  .ss-mobile-ticker{
+    background:#087016;
+    color:#fff5c9;
+    border-bottom:1px solid #ffffff20;
+  }
+  .ss-mobile-ticker>span{color:#ffe64c}
+  .ss-mobile-categories{
+    margin-top:12px;
+    background:linear-gradient(180deg,#087116,#075e13);
+    border:1px solid #32a83c;
+    box-shadow:0 5px 15px #003a1240;
+  }
+  .ss-category-mark{
+    width:39px;height:39px;
+    border-radius:50%;
+    border:1px solid #f9df55;
+    background:linear-gradient(145deg,#fff1a0,#f3bd22 55%,#d97813);
+    color:#285c19;
+    box-shadow:0 3px 9px #002d0c66,inset 0 1px #fff9d1;
+  }
+  .ss-mobile-categories button:nth-child(2) .ss-category-mark{background:linear-gradient(145deg,#f8d9ff,#a65ee6 60%,#5524a2);color:#fff}
+  .ss-mobile-categories button:nth-child(3) .ss-category-mark{background:linear-gradient(145deg,#a6f8ff,#28b9d6 60%,#126b9b);color:#06485e}
+  .ss-mobile-categories button:nth-child(4) .ss-category-mark{background:linear-gradient(145deg,#fff,#b8c7d7 50%,#62758e);color:#174b26}
+  .ss-mobile-categories button:nth-child(5) .ss-category-mark{background:linear-gradient(145deg,#ffd1a2,#f07840 55%,#9d3451);color:#fff}
+  .ss-mobile-categories b{color:#fff;font-size:9px}
+  .ss-mobile-hot{margin-left:14px;margin-right:14px}
+  .ss-mobile-section-heading>div>span{color:#fff1a0}
+  .ss-mobile-section-heading h2{color:#fff;font-size:20px}
+  .ss-mobile-section-heading>button{color:#ffeb63}
+  .ss-mobile-game-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    column-gap:10px;
+    row-gap:15px;
+    align-items:start;
+  }
+  .ss-game-tile{
+    width:100%;
+    min-width:0;
+    align-self:start;
+    gap:6px;
+    padding:0 1px 3px;
+  }
+  .ss-game-art{
+    width:100%;
+    max-width:92px;
+    aspect-ratio:1;
+    margin:0 auto;
+    border:2px solid #f5dc61;
+    border-radius:50%;
+    color:#fff;
+    box-shadow:0 5px 13px #002d0d70,inset 0 0 18px #ffffff45,0 0 0 2px #ffffff20;
+  }
+  .ss-game-art>svg{
+    width:36px;height:36px;
+    stroke-width:1.8;
+    filter:drop-shadow(0 3px 4px #0009);
+  }
+  .ss-game-art>em{
+    top:9%;left:-3px;
+    padding:3px 6px;
+    border:1px solid #fff3a0;
+    border-radius:4px;
+    background:linear-gradient(180deg,#fff05a,#eab900);
+    color:#254f17;
+    font-size:7px;
+    box-shadow:0 2px 6px #0006;
+  }
+  .ss-game-orbit{
+    inset:10%;
+    border:1px solid #fff9d6cc;
+    box-shadow:0 0 18px #ffffff55;
+  }
+  .game-one .ss-game-art{background:radial-gradient(circle at 30% 20%,#fff8b2 0,#ffc33f 25%,#e25a30 58%,#69316f 100%)}
+  .game-two .ss-game-art{background:radial-gradient(circle at 30% 20%,#fff2a8 0,#f5b42e 24%,#dc6c21 55%,#7d2e4d 100%)}
+  .game-three .ss-game-art{background:radial-gradient(circle at 30% 20%,#e2ffff 0,#70d6ef 26%,#4d68d7 58%,#30205f 100%)}
+  .game-four .ss-game-art{background:radial-gradient(circle at 30% 20%,#fff1bc 0,#ef9a4c 26%,#c63f68 58%,#45215e 100%)}
+  .game-five .ss-game-art{background:radial-gradient(circle at 30% 20%,#fff8a5 0,#fa9d36 26%,#e04435 58%,#70234c 100%)}
+  .game-six .ss-game-art{background:radial-gradient(circle at 30% 20%,#f4ffbc 0,#b9df45 26%,#318c55 58%,#174d6b 100%)}
+  .game-seven .ss-game-art{background:radial-gradient(circle at 30% 20%,#fff2a5 0,#f08a36 27%,#bd3d35 58%,#5d1f3f 100%)}
+  .game-eight .ss-game-art{background:radial-gradient(circle at 30% 20%,#e6e1ff 0,#a26de8 28%,#4b4bc0 58%,#18234d 100%)}
+  .ss-game-tile>b{
+    display:block;
+    width:100%;
+    min-height:23px;
+    overflow:visible;
+    color:#fff;
+    font-size:9px;
+    font-weight:800;
+    line-height:1.25;
+    text-align:center;
+    text-overflow:clip;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .ss-game-tile>small{
+    display:block;
+    min-height:10px;
+    color:#f5e9b0;
+    font-size:7px;
+    line-height:1.2;
+    white-space:normal;
+  }
+  .ss-mobile-nav{
+    background:#075b12f5;
+    border-top:2px solid #d5c22d;
+    box-shadow:0 -6px 18px #00350b66;
+  }
+  .ss-mobile-nav button.active{color:#ffe64f}
+  .ss-mobile-slip{
+    background:linear-gradient(180deg,#fff15c,#edc600);
+    color:#24571a;
+    border-color:#fff3a3;
+  }
+}

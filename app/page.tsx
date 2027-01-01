@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from "react";
 import {
-  Activity, ArrowDownRight, ArrowRight, BarChart3, Bell, CalendarDays, Check,
-  ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Compass, Crown,
-  Filter, Gift, Headphones, Home, Info, Menu, Minus, Plus, Search, Settings2,
-  ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Trophy, Wallet, X, Zap
+  Activity, ArrowRight, BarChart3, Bell, CalendarDays, Check,
+  ChevronDown, ChevronLeft, ChevronRight, Clock3, Crown, Filter, Gift, Home,
+  Info, Menu, Search, ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Trophy,
+  Wallet, X, Zap
 } from "lucide-react";
 import "./sports-demo.css";
 

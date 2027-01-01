@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Activity, ArrowRight, BarChart3, Bell, CalendarDays, Check,
   ChevronDown, ChevronLeft, ChevronRight, Clock3, Crown, Filter, Gift, Home,
@@ -38,7 +39,6 @@ const nav = [
   {label:"Promotions",icon:Gift},{label:"Account",icon:ShieldCheck},{label:"How to play",icon:Info}
 ];
 const fmt = (n:number) => n.toLocaleString("en-NG",{maximumFractionDigits:2});
-const initials = (s:string) => s.split(" ").map(x=>x[0]).join("").slice(0,3).toUpperCase();
 
 export default function SettaSportsDemo() {
   const [view,setView] = useState("Overview");
@@ -111,7 +111,7 @@ export default function SettaSportsDemo() {
 
   return <main className="setta-sports">
     <aside className={"ss-sidebar "+(mobileNav?"ss-sidebar-open":"")}>
-      <a href="/" className="ss-brand"><span className="ss-brand-symbol">S</span><span>setta<span>.</span></span></a>
+      <Link href="/" className="ss-brand"><span className="ss-brand-symbol">S</span><span>setta<span>.</span></span></Link>
       <div className="ss-mode"><i/> SPORTS SIMULATOR <b>DEMO</b></div>
       <div className="ss-nav-label">WORKSPACE</div>
       <nav className="ss-nav">{nav.map(item=><button key={item.label} onClick={()=>openView(item.label)} className={view===item.label?"active":""}><item.icon size={17}/><span>{item.label}</span>{item.label==="Live"&&<i className="ss-live-indicator"/>}</button>)}</nav>

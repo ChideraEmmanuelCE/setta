@@ -9,7 +9,7 @@ import {
 import "./sports-demo.css";
 
 type Match = {
-  id: string; league: string; country: string; time: string; status: "LIVE" | "UPCOMING";
+  id: string; league: string; sport: string; country: string; time: string; status: "LIVE" | "UPCOMING";
   home: string; away: string; homeCode: string; awayCode: string; score?: string;
   markets: { id: string; label: string; odds: number }[];
 };
@@ -21,7 +21,7 @@ const matches: Match[] = [
   { id:"m3", league:"Serie A", sport:"Football", country:"ITALY", time:"Today, 20:45", status:"UPCOMING", home:"Inter Milan", away:"Juventus", homeCode:"INT", awayCode:"JUV", markets:[{id:"h",label:"Inter Milan",odds:2.05},{id:"d",label:"Draw",odds:3.1},{id:"a",label:"Juventus",odds:3.65}] },
   { id:"m4", league:"UEFA Champions League", sport:"Football", country:"EUROPE", time:"Today, 21:00", status:"UPCOMING", home:"Barcelona", away:"Bayern Munich", homeCode:"BAR", awayCode:"BAY", markets:[{id:"h",label:"Barcelona",odds:2.3},{id:"d",label:"Draw",odds:3.6},{id:"a",label:"Bayern Munich",odds:2.8}] },
   { id:"m5", league:"NBA", sport:"Basketball", country:"USA", time:"Today, 23:30", status:"UPCOMING", home:"Boston Celtics", away:"LA Lakers", homeCode:"BOS", awayCode:"LAL", markets:[{id:"h",label:"Boston Celtics",odds:1.72},{id:"d",label:"Draw",odds:12},{id:"a",label:"LA Lakers",odds:2.15}] },
-  { id:"m6", league:"Premier League", sport:"Football", country:"ENGLAND", time:"Tomorrow, 17:30", status:"UPCOMING", home:"Chelsea", away:"Tottenham", homeCode:"CHE", awayCode:"TOT", markets:[{id:"h",label:"Chelsea",odds:2.4},{id:"d",label:"Draw",odds:3.4},{id:"a",label:"Tottenham",odds:2.75}] },
+  { id:"m6", league:"Premier League", sport:"Football", country:"ENGLAND", time:"Tomorrow, 17:30", status:"UPCOMING", home:"Chelsea", away:"Tottenham", homeCode:"CHE", awayCode:"TOT", markets:[{id:"h",label:"Chelsea",odds:2.4},{id:"d",label:"Draw",odds:3.4},{id:"a",label:"Tottenham",odds:2.75}] },\n  { id:"m7", league:"ATP Tour", sport:"Tennis", country:"AUSTRALIA", time:"Today, 18:00", status:"UPCOMING", home:"Jannik Sinner", away:"Carlos Alcaraz", homeCode:"SIN", awayCode:"ALC", markets:[{id:"h",label:"Jannik Sinner",odds:1.88},{id:"d",label:"Retired",odds:15},{id:"a",label:"Carlos Alcaraz",odds:1.95}] },\n  { id:"m8", league:"Setta Virtual League", sport:"Virtual", country:"SETTA ARENA", time:"Next round, 2 min", status:"UPCOMING", home:"City Legends", away:"United Stars", homeCode:"CL", awayCode:"US", markets:[{id:"h",label:"City Legends",odds:2.05},{id:"d",label:"Draw",odds:3.2},{id:"a",label:"United Stars",odds:2.95}] },
 ];
 
 const sports = ["All sports","Football","Basketball","Tennis","Virtual"];

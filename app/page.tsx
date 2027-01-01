@@ -153,10 +153,10 @@ export default function SettaSportsDemo() {
     <div className="ss-mobile-ticker"><span>SETTA UPDATE</span><b>Live fixtures are available in Sports. Demo credits have no cash value.</b></div>
     <nav className="ss-mobile-categories">
       <button onClick={()=>openView("Overview")}><span className="ss-category-mark"><Flame size={20}/></span><b>Hot</b></button>
-      <button onClick={()=>openView("Virtual games")}><span className="ss-category-mark"><Gamepad2 size={20}/></span><b>Games</b></button>
+      <button onClick={()=>openView("Virtual games")}><span className="ss-category-mark"><Gamepad2 size={20}/></span><b>Slot</b></button>
       <button onClick={()=>openView("Live")}><span className="ss-category-mark"><Radio size={20}/></span><b>Live</b></button>
       <button onClick={()=>{setSport("Football");openView("Overview");}}><span className="ss-category-mark"><Trophy size={20}/></span><b>Sports</b></button>
-      <button onClick={()=>openView("Promotions")}><span className="ss-category-mark"><Gem size={20}/></span><b>Rewards</b></button>
+      <button onClick={()=>openView("Promotions")}><span className="ss-category-mark"><Gem size={20}/></span><b>Blockchain</b></button>
     </nav>
     <section className="ss-mobile-hot">
       <div className="ss-mobile-section-heading"><div><span>DISCOVER SOMETHING NEW</span><h2>Hot in the arena</h2></div><button onClick={()=>openView("Virtual games")}>View all <ArrowRight size={13}/></button></div>
@@ -165,6 +165,10 @@ export default function SettaSportsDemo() {
         <button className="ss-game-tile game-two" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><Gem size={32}/><em>NEW</em></span><b>Gold Rush</b><small>Adventure · Demo</small></button>
         <button className="ss-game-tile game-three" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><Star size={32}/><em>HOT</em></span><b>Starfall</b><small>Arcade · Demo</small></button>
         <button className="ss-game-tile game-four" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><ShieldCheck size={32}/><em>TOP</em></span><b>Royal Clash</b><small>Strategy · Demo</small></button>
+        <button className="ss-game-tile game-five" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><Zap size={32}/><em>HOT</em></span><b>Turbo Spin</b><small>Arcade · Demo</small></button>
+        <button className="ss-game-tile game-six" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><Trophy size={32}/><em>NEW</em></span><b>Champions</b><small>Sports · Demo</small></button>
+        <button className="ss-game-tile game-seven" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><Flame size={32}/><em>HOT</em></span><b>Fire Temple</b><small>Adventure · Demo</small></button>
+        <button className="ss-game-tile game-eight" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><Gamepad2 size={32}/><em>TOP</em></span><b>Neon Arcade</b><small>Arcade · Demo</small></button>
       </div>
     </section>
     <aside className={"ss-sidebar "+(mobileNav?"ss-sidebar-open":"")}>

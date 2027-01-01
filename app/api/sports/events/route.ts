@@ -37,7 +37,7 @@ function lagosDate(offsetDays = 0) {
 }
 
 function shortCode(name: string, code: string | null) {
-  return (code || name.split(/\\s+/).map((part) => part[0]).join("")).slice(0, 3).toUpperCase();
+  return (code || name.split(/\s+/).map((part) => part[0]).join("")).slice(0, 3).toUpperCase();
 }
 
 function mapFixture(item: ProviderFixture) {

@@ -588,3 +588,47 @@
  .ss-team-mark{width:31px;height:31px;flex:none}
  .ss-team-mark img{object-fit:cover}
 }
+
+
+/* Dedicated destination screens and compact country flag labels */
+.ss-dedicated-view{max-width:1080px;margin:0 auto;padding:4px 0 42px}
+.ss-dedicated-back{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--ss-border,#dce5dc);border-radius:9px;background:var(--ss-panel,#fff);color:var(--ss-text,#17351f);font-size:13px;font-weight:750;box-shadow:0 2px 8px #102b1710}
+.ss-dedicated-hero{margin:18px 0 20px;padding:26px 25px;border:1px solid #d5e7d3;border-radius:16px;background:linear-gradient(120deg,#f7fbf2,#eaf5e6);color:#173d23}
+.ss-dedicated-hero h1{margin:9px 0 6px;font-size:clamp(27px,4vw,38px);line-height:1.05;letter-spacing:-1.2px}
+.ss-dedicated-hero p{margin:0;color:#607666;font-size:14px;line-height:1.55}
+.ss-dedicated-panel{display:flex;align-items:center;gap:20px;padding:22px;border:1px solid #dce8da;border-radius:14px;background:#fff;color:#183b25}
+.ss-dedicated-mark{width:84px;height:84px;flex:none;display:grid;place-items:center;border:3px solid #e6c94b;border-radius:23px;background:linear-gradient(145deg,#fff1a1,#dba52b 55%,#6b4520);color:#4b3212;font:900 27px Georgia,serif;box-shadow:0 8px 20px #5c481b20}
+.ss-dedicated-panel h2{margin:0 0 7px;font-size:20px}
+.ss-dedicated-panel p{margin:0 0 14px;color:#637568;font-size:13px;line-height:1.6}
+.ss-dedicated-action{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:0;border-radius:8px;background:#087b2b;color:#fff;font-size:12px;font-weight:750}
+.ss-dedicated-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.ss-dedicated-grid>button{display:flex;align-items:center;gap:10px;min-height:70px;padding:14px 15px;border:1px solid #dce8da;border-radius:11px;background:#fff;color:#173d23;text-align:left;box-shadow:0 3px 12px #12391c08}
+.ss-dedicated-grid>button b{flex:1;font-size:14px}
+.ss-dedicated-grid>button small{display:block;color:#718173;font-size:11px;line-height:1.35}
+.ss-dedicated-grid>button svg{flex:none;color:#13813a}
+.ss-tournament-strip{display:flex;align-items:center;gap:8px;overflow-x:auto;margin:0 0 15px;padding:3px 0 8px;scrollbar-width:thin}
+.ss-tournament-strip>span{flex:none;color:#819083;font-size:9px;font-weight:850;letter-spacing:1px}
+.ss-tournament-strip>button{display:inline-flex;align-items:center;gap:7px;flex:none;padding:9px 11px;border:1px solid #dce8da;border-radius:8px;background:#fff;color:#24442c;font-size:11px;font-weight:700}
+.ss-country-identity{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;color:inherit}
+.ss-country-flag{display:inline-flex;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:43px;max-width:65px}
+.ss-country-flag img{display:block;width:25px;height:17px;object-fit:cover;border:1px solid #00000018;border-radius:3px;box-shadow:0 1px 3px #0002}
+.ss-country-flag b{display:block;max-width:65px;overflow:hidden;color:inherit;font-size:8px;font-weight:750;line-height:1.1;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.ss-country-identity>i{flex:none;color:#9aaa9c;font-style:normal}
+@media(max-width:680px){
+ .ss-dedicated-view{padding:2px 0 30px}
+ .ss-dedicated-back{min-height:38px;padding:0 12px;border-radius:8px;font-size:12px}
+ .ss-dedicated-hero{margin:13px 0 14px;padding:20px 17px;border-radius:12px}
+ .ss-dedicated-hero h1{font-size:28px}
+ .ss-dedicated-hero p{font-size:12px}
+ .ss-dedicated-grid{grid-template-columns:1fr;gap:9px}
+ .ss-dedicated-grid>button{min-height:64px;padding:12px}
+ .ss-dedicated-panel{align-items:flex-start;gap:13px;padding:15px}
+ .ss-dedicated-mark{width:61px;height:61px;border-radius:17px;font-size:21px}
+ .ss-dedicated-panel h2{font-size:17px}
+ .ss-dedicated-panel p{font-size:12px}
+ .ss-tournament-strip{margin:0 -1px 12px}
+ .ss-country-identity{gap:6px;font-size:10px}
+ .ss-country-flag{min-width:38px;max-width:56px;gap:3px}
+ .ss-country-flag img{width:23px;height:15px}
+ .ss-country-flag b{max-width:56px;font-size:7px}
+}

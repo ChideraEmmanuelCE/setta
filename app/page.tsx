@@ -26,6 +26,10 @@ const events: Event[] = [
   { id:"ev-06", sport:"Football", league:"Premier League", country:"England", home:"Chelsea", away:"Tottenham", homeCode:"CHE", awayCode:"TOT", start:"Tomorrow, 17:30", state:"UPCOMING", markets:[{id:"home",name:"Chelsea",odds:2.4},{id:"draw",name:"Draw",odds:3.4},{id:"away",name:"Tottenham",odds:2.75}] },
   { id:"ev-07", sport:"Tennis", league:"ATP Tour", country:"Australia", home:"Jannik Sinner", away:"Carlos Alcaraz", homeCode:"SIN", awayCode:"ALC", start:"18:00", state:"UPCOMING", markets:[{id:"home",name:"Jannik Sinner",odds:1.88},{id:"away",name:"Carlos Alcaraz",odds:1.95}] },
   { id:"ev-08", sport:"Virtual", league:"Setta Virtual League", country:"Setta Arena", home:"City Legends", away:"United Stars", homeCode:"CL", awayCode:"US", start:"Next round · 02:00", state:"UPCOMING", markets:[{id:"home",name:"City Legends",odds:2.05},{id:"draw",name:"Draw",odds:3.2},{id:"away",name:"United Stars",odds:2.95}] }
+  { id:"ev-09", sport:"Virtual", league:"Virtual Football Cup", country:"Setta Arena", home:"Metro FC", away:"Coastal Rovers", homeCode:"MFC", awayCode:"CR", start:"Next round · 02:04", state:"UPCOMING", markets:[{id:"home",name:"Metro FC",odds:1.91},{id:"draw",name:"Draw",odds:3.35},{id:"away",name:"Coastal Rovers",odds:3.8}] },
+  { id:"ev-10", sport:"Virtual", league:"Virtual Basketball Series", country:"Setta Arena", home:"North Comets", away:"South Titans", homeCode:"NC", awayCode:"ST", start:"Next round · 02:08", state:"UPCOMING", markets:[{id:"home",name:"North Comets",odds:1.76},{id:"away",name:"South Titans",odds:2.12}] },
+  { id:"ev-11", sport:"Virtual", league:"Virtual Tennis Tour", country:"Setta Arena", home:"Apex One", away:"Velocity Pro", homeCode:"APX", awayCode:"VPR", start:"Next round · 02:12", state:"UPCOMING", markets:[{id:"home",name:"Apex One",odds:1.83},{id:"away",name:"Velocity Pro",odds:1.97}] },
+  { id:"ev-12", sport:"Virtual", league:"Virtual Football Cup", country:"Setta Arena", home:"Harbour Athletic", away:"Valley United", homeCode:"HA", awayCode:"VU", start:"Next round · 02:16", state:"UPCOMING", markets:[{id:"home",name:"Harbour Athletic",odds:2.25},{id:"draw",name:"Draw",odds:3.15},{id:"away",name:"Valley United",odds:2.7}] }
 ];
 const sports = ["All sports","Football","Basketball","Tennis","Virtual"];
 const nav = [
@@ -73,6 +77,14 @@ export default function SettaSportsDemo() {
   const totalStake = betType==="single" ? stakeAmount*selected.length : stakeAmount;
   const potential = betType==="single" ? selected.reduce((v,p)=>v+stakeAmount*p.odds,0) : stakeAmount*totalOdds;
   const visibleHistory=history.filter(b=>historyFilter==="All"||(historyFilter==="Open"?b.status.startsWith("Open"):!b.status.startsWith("Open")));
+  const detailMarketOptions = useMemo<Market[]>(()=>{
+    if(!detail)return [];
+    if(detailTab==="Goals")return [{id:"goals-15",name:"Over 1.5 goals",odds:1.28},{id:"goals-25",name:"Over 2.5 goals",odds:1.82},{id:"goals-under",name:"Under 2.5 goals",odds:1.94}];
+    if(detailTab==="Half time")return [{id:"half-home",name:detail.home half-time lead,odds:2.2},{id:"half-draw",name:"Half-time draw",odds:2.05},{id:"half-away",name:detail.away+" half-time lead",odds:3.4}];
+    if(detailTab==="Player markets")return [{id:"player-shot",name:"Anytime scorer",odds:2.1},{id:"player-assist",name:"Player assist",odds:3.25},{id:"player-card",name:"Player booked",odds:2.65}];
+    if(detailTab==="Match result")return detail.markets;
+    return detail.markets;
+  },[detail,detailTab]);
   const filtered = useMemo(()=>events.filter(e=>
     (view==="Virtual games"||sport==="All sports"||e.sport===sport) &&
     (view!=="Live"||e.state==="LIVE") &&
@@ -128,7 +140,7 @@ export default function SettaSportsDemo() {
             <div className="ss-detail-sub">Sample event for interface testing · Not connected to a live sports feed</div>
           </div>
           <div className="ss-market-tabs">{["Popular","Match result","Goals","Half time","Player markets"].map(t=><button key={t} className={detailTab===t?"active":""} onClick={()=>setDetailTab(t)}>{t}</button>)}</div>
-          <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>{detailTab}</b><small>Illustrative demo prices</small></div><SlidersHorizontal size={17}/></div><div className="ss-detail-odds">{detail.markets.map(m=><button key={m.id} className={selected.some(p=>p.eventId===detail.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(detail,m)}><span>{m.name}</span><b>{m.odds.toFixed(2)}</b></button>)}</div></div>
+          <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>{detailTab}</b><small>Illustrative demo prices</small></div><SlidersHorizontal size={17}/></div><div className="ss-detail-odds">{detailMarketOptions.map(m=><button key={m.id} className={selected.some(p=>p.eventId===detail.id&&p.marketId===m.id)?"picked":""} onClick={()=>choose(detail,m)}><span>{m.name}</span><b>{m.odds.toFixed(2)}</b></button>)}</div></div>
           <div className="ss-market-panel"><div className="ss-market-panel-head"><div><b>More markets</b><small>Market catalogue preview</small></div></div><div className="ss-coming-grid">{["Double chance","Both teams to score","Total goals","Asian handicap"].map(m=><button key={m} onClick={()=>notify("This market will be supplied by the licensed sportsbook API.")}>{m}<ArrowRight size={14}/></button>)}</div></div>
         </section> : view==="My bets" ? <section className="ss-page">
           <div className="ss-page-heading"><div><span className="ss-eyebrow">YOUR ACTIVITY</span><h1>My bets</h1><p>Review your demo selections and their simulated status.</p></div><span className="ss-demo-status"><i/> {history.length} DEMO BETS</span></div>

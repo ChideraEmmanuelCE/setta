@@ -100,17 +100,15 @@ export async function GET() {
   }
 
   try {
-    const [live, scheduled] = await Promise.all([
-      fetchFixtures(key, "live=all&timezone=Africa/Lagos", 1200),
-      fetchFixtures(
-        key,
-        `from=${lagosDate()}&to=${lagosDate(7)}&timezone=Africa/Lagos`,
-        86400,
+    const [live, ...scheduledByDate] = await Promise.all([
+      fetchFixtures(key, "live=all", 1200),
+      ...Array.from({ length: 8 }, (_, offset) =>
+        fetchFixtures(key, `date=${lagosDate(offset)}`, 86400),
       ),
     ]);
 
     const uniqueFixtures = new Map<number, ProviderFixture>();
-    for (const fixture of [...live, ...scheduled]) {
+    for (const fixture of [...live, ...scheduledByDate.flat()]) {
       if (!FINISHED_STATUSES.has(fixture.fixture.status.short)) {
         uniqueFixtures.set(fixture.fixture.id, fixture);
       }

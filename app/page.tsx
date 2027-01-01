@@ -140,6 +140,33 @@ export default function SettaSportsDemo() {
   const heading=view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":view==="My bets"?"My bets":view==="Results"?"Results":view==="Promotions"?"Promotions":view==="Account"?"Demo account":view==="How to play"?"How to play":"Sports overview";
 
   return <main className="setta-sports">
+    <div className="ss-mobile-promo"><span>SETTA REWARDS</span><b>Explore the demo arena and discover new games</b><button onClick={()=>openView("Promotions")}>Explore</button></div>
+    <div className="ss-mobile-brandbar">
+      <Link href="/" className="ss-mobile-brand"><span className="ss-brand-symbol">S</span>setta<span>.</span></Link>
+      <div><button onClick={()=>openView("Account")}>Log in</button><button onClick={()=>openView("Account")}>Join now</button></div>
+    </div>
+    <section className="ss-mobile-showcase">
+      <div className="ss-showcase-copy"><span>WELCOME TO SETTA</span><h1>Play the<br/>moment.</h1><p>Explore sports, live events and the demo game arena.</p><button onClick={()=>openView("Overview")}>Explore Setta <ArrowRight size={15}/></button></div>
+      <div className="ss-showcase-art"><div className="ss-art-orbit"/><div className="ss-art-ball">S</div><span>SETTA<br/>ARENA</span></div>
+      <div className="ss-showcase-dots"><i/><i/><i/><i/></div>
+    </section>
+    <div className="ss-mobile-ticker"><span>SETTA UPDATE</span><b>Live fixtures are available in Sports. Demo credits have no cash value.</b></div>
+    <nav className="ss-mobile-categories">
+      <button onClick={()=>openView("Overview")}><span className="ss-category-mark">H</span><b>Hot</b></button>
+      <button onClick={()=>openView("Virtual games")}><span className="ss-category-mark">G</span><b>Games</b></button>
+      <button onClick={()=>openView("Live")}><span className="ss-category-mark">L</span><b>Live</b></button>
+      <button onClick={()=>{setSport("Football");openView("Overview");}}><span className="ss-category-mark">S</span><b>Sports</b></button>
+      <button onClick={()=>openView("Promotions")}><span className="ss-category-mark">R</span><b>Rewards</b></button>
+    </nav>
+    <section className="ss-mobile-hot">
+      <div className="ss-mobile-section-heading"><div><span>DISCOVER SOMETHING NEW</span><h2>Hot in the arena</h2></div><button onClick={()=>openView("Virtual games")}>View all <ArrowRight size={13}/></button></div>
+      <div className="ss-mobile-game-grid">
+        <button className="ss-game-tile game-one" onClick={()=>openView("Virtual games")}><span className="ss-game-art">ORBIT<br/>QUEST</span><b>Orbit Quest</b><small>Arcade</small></button>
+        <button className="ss-game-tile game-two" onClick={()=>openView("Virtual games")}><span className="ss-game-art">GOLD<br/>RUSH</span><b>Gold Rush</b><small>Adventure</small></button>
+        <button className="ss-game-tile game-three" onClick={()=>openView("Virtual games")}><span className="ss-game-art">STAR<br/>FALL</span><b>Starfall</b><small>Arcade</small></button>
+        <button className="ss-game-tile game-four" onClick={()=>openView("Virtual games")}><span className="ss-game-art">ROYAL<br/>CLASH</span><b>Royal Clash</b><small>Strategy</small></button>
+      </div>
+    </section>
     <aside className={"ss-sidebar "+(mobileNav?"ss-sidebar-open":"")}>
       <Link href="/" className="ss-brand"><span className="ss-brand-symbol">S</span><span>setta<span>.</span></span></Link>
       <div className="ss-mode"><i/> SPORTS SIMULATOR <b>DEMO</b></div>
@@ -220,7 +247,7 @@ export default function SettaSportsDemo() {
       <div className="ss-calc-row"><span>Total odds</span><b>{betType==="single"?"Varies":totalOdds.toFixed(2)}</b></div><div className="ss-calc-row"><span>Total stake</span><b>{fmt(totalStake)} SC</b></div><div className="ss-calc-row"><span>Potential return</span><b className="ss-return">{fmt(potential)} SC</b></div><button className="ss-place" disabled={!selected.length||stakeAmount<=0||totalStake>balance} onClick={placeBet}>Place demo bet <ArrowRight size={16}/></button><p>Virtual credits only. No real wager is placed.</p></div>
     </aside>
     <button className={"ss-mobile-slip "+(selected.length?"has-selection":"")} onClick={()=>setSlipOpen(true)}><span><Ticket size={17}/> Bet slip <b>{selected.length}</b></span><strong>{selected.length?fmt(totalStake)+" SC stake":"Open slip"}</strong><ArrowRight size={16}/></button>
-    <nav className="ss-mobile-nav">{[{label:"Overview",icon:Home},{label:"Live",icon:Activity},{label:"Virtual games",icon:Zap},{label:"My bets",icon:Ticket}].map(item=><button key={item.label} className={view===item.label?"active":""} onClick={()=>openView(item.label)}><item.icon size={18}/><span>{item.label==="Virtual games"?"Virtual":item.label}</span></button>)}</nav>
+    <nav className="ss-mobile-nav"><button className={view==="Overview"?"active":""} onClick={()=>openView("Overview")}><Home size={18}/><span>Browse</span></button><button className={view==="Virtual games"?"active":""} onClick={()=>openView("Virtual games")}><Zap size={18}/><span>Games</span></button><button className={view==="Promotions"?"active":""} onClick={()=>openView("Promotions")}><Gift size={18}/><span>Rewards</span></button><button onClick={()=>openView("Account")}><Wallet size={18}/><span>Wallet</span></button><button className={view==="Account"?"active":""} onClick={()=>openView("Account")}><ShieldCheck size={18}/><span>Profile</span></button></nav>
     {toast&&<div className="ss-toast"><Check size={16}/>{toast}</div>}
   </main>;
 }

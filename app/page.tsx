@@ -55,7 +55,7 @@ export default function SettaSportsDemo() {
   const totalOdds = selected.reduce((v,p)=>v*p.odds,1);
   const potential = stakeAmount*totalOdds;
   const filtered = useMemo(()=>events.filter(e=>
-    (sport==="All sports"||e.sport===sport) &&
+    (view==="Virtual games"||sport==="All sports"||e.sport===sport) &&
     (view!=="Live"||e.state==="LIVE") &&
     (view!=="Upcoming"||e.state==="UPCOMING") &&
     (view!=="Virtual games"||e.sport==="Virtual") &&
@@ -74,7 +74,7 @@ export default function SettaSportsDemo() {
     setHistory(old=>[{id:Date.now(),picks:[...selected],stake:stakeAmount,return:potential,status:"Open · simulation",date:new Date().toLocaleString()},...old]);
     setBalance(v=>v-stakeAmount);setSelected([]);setSlipOpen(false);setView("My bets");notify("Demo bet recorded. No money was used.");
   };
-  const openView=(v:string)=>{setView(v);setDetail(null);setMobileNav(false);setSlipOpen(false);};
+  const openView=(v:string)=>{setView(v);if(v==="Virtual games")setSport("All sports");setDetail(null);setMobileNav(false);setSlipOpen(false);};
   const heading=view==="Live"?"Live events":view==="Upcoming"?"Upcoming events":view==="Virtual games"?"Virtual games":view==="My bets"?"My bets":view==="Results"?"Results":view==="Promotions"?"Promotions":"Sports overview";
 
   return <main className="setta-sports">

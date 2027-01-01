@@ -20,8 +20,24 @@ type ProviderFixture = {
 const LIVE_STATUSES = new Set(["1H", "HT", "2H", "ET", "P", "LIVE", "INT"]);
 const FINISHED_STATUSES = new Set(["FT", "AET", "PEN", "CANC", "ABD", "AWD", "WO"]);
 
+function lagosDate(offsetDays = 0) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Lagos",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const date = new Date(Date.UTC(
+    Number(values.year),
+    Number(values.month) - 1,
+    Number(values.day) + offsetDays,
+  ));
+  return date.toISOString().slice(0, 10);
+}
+
 function shortCode(name: string, code: string | null) {
-  return (code || name.split(/\s+/).map((part) => part[0]).join("")).slice(0, 3).toUpperCase();
+  return (code || name.split(/\\s+/).map((part) => part[0]).join("")).slice(0, 3).toUpperCase();
 }
 
 function mapFixture(item: ProviderFixture) {
@@ -42,7 +58,7 @@ function mapFixture(item: ProviderFixture) {
     awayCode: shortCode(item.teams.away.name, item.teams.away.code),
     start: live
       ? (item.fixture.status.elapsed !== null ? `${item.fixture.status.elapsed}'` : "Live")
-      : kickoff.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC",
+      : kickoff.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" }) + " WAT",
     state: live ? "LIVE" as const : "UPCOMING" as const,
     score,
     minute: live && item.fixture.status.elapsed !== null ? `${item.fixture.status.elapsed}'` : undefined,
@@ -51,10 +67,10 @@ function mapFixture(item: ProviderFixture) {
   };
 }
 
-async function fetchFixtures(key: string, params: string) {
+async function fetchFixtures(key: string, params: string, revalidateSeconds: number) {
   const response = await fetch(`https://v3.football.api-sports.io/fixtures?${params}`, {
     headers: { "x-apisports-key": key },
-    next: { revalidate: 60 },
+    next: { revalidate: revalidateSeconds },
     signal: AbortSignal.timeout(10000),
   });
 
@@ -84,14 +100,23 @@ export async function GET() {
   }
 
   try {
-    const [live, upcoming] = await Promise.all([
-      fetchFixtures(key, "live=all"),
-      fetchFixtures(key, "next=20"),
+    const [live, scheduled] = await Promise.all([
+      fetchFixtures(key, "live=all&timezone=Africa/Lagos", 1200),
+      fetchFixtures(
+        key,
+        `from=${lagosDate()}&to=${lagosDate(7)}&timezone=Africa/Lagos`,
+        86400,
+      ),
     ]);
 
-    const events = [...live, ...upcoming]
-      .filter((item) => !FINISHED_STATUSES.has(item.fixture.status.short))
-      .map(mapFixture);
+    const uniqueFixtures = new Map<number, ProviderFixture>();
+    for (const fixture of [...live, ...scheduled]) {
+      if (!FINISHED_STATUSES.has(fixture.fixture.status.short)) {
+        uniqueFixtures.set(fixture.fixture.id, fixture);
+      }
+    }
+
+    const events = [...uniqueFixtures.values()].map(mapFixture);
 
     return NextResponse.json(
       { ok: true, provider: "API-Sports", updatedAt: new Date().toISOString(), events },

@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity, ArrowRight, BarChart3, Bell, CalendarDays, Check,
-  ChevronDown, ChevronLeft, ChevronRight, Clock3, Crown, Filter, Gift, Home,
-  Info, Menu, Search, ShieldCheck, SlidersHorizontal, Sparkles, Ticket, Trophy,
+  ChevronDown, ChevronLeft, ChevronRight, Clock3, Crown, Filter, Flame, Gamepad2, Gem, Gift, Home,
+  Info, Menu, Radio, Search, ShieldCheck, SlidersHorizontal, Sparkles, Star, Ticket, Trophy,
   Wallet, X, Zap
 } from "lucide-react";
 import "./sports-demo.css";
@@ -152,19 +152,19 @@ export default function SettaSportsDemo() {
     </section>
     <div className="ss-mobile-ticker"><span>SETTA UPDATE</span><b>Live fixtures are available in Sports. Demo credits have no cash value.</b></div>
     <nav className="ss-mobile-categories">
-      <button onClick={()=>openView("Overview")}><span className="ss-category-mark">H</span><b>Hot</b></button>
-      <button onClick={()=>openView("Virtual games")}><span className="ss-category-mark">G</span><b>Games</b></button>
-      <button onClick={()=>openView("Live")}><span className="ss-category-mark">L</span><b>Live</b></button>
-      <button onClick={()=>{setSport("Football");openView("Overview");}}><span className="ss-category-mark">S</span><b>Sports</b></button>
-      <button onClick={()=>openView("Promotions")}><span className="ss-category-mark">R</span><b>Rewards</b></button>
+      <button onClick={()=>openView("Overview")}><span className="ss-category-mark"><Flame size={20}/></span><b>Hot</b></button>
+      <button onClick={()=>openView("Virtual games")}><span className="ss-category-mark"><Gamepad2 size={20}/></span><b>Games</b></button>
+      <button onClick={()=>openView("Live")}><span className="ss-category-mark"><Radio size={20}/></span><b>Live</b></button>
+      <button onClick={()=>{setSport("Football");openView("Overview");}}><span className="ss-category-mark"><Trophy size={20}/></span><b>Sports</b></button>
+      <button onClick={()=>openView("Promotions")}><span className="ss-category-mark"><Gem size={20}/></span><b>Rewards</b></button>
     </nav>
     <section className="ss-mobile-hot">
       <div className="ss-mobile-section-heading"><div><span>DISCOVER SOMETHING NEW</span><h2>Hot in the arena</h2></div><button onClick={()=>openView("Virtual games")}>View all <ArrowRight size={13}/></button></div>
       <div className="ss-mobile-game-grid">
-        <button className="ss-game-tile game-one" onClick={()=>openView("Virtual games")}><span className="ss-game-art">ORBIT<br/>QUEST</span><b>Orbit Quest</b><small>Arcade</small></button>
-        <button className="ss-game-tile game-two" onClick={()=>openView("Virtual games")}><span className="ss-game-art">GOLD<br/>RUSH</span><b>Gold Rush</b><small>Adventure</small></button>
-        <button className="ss-game-tile game-three" onClick={()=>openView("Virtual games")}><span className="ss-game-art">STAR<br/>FALL</span><b>Starfall</b><small>Arcade</small></button>
-        <button className="ss-game-tile game-four" onClick={()=>openView("Virtual games")}><span className="ss-game-art">ROYAL<br/>CLASH</span><b>Royal Clash</b><small>Strategy</small></button>
+        <button className="ss-game-tile game-one" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><Crown size={32}/><em>HOT</em></span><b>Orbit Quest</b><small>Arcade · Demo</small></button>
+        <button className="ss-game-tile game-two" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><Gem size={32}/><em>NEW</em></span><b>Gold Rush</b><small>Adventure · Demo</small></button>
+        <button className="ss-game-tile game-three" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><Star size={32}/><em>HOT</em></span><b>Starfall</b><small>Arcade · Demo</small></button>
+        <button className="ss-game-tile game-four" onClick={()=>openView("Virtual games")}><span className="ss-game-art"><i className="ss-game-orbit"/><ShieldCheck size={32}/><em>TOP</em></span><b>Royal Clash</b><small>Strategy · Demo</small></button>
       </div>
     </section>
     <aside className={"ss-sidebar "+(mobileNav?"ss-sidebar-open":"")}>

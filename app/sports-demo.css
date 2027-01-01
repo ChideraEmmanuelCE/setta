@@ -35,3 +35,91 @@
 @media(max-width:680px){.ss-live-centre{padding:11px}.ss-live-empty{min-height:75px}.ss-live-centre-head>div{font-size:8px}}
 
 .ss-sidebar::-webkit-scrollbar{display:none}
+
+
+/* Mobile-first casino-inspired Setta home */
+.ss-mobile-promo,.ss-mobile-brandbar,.ss-mobile-showcase,.ss-mobile-ticker,.ss-mobile-categories,.ss-mobile-hot{display:none}
+@media(max-width:680px){
+  .setta-sports{background:#087d24;color:#fff;padding-bottom:126px}
+  .ss-mobile-promo{height:39px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#075d1b;color:#d9f5d5;font-size:8px}
+  .ss-mobile-promo>span{flex:none;padding:4px 6px;border-radius:3px;background:#c5ef36;color:#174b17;font-size:7px;font-weight:900;letter-spacing:.4px}
+  .ss-mobile-promo>b{flex:1;overflow:hidden;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+  .ss-mobile-promo>button{flex:none;padding:6px 9px;border:0;border-radius:5px;background:#d6f02d;color:#14551b;font-size:8px;font-weight:800}
+  .ss-mobile-brandbar{height:61px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#087d24;border-bottom:1px solid #ffffff20}
+  .ss-mobile-brand{display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;font-size:25px;font-weight:900;letter-spacing:-1.3px}
+  .ss-mobile-brand>span:last-child{color:#d8f12d}
+  .ss-mobile-brandbar>div{display:flex;gap:7px}
+  .ss-mobile-brandbar>div button{height:34px;padding:0 13px;border:1px solid #ffffff30;border-radius:6px;background:#ffffff12;color:#fff;font-size:10px;font-weight:700}
+  .ss-mobile-brandbar>div button:last-child{border-color:#e2f52e;background:#e2f52e;color:#14531b}
+  .ss-mobile-showcase{position:relative;min-height:205px;display:flex;overflow:hidden;margin:12px 12px 0;padding:20px 16px;border:1px solid #ffffff25;border-radius:13px;background:linear-gradient(115deg,#0c9b35 0%,#08742b 52%,#075523 100%);box-shadow:inset 0 1px #ffffff22}
+  .ss-showcase-copy{position:relative;z-index:2;width:68%}
+  .ss-showcase-copy>span{color:#d8f36b;font-size:8px;font-weight:900;letter-spacing:1.2px}
+  .ss-showcase-copy h1{margin:10px 0 7px;color:#fff;font-size:34px;line-height:.98;letter-spacing:-1.8px}
+  .ss-showcase-copy p{max-width:205px;margin:0;color:#d2f0d5;font-size:9px;line-height:1.5}
+  .ss-showcase-copy button{display:flex;align-items:center;gap:7px;margin-top:14px;padding:9px 11px;border:0;border-radius:5px;background:#d9f22d;color:#174e1d;font-size:9px;font-weight:900}
+  .ss-showcase-art{position:absolute;right:4px;top:18px;width:130px;height:145px;display:grid;place-items:center}
+  .ss-art-orbit{position:absolute;width:126px;height:126px;border:1px solid #c8ed5c88;border-radius:50%;box-shadow:0 0 35px #c5ee4b30,inset 0 0 25px #c5ee4b20}
+  .ss-art-orbit:before,.ss-art-orbit:after{position:absolute;content:"";border:1px solid #d9f37c70;border-radius:50%;inset:13px;transform:rotate(38deg) scaleX(.55)}
+  .ss-art-orbit:after{transform:rotate(-38deg) scaleX(.55)}
+  .ss-art-ball{position:relative;z-index:1;width:70px;height:70px;display:grid;place-items:center;border:1px solid #eaffb4;background:radial-gradient(circle at 32% 25%,#efffa5,#8dcf24 42%,#17672b 75%);border-radius:50%;color:#125024;font-size:34px;font-weight:1000;box-shadow:0 8px 28px #002f174d,inset -8px -10px 18px #14512666}
+  .ss-showcase-art>span{position:absolute;right:0;bottom:0;color:#d9f47a;font-size:7px;font-weight:900;letter-spacing:1.5px;text-align:right}
+  .ss-showcase-dots{position:absolute;left:16px;bottom:10px;display:flex;gap:5px}
+  .ss-showcase-dots i{width:13px;height:3px;border-radius:4px;background:#ffffff55}
+  .ss-showcase-dots i:first-child{width:22px;background:#e4f33c}
+  .ss-mobile-ticker{height:39px;display:flex;align-items:center;gap:9px;margin:0 12px;color:#c9f2b9;font-size:8px}
+  .ss-mobile-ticker>span{flex:none;color:#e0f43c;font-size:7px;font-weight:900;letter-spacing:.7px}
+  .ss-mobile-ticker>b{overflow:hidden;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+  .ss-mobile-categories{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:0 12px 16px;padding:10px 4px;border:1px solid #ffffff12;border-radius:11px;background:#087027}
+  .ss-mobile-categories button{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;color:#e7f7df}
+  .ss-category-mark{width:35px;height:35px;display:grid;place-items:center;border:1px solid #b7e45d55;border-radius:11px;background:linear-gradient(145deg,#159a3c,#075a24);color:#e4f33c;font-size:17px;font-weight:900;box-shadow:0 4px 12px #003e1b44}
+  .ss-mobile-categories b{font-size:9px;font-weight:700}
+  .ss-mobile-hot{display:block;margin:0 12px 17px}
+  .ss-mobile-section-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+  .ss-mobile-section-heading>div>span{color:#c3ec8b;font-size:7px;font-weight:900;letter-spacing:1px}
+  .ss-mobile-section-heading h2{margin:4px 0 0;color:#fff;font-size:19px;letter-spacing:-.5px}
+  .ss-mobile-section-heading>button{display:flex;align-items:center;gap:3px;padding:5px 0;border:0;background:transparent;color:#d8f15d;font-size:9px;font-weight:700}
+  .ss-mobile-game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
+  .ss-game-tile{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:#fff;text-align:center}
+  .ss-game-art{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border:2px solid #d9ef75;border-radius:50%;color:#fff;font-size:clamp(9px,2.8vw,13px);font-weight:1000;line-height:1.05;letter-spacing:-.5px;text-shadow:0 2px 8px #0009;box-shadow:0 4px 13px #003c1b55,inset 0 0 20px #ffffff30}
+  .game-one .ss-game-art{background:radial-gradient(circle at 32% 24%,#f7d85b,#de7a1c 45%,#602d82 100%)}
+  .game-two .ss-game-art{background:radial-gradient(circle at 65% 22%,#fff0a2,#d79b23 36%,#8a3c14 100%)}
+  .game-three .ss-game-art{background:radial-gradient(circle at 30% 28%,#a6f8ff,#5a73dc 45%,#3b185f 100%)}
+  .game-four .ss-game-art{background:radial-gradient(circle at 65% 20%,#ffcb75,#c34a3b 42%,#45205d 100%)}
+  .ss-game-tile>b{width:100%;overflow:hidden;color:#f1ffe8;font-size:8px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+  .ss-game-tile>small{color:#b7e4a5;font-size:7px}
+  .ss-header{display:none}
+  .ss-content{padding:12px 12px 30px}
+  .ss-page-heading{margin-bottom:13px}
+  .ss-page-heading h1{color:#fff}
+  .ss-page-heading p{color:#d2edce}
+  .ss-demo-status{border-color:#a4d75c;background:#096b25;color:#e1f47a}
+  .ss-hero{border-color:#a5d66b;background:linear-gradient(120deg,#0a6a2c,#0b8b32);color:#fff}
+  .ss-hero h2,.ss-hero p{color:#fff}
+  .ss-feature-row>div,.ss-event-card,.ss-empty,.ss-bet-card,.ss-market-panel,.ss-detail-card,.ss-promo-card{border-color:#ffffff20;background:#096d28;color:#fff}
+  .ss-feature-row b,.ss-team-row b,.ss-section-title h2,.ss-market-panel-head b,.ss-bet-pick b,.ss-promo-card h2{color:#fff}
+  .ss-feature-row small,.ss-event-meta,.ss-event-foot,.ss-data-note p,.ss-promo-card p{color:#c5e9bd}
+  .ss-event-toolbar{border-color:#ffffff25}
+  .ss-sport-tabs button{color:#d4edcf}
+  .ss-sport-tabs button.active,.ss-quick-odds button,.ss-detail-odds button{border-color:#b9dc8a;background:#0a7b2d;color:#fff}
+  .ss-quick-odds button small{color:#d3e9c9}
+  .ss-quick-odds button.picked,.ss-detail-odds button.picked{border-color:#e2f33a;background:#176d29}
+  .ss-search,.ss-filter{border-color:#ffffff30;background:#086a27;color:#fff}
+  .ss-search input{color:#fff}
+  .ss-section-title h2 small{color:#c1e8ae}
+  .ss-data-note{border-color:#ffffff22;background:#096b27;color:#d9efbd}
+  .ss-data-note b{color:#efff9a}
+  .ss-no-events{border-color:#ffffff30;background:#086b28;color:#e2f0db}
+  .ss-mobile-nav{height:64px;border-top:1px solid #ffffff25;background:#075e20f5;backdrop-filter:blur(16px)}
+  .ss-mobile-nav button{color:#b9e5b4;font-size:8px}
+  .ss-mobile-nav button.active{color:#e8f53c}
+  .ss-mobile-slip{border:1px solid #d9f05b;background:#d9f02d;color:#14531d;box-shadow:0 8px 24px #003d1b55}
+  .ss-mobile-slip>span b{background:#155c25;color:#eaffb2}
+  .ss-toast{border-color:#d8f16b;background:#075f24;color:#f2ffdb}
+  .ss-account-panel{border-color:#ffffff25;background:#096d28;color:#fff}
+  .ss-account-panel h2,.ss-account-panel h3{color:#fff}
+  .ss-account-panel p,.ss-account-panel small{color:#c5e9bd}
+  .ss-history-tabs{border-color:#ffffff25}
+  .ss-history-tabs button{color:#c5e9bd}
+  .ss-history-tabs button.active{border-color:#d9ef75;background:#0a7c2d;color:#efff9a}
+  .ss-promo-card.promo-dark{background:#064e20}
+}

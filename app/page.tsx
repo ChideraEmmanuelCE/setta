@@ -75,7 +75,7 @@ export default function SettaSportsDemo() {
   const [query,setQuery] = useState("");
   const [selected,setSelected] = useState<Selection[]>([]);
   const [stake,setStake] = useState("500");
-  const [balance,setBalance] = useState(100000);
+  const [balance,setBalance] = useState(0);
   const [slipOpen,setSlipOpen] = useState(false);
   const [mobileNav,setMobileNav] = useState(false);
   const [detail,setDetail] = useState<Event|null>(null);
@@ -104,7 +104,6 @@ export default function SettaSportsDemo() {
       const saved=localStorage.getItem("setta-sports-demo-v2");
       if(saved){
         const data=JSON.parse(saved);
-        if(typeof data.balance==="number"&&Number.isFinite(data.balance)&&data.balance>=0)setBalance(data.balance);
         if(Array.isArray(data.history)){
           const safeHistory=(data.history as unknown[]).filter((value):value is DemoBet=>{
             if(!value||typeof value!=="object")return false;
@@ -128,7 +127,7 @@ export default function SettaSportsDemo() {
   },[hydrated]);
   useEffect(()=>{
     if(hydrated){
-      try { localStorage.setItem("setta-sports-demo-v2",JSON.stringify({balance,history})); }
+      try { localStorage.setItem("setta-sports-demo-v2",JSON.stringify({history})); }
       catch { /* Keep the simulator usable when browser storage is unavailable. */ }
     }
   },[balance,history,hydrated]);

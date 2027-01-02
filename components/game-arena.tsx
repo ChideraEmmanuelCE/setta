@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { ArrowLeft, Coins, Trophy, Zap } from "lucide-react";
 
 const games = [
@@ -14,12 +15,24 @@ const games = [
   { id: "neon-arcade", name: "Neon Arcade", type: "Reaction test", cost: 250, accent: "pink", goal: "Test your reflexes and hit the lit button before it changes." },
 ] as const;
 
+const gameImages: Record<string, string> = {
+  "orbit-quest": "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1600&q=85",
+  "gold-rush": "https://images.unsplash.com/photo-1737815914093-becb6c9ac064?auto=format&fit=crop&w=1600&q=85",
+  "starfall": "https://images.unsplash.com/photo-1565067458639-68f719e01b76?auto=format&fit=crop&w=1600&q=85",
+  "royal-clash": "https://images.unsplash.com/photo-1758101308952-b2e3d7eb449b?auto=format&fit=crop&w=1600&q=85",
+  "turbo-spin": "https://images.unsplash.com/photo-1573788583106-acf6c8f3f0b5?auto=format&fit=crop&w=1600&q=85",
+  "champions": "https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a?auto=format&fit=crop&w=1600&q=85",
+  "fire-temple": "https://images.unsplash.com/photo-1600160366979-6ba227486e30?auto=format&fit=crop&w=1600&q=85",
+  "neon-arcade": "https://images.unsplash.com/photo-1655538291845-53d8c7dccc53?auto=format&fit=crop&w=1600&q=85",
+};
+
 type Props = { title: string; balance: number; onBack: () => void; onBalance: (balance: number) => void };
 
 export default function GameArena({ title, balance, onBack, onBalance }: Props) {
   const game = games.find((item) => item.name === title) ?? games[0];
   const [phase, setPhase] = useState<"ready" | "playing" | "finished">("ready");
   const [busy, setBusy] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
   const [seconds, setSeconds] = useState(15);
   const [score, setScore] = useState(0);
   const [attempts, setAttempts] = useState(0);
@@ -85,7 +98,10 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
         body: JSON.stringify({ game: game.id, stake: game.cost, requestId: id }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not start this game.");
+      if (!response.ok) {
+        if (response.status === 401) setAuthRequired(true);
+        throw new Error(data.error || "Could not start this game.");
+      }
       if (typeof data.balance === "number") onBalance(data.balance);
       setRoundId(id);
       setScore(0); setAttempts(0); setSeconds(15); setSequence([]); setSequenceInput([]);
@@ -117,7 +133,7 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
       <div className="ss-game-cost"><Coins size={17}/><b>{game.cost.toLocaleString()} SC</b><small>Entry per round</small><span className="ss-game-wallet">Wallet: {balance.toLocaleString()} SC</span></div>
     </div>
     <div className="ss-game-stage">
-      {phase === "ready" && <div className="ss-game-ready"><div className="ss-game-ready-art"><Zap size={42}/></div><span className="ss-eyebrow">{game.type.toUpperCase()}</span><h2>Ready when you are</h2><p>Your available balance is {balance.toLocaleString()} SC. Starting a round deducts {game.cost.toLocaleString()} SC. {balance < game.cost ? "You need more demo credits to play." : "Your balance will be checked before the round begins."}</p><button className="ss-game-primary" disabled={busy || balance < game.cost} onClick={start}>{busy ? "Starting round…" : balance < game.cost ? "Insufficient balance" : `Play for ${game.cost.toLocaleString()} SC`} <ArrowLeft size={16}/></button>{message && <p className="ss-game-error" role="alert">{message}</p>}</div>}
+      {phase === "ready" && <div className="ss-game-ready"><div className="ss-game-ready-art ss-game-ready-photo"><img src={gameImages[game.id]} alt={game.name + " game photograph"} /></div><span className="ss-eyebrow">{game.type.toUpperCase()}</span><h2>Ready when you are</h2><p>Your available balance is {balance.toLocaleString()} SC. Starting a round deducts {game.cost.toLocaleString()} SC. {balance < game.cost ? "You need more demo credits to play." : "Your balance will be checked before the round begins."}</p><button className="ss-game-primary" disabled={busy || balance < game.cost} onClick={start}>{busy ? "Starting round…" : balance < game.cost ? "Insufficient balance" : "Play now"} <ArrowLeft size={16}/></button>{message && <p className="ss-game-error" role="alert">{message}</p>}{authRequired && <div className="ss-game-auth-actions"><p>Sign in or create an account to continue with this game.</p><Link href={`/sign-in?callbackUrl=${encodeURIComponent(`/?game=${game.id}`)}`}>Sign in</Link><Link href={`/register?callbackUrl=${encodeURIComponent(`/?game=${game.id}`)}`}>Sign up</Link></div>}</div>}
       {phase === "playing" && <div className="ss-game-playing">
         <div className="ss-game-hud"><span>ROUND IN PROGRESS</span><b>{["orbit-quest","gold-rush","starfall","neon-arcade"].includes(game.id) ? `${seconds}s` : game.id==="royal-clash" ? `DUEL ${Math.min(attempts+1,5)}/5` : game.id==="champions" ? `SHOT ${Math.min(attempts+1,5)}/5` : "YOUR TURN"}</b><strong>{score} PTS</strong></div>
         {game.id === "orbit-quest" && <><h2>Hit the orbit target</h2><button className="ss-orbit-target" onClick={() => tapScore()} aria-label="Hit orbit target"><span>+</span></button><p>Every hit adds one point.</p></>}

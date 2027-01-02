@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     const userId = session?.user?.id;
     if (userId && db) {
       const [priorSpin] = await db.select({ id: tokenLedger.id }).from(tokenLedger)
-        .where(and(eq(tokenLedger.userId, userId), eq(tokenLedger.reference, \`welcome-spin:\${userId}\`))).limit(1);
+        .where(and(eq(tokenLedger.userId, userId), eq(tokenLedger.reference, `welcome-spin:${userId}`))).limit(1);
       if (priorSpin) return NextResponse.json({ error: "Your welcome spin has already been used." }, { status: 409 });
     }
     const existing = cookieStore.get(COOKIE)?.value;
@@ -95,14 +95,14 @@ export async function POST(request: Request) {
         userId,
         amount: payload.prize,
         kind: payload.prize > 0 ? "PROMO_CREDIT" : "PROMO_SPIN",
-        reference: \`welcome-spin:\${userId}\`,
+        reference: `welcome-spin:${userId}`,
         description: payload.prize > 0
-          ? \`Welcome wheel promotional reward: \${payload.prize} SC\`
+          ? `Welcome wheel promotional reward: ${payload.prize} SC`
           : "Welcome wheel used, no reward awarded",
       }).onConflictDoNothing().returning({ id: tokenLedger.id });
       if (grant && payload.prize > 0) {
         await tx.update(wallets).set({
-          balance: sql\`\${wallets.balance} + \${payload.prize}\`,
+          balance: sql`${wallets.balance} + ${payload.prize}`,
           updatedAt: new Date(),
         }).where(eq(wallets.userId, userId));
       }

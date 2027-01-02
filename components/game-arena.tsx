@@ -16,7 +16,7 @@ const games = [
 ] as const;
 
 const gameImages: Record<string, string> = {
-  "orbit-quest": "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1600&q=85",
+  "orbit-quest": "https://images.unsplash.com/photo-1777047023436-35b85bc0412f?auto=format&fit=crop&w=1600&q=85",
   "gold-rush": "https://images.unsplash.com/photo-1737815914093-becb6c9ac064?auto=format&fit=crop&w=1600&q=85",
   "starfall": "https://images.unsplash.com/photo-1565067458639-68f719e01b76?auto=format&fit=crop&w=1600&q=85",
   "royal-clash": "https://images.unsplash.com/photo-1758101308952-b2e3d7eb449b?auto=format&fit=crop&w=1600&q=85",

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, count, eq, gte, sql } from "drizzle-orm";
+import { and, count, eq, gte, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
@@ -23,6 +23,28 @@ export async function GET() {
   try {
     const balance = await db.transaction(async (tx) => {
       await tx.insert(wallets).values({ userId, balance: 0 }).onConflictDoNothing();
+      const [legacyGrant] = await tx.select({ id: tokenLedger.id }).from(tokenLedger)
+        .where(and(eq(tokenLedger.userId, userId), eq(tokenLedger.reference, `arena-starter:${userId}`))).limit(1);
+      if (legacyGrant) {
+        const [revocation] = await tx.insert(tokenLedger).values({
+          userId, amount: -100000, kind: "DEMO_REVOKE",
+          reference: `arena-starter-revoke:${userId}`,
+          description: "Removed automatic demo starter credits",
+        }).onConflictDoNothing().returning({ id: tokenLedger.id });
+        if (revocation) {
+          const [remaining] = await tx.select({
+            balance: sql<number>`COALESCE(SUM(${tokenLedger.amount}), 0)::int`,
+          }).from(tokenLedger).where(and(
+            eq(tokenLedger.userId, userId),
+            ne(tokenLedger.kind, "DEMO_GRANT"),
+            ne(tokenLedger.kind, "DEMO_REVOKE"),
+          ));
+          await tx.update(wallets).set({
+            balance: Math.max(0, Number(remaining?.balance ?? 0)),
+            updatedAt: new Date(),
+          }).where(eq(wallets.userId, userId));
+        }
+      }
       const [wallet] = await tx.select({ balance: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).limit(1);
       return wallet?.balance ?? 0;
     });
@@ -45,6 +67,28 @@ export async function POST(request: Request) {
   try {
     const result = await db.transaction(async (tx) => {
       await tx.insert(wallets).values({ userId, balance: 0 }).onConflictDoNothing();
+      const [legacyGrant] = await tx.select({ id: tokenLedger.id }).from(tokenLedger)
+        .where(and(eq(tokenLedger.userId, userId), eq(tokenLedger.reference, `arena-starter:${userId}`))).limit(1);
+      if (legacyGrant) {
+        const [revocation] = await tx.insert(tokenLedger).values({
+          userId, amount: -100000, kind: "DEMO_REVOKE",
+          reference: `arena-starter-revoke:${userId}`,
+          description: "Removed automatic demo starter credits",
+        }).onConflictDoNothing().returning({ id: tokenLedger.id });
+        if (revocation) {
+          const [remaining] = await tx.select({
+            balance: sql<number>`COALESCE(SUM(${tokenLedger.amount}), 0)::int`,
+          }).from(tokenLedger).where(and(
+            eq(tokenLedger.userId, userId),
+            ne(tokenLedger.kind, "DEMO_GRANT"),
+            ne(tokenLedger.kind, "DEMO_REVOKE"),
+          ));
+          await tx.update(wallets).set({
+            balance: Math.max(0, Number(remaining?.balance ?? 0)),
+            updatedAt: new Date(),
+          }).where(eq(wallets.userId, userId));
+        }
+      }
       const [existing] = await tx.select({ id: gamePlays.id }).from(gamePlays)
         .where(and(eq(gamePlays.userId, userId), eq(gamePlays.requestId, requestId))).limit(1);
       if (existing) {

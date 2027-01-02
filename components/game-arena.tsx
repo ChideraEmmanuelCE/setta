@@ -25,17 +25,21 @@ export default function GameArena({ title, onBack, onBalance }: Props) {
   const [score, setScore] = useState(0);
   const [attempts, setAttempts] = useState(0);
   const [result, setResult] = useState("");
+  const [roundId, setRoundId] = useState("");
   const [sequence, setSequence] = useState<number[]>([]);
   const [sequenceInput, setSequenceInput] = useState<number[]>([]);
   const [target, setTarget] = useState(0);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (phase !== "playing" || game.id === "fire-temple" || game.id === "champions" || game.id === "royal-clash" || game.id === "turbo-spin") return;
-    if (seconds <= 0) { setPhase("finished"); setResult(`Round complete. You scored ${score} points.`); return; }
-    const timer = window.setTimeout(() => setSeconds((value) => value - 1), 1000);
-    return () => window.clearTimeout(timer);
-  }, [phase, seconds, game.id]);
+    if (phase !== "playing" || !["orbit-quest", "gold-rush", "starfall", "neon-arcade"].includes(game.id)) return;
+    const timer = window.setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [phase, game.id]);
+
+  useEffect(() => {
+    if (phase === "playing" && seconds === 0) finish(score, `Time is up. You scored ${score} points.`);
+  }, [phase, seconds, score]);
 
   useEffect(() => {
     if (phase !== "playing" || game.id !== "neon-arcade") return;
@@ -44,9 +48,19 @@ export default function GameArena({ title, onBack, onBalance }: Props) {
   }, [phase, game.id]);
 
   const finish = (finalScore: number, text: string) => {
+    if (phase !== "playing") return;
     setScore(finalScore);
     setResult(text);
     setPhase("finished");
+    fetch("/api/games/arena", {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ requestId: roundId, points: finalScore, outcome: text }),
+    }).then(async response => {
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        setMessage(data.error || "Your result could not be saved.");
+      }
+    }).catch(() => setMessage("Your result could not be saved. Check your connection."));
   };
 
   const start = async () => {
@@ -61,6 +75,7 @@ export default function GameArena({ title, onBack, onBalance }: Props) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not start this game.");
       if (typeof data.balance === "number") onBalance(data.balance);
+      setRoundId(id);
       setScore(0); setAttempts(0); setSeconds(15); setSequence([]); setSequenceInput([]);
       setTarget(0); setResult(""); setPhase("playing");
     } catch (error) {
@@ -103,7 +118,7 @@ export default function GameArena({ title, onBack, onBalance }: Props) {
         {game.id === "fire-temple" && <><h2>Remember the symbols</h2>{sequence.length === 0 ? <button className="ss-game-primary" onClick={makeSequence}>Reveal sequence</button> : <><div className="ss-memory-sequence">{sequence.map((value, index) => <span key={index}>{["◆","●","▲","■"][value]}</span>)}</div><p>Tap the symbols in the same order.</p><div className="ss-game-choices">{memoryOptions.map((value) => <button key={value} onClick={() => memoryTap(value)}>{["◆","●","▲","■"][value]}</button>)}</div></>}</>}
         <button className="ss-game-quit" onClick={() => finish(score, `Round ended. Final score: ${score} points.`)}>End round</button>
       </div>}
-      {phase === "finished" && <div className="ss-game-finished"><Trophy size={38}/><span className="ss-eyebrow">ROUND COMPLETE</span><h2>{score} points</h2><p>{result}</p><p className="ss-game-note">The entry fee was used to start this demo round. Scores are for gameplay only and are not cash or redeemable rewards.</p><button className="ss-game-primary" onClick={() => { setPhase("ready"); setMessage(""); }}>Play another round</button></div>}
+      {phase === "finished" && <div className="ss-game-finished"><Trophy size={38}/><span className="ss-eyebrow">ROUND COMPLETE</span><h2>{score} points</h2><p>{result}</p><p className="ss-game-note">The entry fee has been deducted. Points are recorded for demo gameplay only and are not cash or withdrawable rewards.</p>{message && <p className="ss-game-error" role="alert">{message}</p>}<button className="ss-game-primary" onClick={() => { setPhase("ready"); setMessage(""); }}>Play another round</button></div>}
     </div>
   </section>;
 }

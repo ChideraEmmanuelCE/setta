@@ -23,17 +23,6 @@ export async function GET() {
   try {
     const balance = await db.transaction(async (tx) => {
       await tx.insert(wallets).values({ userId, balance: 0 }).onConflictDoNothing();
-      const [grant] = await tx.insert(tokenLedger).values({
-        userId, amount: 100000, kind: "DEMO_GRANT",
-        reference: `arena-starter:${userId}`,
-        description: "One-time Setta game arena demo credits",
-      }).onConflictDoNothing().returning({ id: tokenLedger.id });
-      if (grant) {
-        await tx.update(wallets).set({
-          balance: sql`${wallets.balance} + 100000`,
-          updatedAt: new Date(),
-        }).where(eq(wallets.userId, userId));
-      }
       const [wallet] = await tx.select({ balance: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).limit(1);
       return wallet?.balance ?? 0;
     });
@@ -61,19 +50,6 @@ export async function POST(request: Request) {
       if (existing) {
         const [wallet] = await tx.select({ balance: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).limit(1);
         return { balance: wallet?.balance ?? 0, replayed: true };
-      }
-
-      // Give each account a one-time demo starter balance, recorded in the ledger.
-      const [grant] = await tx.insert(tokenLedger).values({
-        userId, amount: 100000, kind: "DEMO_GRANT",
-        reference: `arena-starter:${userId}`,
-        description: "One-time Setta game arena demo credits",
-      }).onConflictDoNothing().returning({ id: tokenLedger.id });
-      if (grant) {
-        await tx.update(wallets).set({
-          balance: sql`${wallets.balance} + 100000`,
-          updatedAt: new Date(),
-        }).where(eq(wallets.userId, userId));
       }
 
       const [wallet] = await tx.select({ balance: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).limit(1);

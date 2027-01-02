@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Coins, Trophy } from "lucide-react";
 
@@ -45,7 +45,7 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
   const [meterDirection, setMeterDirection] = useState(1);
   const [message, setMessage] = useState("");
 
-  const finish = (finalScore: number, text: string) => {
+  const finish = useCallback((finalScore: number, text: string) => {
     if (phase !== "playing") return;
     setScore(finalScore);
     setResult(text);
@@ -59,7 +59,7 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
         setMessage(data.error || "Your result could not be saved.");
       }
     }).catch(() => setMessage("Your result could not be saved. Check your connection."));
-  };
+  }, [phase, roundId]);
 
   useEffect(() => {
     if (phase !== "playing" || !["orbit-quest", "gold-rush", "starfall", "neon-arcade"].includes(game.id)) return;
@@ -69,7 +69,7 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
 
   useEffect(() => {
     if (phase === "playing" && seconds === 0) finish(score, `Time is up. You scored ${score} points.`);
-  }, [phase, seconds, score]);
+  }, [phase, seconds, score, finish]);
 
   useEffect(() => {
     if (phase !== "playing" || game.id !== "turbo-spin") return;

@@ -51,6 +51,7 @@ export default function WelcomeWheel({ open, onClose, onBalance }: Props) {
         if (response.status === 409) {
           setClaimState("used");
           setHasSpun(true);
+          setSpinning(false);
           setMessage(data.error || "Your welcome spin has already been used.");
           return;
         }

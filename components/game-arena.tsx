@@ -14,7 +14,6 @@ const games = [
   { id: "neon-arcade", name: "Neon Arcade", type: "Reaction test", cost: 250, accent: "pink", goal: "Test your reflexes and hit the lit button before it changes." },
 ] as const;
 
-type Game = typeof games[number];
 type Props = { title: string; balance: number; onBack: () => void; onBalance: (balance: number) => void };
 
 export default function GameArena({ title, balance, onBack, onBalance }: Props) {

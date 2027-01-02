@@ -769,3 +769,141 @@
  .ss-game-list-mark{width:58px;height:68px}
  .ss-dedicated-mark{width:112px;height:140px}
 }
+
+
+/* Setta black and blue visual system */
+.setta-sports{
+  --ss-bg:#080d14;
+  --ss-paper:#111a27;
+  --ss-ink:#f3f7ff;
+  --ss-muted:#9aabc0;
+  --ss-line:#26364a;
+  --ss-green:#278cff;
+  --ss-green-dark:#1266c5;
+  --ss-soft:#142b45;
+  --ss-lime:#75baff;
+  background:#080d14!important;
+  color:#f3f7ff!important;
+}
+.setta-sports .ss-sidebar{background:#070b12!important;color:#eaf3ff;border-right:1px solid #1d2b3e}
+.setta-sports .ss-brand{color:#f5f9ff}
+.setta-sports .ss-brand>span:last-child>span{color:#5aa8ff}
+.setta-sports .ss-brand-symbol{background:#258cff;color:#fff}
+.setta-sports .ss-mode{background:#101d2d;border-color:#263e5b;color:#9bcaff}
+.setta-sports .ss-mode b{background:#258cff;color:#fff}
+.setta-sports .ss-mode i,.setta-sports .ss-demo-status i{background:#4aa0ff;box-shadow:0 0 0 3px #4aa0ff24}
+.setta-sports .ss-nav-label{color:#7f93aa}
+.setta-sports .ss-nav button{color:#a9bad0}
+.setta-sports .ss-nav button:hover,.setta-sports .ss-nav button.active{background:#142b45;color:#fff}
+.setta-sports .ss-nav button.active{box-shadow:inset 2px 0 #3c9aff}
+.setta-sports .ss-sport-glyph{background:#172b42;color:#9bcaff}
+.setta-sports .ss-safe{background:#101d2d;border-color:#263e5b;color:#8dc2ff}
+.setta-sports .ss-safe b{color:#edf5ff}
+.setta-sports .ss-safe p,.setta-sports .ss-account small{color:#91a4bd}
+.setta-sports .ss-account{border-color:#26364a;color:#f1f6ff}
+.setta-sports .ss-avatar{background:#1c4775;color:#d9ecff}
+.setta-sports .ss-header{background:#0c1420ed!important;border-color:#26364a}
+.setta-sports .ss-crumb{color:#91a3b9}
+.setta-sports .ss-crumb b{color:#f2f7ff}
+.setta-sports .ss-wallet,.setta-sports .ss-notify,.setta-sports .ss-menu{background:#111c2a;border-color:#2a3b51;color:#d6e5f8}
+.setta-sports .ss-wallet-icon,.setta-sports .ss-feature-icon{background:#142e4b;color:#65b1ff}
+.setta-sports .ss-wallet small,.setta-sports .ss-page-heading p{color:#91a4bc}
+.setta-sports .ss-wallet b{color:#f3f7ff}
+.setta-sports .ss-wallet em,.setta-sports .ss-calc-row b.ss-return{color:#63adff}
+.setta-sports .ss-content{color:#f2f7ff}
+.setta-sports .ss-page-heading h1,.setta-sports .ss-section-title h2{color:#f4f8ff}
+.setta-sports .ss-eyebrow{color:#81a8d3}
+.setta-sports .ss-demo-status{background:#10233a;border-color:#244c78;color:#8fc5ff}
+.setta-sports .ss-hero{background:linear-gradient(115deg,#0c1a2b 0%,#102b49 58%,#12477b 100%);color:#f4f8ff}
+.setta-sports .ss-hero-label,.setta-sports .ss-hero h2 em{color:#7dbbff}
+.setta-sports .ss-hero p{color:#c0d2e8}
+.setta-sports .ss-hero-copy>button{background:#258cff;color:#fff}
+.setta-sports .ss-visual-ring{border-color:#72b8ff55}
+.setta-sports .ss-visual-core{border-color:#8cc8ff;background:#258cff;color:#fff;box-shadow:0 0 40px #258cff55}
+.setta-sports .ss-visual-tag{background:#102b49e8;border-color:#6baeff55;color:#d9ebff}
+.setta-sports .ss-visual-tag b{color:#7dbbff}
+.setta-sports .ss-feature-row>div,.setta-sports .ss-event-card,.setta-sports .ss-empty,.setta-sports .ss-detail-card,.setta-sports .ss-bet-card,.setta-sports .ss-promo-card{background:#111a27;border-color:#26364a}
+.setta-sports .ss-feature-row b,.setta-sports .ss-event-card,.setta-sports .ss-team-row b,.setta-sports .ss-team-row strong,.setta-sports .ss-detail-score b,.setta-sports .ss-empty>b,.setta-sports .ss-promo-card h2,.setta-sports .ss-calc-row b{color:#edf4ff}
+.setta-sports .ss-feature-row small,.setta-sports .ss-event-meta,.setta-sports .ss-start-time,.setta-sports .ss-event-foot,.setta-sports .ss-market-caption,.setta-sports .ss-detail-meta,.setta-sports .ss-detail-sub,.setta-sports .ss-promo-card p,.setta-sports .ss-empty p{color:#91a4bc}
+.setta-sports .ss-event-toolbar,.setta-sports .ss-history-tabs{border-color:#26364a}
+.setta-sports .ss-sport-tabs button{color:#9aabc0}
+.setta-sports .ss-sport-tabs button.active,.setta-sports .ss-history-tabs button.active{background:#142f4d;border-color:#285b91;color:#a8d4ff}
+.setta-sports .ss-search,.setta-sports .ss-filter{background:#111c2a;border-color:#2a3b51;color:#b9cbe0}
+.setta-sports .ss-search input{color:#f2f7ff}
+.setta-sports .ss-search input::placeholder{color:#8296af}
+.setta-sports .ss-team-mark{background:#172437;border-color:#30435b;color:#a9d4ff}
+.setta-sports .ss-quick-odds button{background:#172334;border-color:#2b3e56;color:#f0f6ff}
+.setta-sports .ss-quick-odds button:hover,.setta-sports .ss-quick-odds button.picked{background:#12345a;border-color:#328fe8;color:#fff}
+.setta-sports .ss-quick-odds button small{color:#9aabc0}
+.setta-sports .ss-quick-odds button>svg{color:#7fc0ff}
+.setta-sports .ss-event-foot{border-color:#26364a}
+.setta-sports .ss-event-foot button,.setta-sports .ss-back,.setta-sports .ss-promo-card button{color:#75baff}
+.setta-sports .ss-data-note{background:#10233a;border-color:#244c78;color:#8fc5ff}
+.setta-sports .ss-data-note p{color:#a6bdd7}
+.setta-sports .ss-data-note b{color:#c7e4ff}
+.setta-sports .ss-no-events{background:#111a27;border-color:#34465d;color:#9aabc0}
+.setta-sports .ss-slip{background:#0d1521;border-color:#26364a;color:#f3f7ff}
+.setta-sports .ss-slip-head,.setta-sports .ss-slip-calc{border-color:#26364a}
+.setta-sports .ss-slip-head h2{color:#f3f7ff}
+.setta-sports .ss-slip-head>div>span,.setta-sports .ss-clear,.setta-sports .ss-slip-empty p,.setta-sports .ss-calc-row{color:#91a4bc}
+.setta-sports .ss-slip-head h2 i{background:#17395e;color:#91caff}
+.setta-sports .ss-slip-type button{color:#9aabc0}
+.setta-sports .ss-slip-type button.active{background:#142f4d;border-color:#285b91;color:#a8d4ff}
+.setta-sports .ss-slip-empty>div,.setta-sports .ss-empty>div{background:#142e4b;color:#75baff}
+.setta-sports .ss-slip-empty b{color:#edf4ff}
+.setta-sports .ss-slip-items article{background:#111c2a;border-color:#2a3b51}
+.setta-sports .ss-slip-items article b{color:#8fc5ff}
+.setta-sports .ss-slip-items article small{color:#91a4bc}
+.setta-sports .ss-stake{background:#111c2a;border-color:#30445d}
+.setta-sports .ss-stake input{color:#f4f8ff}
+.setta-sports .ss-stake b{color:#75baff}
+.setta-sports .ss-stake-presets button{background:#142033;border-color:#2b3e56;color:#aabbd0}
+.setta-sports .ss-stake-presets button:hover{border-color:#3c9aff;color:#b8dcff}
+.setta-sports .ss-place{background:#258cff;color:#fff}
+.setta-sports .ss-place:not(:disabled):hover{background:#1474d4}
+.setta-sports .ss-promo-card>span{color:#91a4bc}
+.setta-sports .ss-promo-card.promo-dark{background:#102b49;border-color:#285b91;color:#a8d4ff}
+.setta-sports .ss-promo-card.promo-dark h2{color:#f4f8ff}
+.setta-sports .ss-promo-card.promo-dark p{color:#b8cde5}
+.setta-sports .ss-promo-card.promo-dark button{color:#8fc5ff}
+.setta-sports .ss-detail-card{color:#f3f7ff}
+.setta-sports .ss-detail-meta b,.setta-sports .ss-bet-top,.setta-sports .ss-bet-foot{color:#91a4bc}
+.setta-sports .ss-bet-pick{border-color:#26364a}
+.setta-sports .ss-bet-pick b{color:#8fc5ff}
+.setta-sports .ss-bet-pick small{color:#a0b0c4}
+.setta-sports .ss-bet-top i{background:#17395e;color:#9bcaff}
+.setta-sports .ss-mobile-promo,.setta-sports .ss-mobile-brandbar,.setta-sports .ss-mobile-ticker{background:#080f19;color:#dceaff;border-color:#26364a}
+.setta-sports .ss-mobile-brand,.setta-sports .ss-mobile-brandbar button{color:#eaf3ff}
+.setta-sports .ss-mobile-brand>span:last-child{color:#63adff}
+.setta-sports .ss-mobile-showcase{background:linear-gradient(125deg,#0b1727,#10345a 65%,#12518b);color:#fff}
+.setta-sports .ss-showcase-copy>span,.setta-sports .ss-showcase-art>span{color:#a8d4ff}
+.setta-sports .ss-showcase-copy p{color:#c0d2e8}
+.setta-sports .ss-showcase-copy button{background:#258cff;color:#fff}
+.setta-sports .ss-mobile-categories{background:#0c1420;border-color:#26364a}
+.setta-sports .ss-mobile-categories button{color:#e8f2ff}
+.setta-sports .ss-category-mark{background:#142e4b;color:#75baff}
+.setta-sports .ss-mobile-hot{background:#080d14;color:#f3f7ff}
+.setta-sports .ss-mobile-section-heading h2{color:#f3f7ff}
+.setta-sports .ss-mobile-section-heading>div>span{color:#91a9c5}
+.setta-sports .ss-mobile-section-heading button{color:#75baff}
+.setta-sports .ss-game-tile{background:#111a27;border:1px solid #26364a;color:#f3f7ff}
+.setta-sports .ss-game-tile b{color:#f3f7ff}
+.setta-sports .ss-game-tile small{color:#9aabc0}
+.setta-sports .ss-game-art{background:#14263b;border-color:#2b4c70}
+.setta-sports .ss-game-art img{display:block;width:100%;height:100%;object-fit:cover}
+.setta-sports .ss-game-art em{background:#258cff;color:#fff}
+.setta-sports .ss-dedicated-view{color:#f3f7ff}
+.setta-sports .ss-dedicated-hero{background:linear-gradient(120deg,#101d2d,#123d68);border-color:#285b91;color:#fff}
+.setta-sports .ss-dedicated-hero h1,.setta-sports .ss-dedicated-panel h2{color:#f5f9ff}
+.setta-sports .ss-dedicated-hero p,.setta-sports .ss-dedicated-panel p{color:#b5c8df}
+.setta-sports .ss-dedicated-panel{background:#111a27;border-color:#26364a}
+.setta-sports .ss-dedicated-action{background:#258cff;color:#fff}
+.setta-sports .ss-toast{background:#111c2a;border-color:#285b91;color:#a8d4ff}
+.setta-sports .ss-mobile-nav{background:#0c1420;border-color:#26364a}
+.setta-sports .ss-mobile-nav button{color:#a9bad0}
+.setta-sports .ss-mobile-nav button.active{color:#75baff}
+.setta-sports .ss-scrim{background:#020711b8}
+@media(max-width:760px){
+  .setta-sports .ss-mobile-game-grid{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .setta-sports .ss-mobile-hot{padding-bottom:18px}
+}

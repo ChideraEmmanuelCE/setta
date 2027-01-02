@@ -25,12 +25,12 @@ CREATE TABLE IF NOT EXISTS "sessions" (
   "userId" text NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
   "expires" timestamptz NOT NULL
 );
-CREATE TABLE IF NOT EXISTS "verification_tokens" (
+CREATE TABLE IF NOT EXISTS "verification_token" (
   "identifier" text NOT NULL,
   "token" text NOT NULL,
   "expires" timestamptz NOT NULL,
-  CONSTRAINT "verification_tokens_identifier_token_pk" PRIMARY KEY("identifier","token"),
-  CONSTRAINT "verification_tokens_token_unique" UNIQUE("token")
+  CONSTRAINT "verification_token_identifier_token_pk" PRIMARY KEY("identifier","token"),
+  CONSTRAINT "verification_token_token_unique" UNIQUE("token")
 );
 CREATE TABLE IF NOT EXISTS "profiles" (
   "user_id" text PRIMARY KEY NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,

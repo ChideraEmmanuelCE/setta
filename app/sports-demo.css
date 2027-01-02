@@ -965,3 +965,13 @@
 .ss-goal-corners button{padding:12px 5px;border:1px solid #8bc7a2;border-radius:8px;background:#174b36;color:#e6fff0;font-weight:800;cursor:pointer}
 .ss-game-choices button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 @media(max-width:520px){.ss-orbit-board,.ss-star-board{grid-template-columns:repeat(3,62px);gap:6px}.ss-orbit-board button,.ss-star-board button{width:62px;height:58px}.ss-game-stage{padding:16px 10px}.ss-gameplay-head h1{font-size:32px}}
+
+
+.ss-game-ready-art.ss-game-ready-photo{width:min(100%,560px);height:clamp(190px,34vw,290px);border-radius:15px;overflow:hidden;background:#101827;border:1px solid #34445a;box-shadow:0 14px 34px #0005}
+.ss-game-ready-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.ss-game-auth-actions{width:100%;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px}
+.ss-game-auth-actions p{flex-basis:100%;font-size:13px}
+.ss-game-auth-actions a{min-width:125px;padding:12px 18px;border-radius:8px;background:#18263b;border:1px solid #385273;color:#dceaff;text-decoration:none;font-weight:800}
+.ss-game-auth-actions a:last-child{background:#2479e8;border-color:#2479e8;color:#fff}
+.ss-game-demo-disclosure{max-width:500px;color:#9eacc2;font-size:12px;line-height:1.55}
+@media(max-width:600px){.ss-game-ready-art.ss-game-ready-photo{height:190px}.ss-game-auth-actions a{flex:1}}

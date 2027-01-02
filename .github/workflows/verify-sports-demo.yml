@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - setta-sports-demo
+      - setta-onboarding-rebuild
   workflow_dispatch:
 jobs:
   build:

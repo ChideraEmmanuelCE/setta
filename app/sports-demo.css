@@ -999,3 +999,5 @@
 .ss-wheel-terms{max-width:410px;margin:15px auto 0;color:#8295ab;font-size:9px;line-height:1.6}
 .ss-wheel-error{margin:10px 0 0;color:#ffaaa4;font-size:11px}
 @media(max-width:520px){.ss-wheel-overlay{padding:10px}.ss-wheel-modal{padding:28px 16px 18px;border-radius:14px}.ss-wheel-wrap{width:min(100%,300px)}.ss-wheel-modal h2{max-width:300px}.ss-wheel-result strong{font-size:25px}}
+
+.ss-mobile-top>div a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.ss-account{text-decoration:none;cursor:pointer}

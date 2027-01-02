@@ -29,7 +29,7 @@ export const sessions = pgTable("sessions", {
   userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
   expires: timestamp("expires", { mode: "date", withTimezone: true }).notNull(),
 });
-export const verificationTokens = pgTable("verification_tokens", {
+export const verificationTokens = pgTable("verification_token", {
   identifier: text("identifier").notNull(),
   token: text("token").notNull().unique(),
   expires: timestamp("expires", { mode: "date", withTimezone: true }).notNull(),

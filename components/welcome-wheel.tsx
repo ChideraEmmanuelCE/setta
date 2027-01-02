@@ -38,6 +38,7 @@ export default function WelcomeWheel({ open, onClose, onBalance }: Props) {
     if (spinning || hasSpun) return;
     setMessage("");
     setClaimState("idle");
+    try { localStorage.setItem("setta-welcome-wheel-dismissed", "1"); } catch { /* The wheel still works without browser storage. */ }
     setSpinning(true);
     try {
       const response = await fetch("/api/promotions/spin", {
@@ -47,7 +48,12 @@ export default function WelcomeWheel({ open, onClose, onBalance }: Props) {
       });
       const data = await response.json();
       if (!response.ok) {
-        if (response.status === 409) setClaimState("used");
+        if (response.status === 409) {
+          setClaimState("used");
+          setHasSpun(true);
+          setMessage(data.error || "Your welcome spin has already been used.");
+          return;
+        }
         throw new Error(data.error || "The wheel could not spin. Please try again.");
       }
       const index = Number(data.segmentIndex);

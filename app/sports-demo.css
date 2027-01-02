@@ -907,3 +907,38 @@
   .setta-sports .ss-mobile-game-grid{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   .setta-sports .ss-mobile-hot{padding-bottom:18px}
 }
+
+/* Setta playable demo game arena */
+.ss-gameplay{width:100%;max-width:980px;margin:0 auto;padding:4px 0 48px;color:#f5f8ff}
+.ss-game-back{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#9eacc2;padding:10px 0;font-weight:700;cursor:pointer}
+.ss-gameplay-head{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin:22px 0 24px}
+.ss-gameplay-head h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.8px;margin:7px 0}
+.ss-gameplay-head p{color:#9eacc2;max-width:540px;line-height:1.6;margin:0}
+.ss-game-cost{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 9px;padding:13px 16px;border:1px solid #26344c;border-radius:14px;background:#101a2b;white-space:nowrap}
+.ss-game-cost svg{color:#58a6ff}.ss-game-cost b{font-size:15px}.ss-game-cost small{grid-column:1/3;color:#8798b1;font-size:11px}
+.ss-game-stage{min-height:420px;border:1px solid #26344c;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#182c4c 0%,#0b1423 60%);display:grid;place-items:center;padding:26px;overflow:hidden}
+.ss-game-ready,.ss-game-finished{width:min(100%,520px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.ss-game-ready-art{width:92px;height:92px;border-radius:26px;display:grid;place-items:center;color:#72b4ff;background:linear-gradient(145deg,#193e6b,#12213b);border:1px solid #34547c}
+.ss-game-ready h2,.ss-game-finished h2{font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:-.8px}
+.ss-game-ready p,.ss-game-finished p{color:#a8b5c8;line-height:1.65;margin:0;max-width:460px}
+.ss-game-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;background:#2479e8;color:white;padding:14px 20px;font-weight:800;cursor:pointer;margin-top:12px}
+.ss-game-primary:disabled{opacity:.55;cursor:wait}
+.ss-game-error{color:#ff9b9b!important;font-size:13px}
+.ss-game-playing{width:min(100%,600px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:17px}
+.ss-game-hud{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border:1px solid #2b3e59;border-radius:12px;background:#101d30;color:#aabbd2;font-size:11px;letter-spacing:.7px}
+.ss-game-hud b{color:#fff;font-size:18px}.ss-game-hud strong{color:#7db9ff;font-size:13px}
+.ss-game-playing h2{font-size:clamp(22px,4vw,30px);margin:12px 0 0}
+.ss-game-playing p,.ss-game-playing small{color:#a8b5c8;line-height:1.55}
+.ss-orbit-target{width:138px;height:138px;border-radius:50%;border:10px solid #1c477a;background:radial-gradient(circle,#66b5ff 0 12%,#246fd0 13% 36%,#122b4b 37%);box-shadow:0 0 35px #287bd866;display:grid;place-items:center;color:#fff;font-size:40px;cursor:pointer}
+.ss-gold-button{display:flex;align-items:center;gap:12px;padding:22px 28px;border:1px solid #9a6b1d;border-radius:16px;background:linear-gradient(135deg,#7a4d0b,#d99b27);color:#fff;font-weight:900;cursor:pointer}
+.ss-starfield{font-size:42px;letter-spacing:9px;color:#c4a6ff;text-shadow:0 0 24px #a878ff}
+.ss-neon-grid{display:grid;grid-template-columns:repeat(2,90px);gap:12px;margin:8px auto}
+.ss-neon-grid button{width:90px;height:90px;border:1px solid #39455e;border-radius:16px;background:#18243a;cursor:pointer}
+.ss-neon-grid button.lit{background:#2465b8;box-shadow:0 0 28px #328cff;border-color:#78baff}
+.ss-game-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ss-game-choices button{min-width:88px;padding:14px 18px;border:1px solid #39506e;border-radius:12px;background:#17263d;color:#eaf2ff;font-weight:800;cursor:pointer}
+.ss-spin-wheel{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#2678df,#182c4b,#55a7ff,#182c4b,#2678df);border:8px solid #304d72;box-shadow:0 0 25px #2e7dd755;font-size:30px;font-weight:900}
+.ss-memory-sequence{display:flex;gap:12px;font-size:30px;color:#ffbd6a;letter-spacing:5px}
+.ss-game-quit{margin-top:8px;background:transparent;border:0;color:#91a4bf;text-decoration:underline;cursor:pointer}
+.ss-game-finished>svg{color:#7ebaff}.ss-game-finished .ss-game-note{font-size:12px;color:#8091a9;border-top:1px solid #26344c;padding-top:14px;margin-top:8px}
+@media(max-width:640px){.ss-gameplay-head{flex-direction:column;gap:14px;margin:14px 0 18px}.ss-game-cost{align-self:flex-start}.ss-game-stage{min-height:390px;padding:18px 14px;border-radius:17px}.ss-game-hud{font-size:9px;padding:10px}.ss-neon-grid{grid-template-columns:repeat(2,76px)}.ss-neon-grid button{width:76px;height:76px}}

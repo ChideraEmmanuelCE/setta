@@ -15,6 +15,33 @@ const playSchema = z.object({
   requestId: z.string().uuid(),
 });
 
+export async function GET() {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return NextResponse.json({ error: "Sign in to view your game wallet." }, { status: 401 });
+  if (!db) return NextResponse.json({ error: "The game wallet is temporarily unavailable." }, { status: 503 });
+  try {
+    const balance = await db.transaction(async (tx) => {
+      const [grant] = await tx.insert(tokenLedger).values({
+        userId, amount: 100000, kind: "DEMO_GRANT",
+        reference: `arena-starter:${userId}`,
+        description: "One-time Setta game arena demo credits",
+      }).onConflictDoNothing().returning({ id: tokenLedger.id });
+      if (grant) {
+        await tx.update(wallets).set({
+          balance: sql`${wallets.balance} + 100000`,
+          updatedAt: new Date(),
+        }).where(eq(wallets.userId, userId));
+      }
+      const [wallet] = await tx.select({ balance: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).limit(1);
+      return wallet?.balance ?? 0;
+    });
+    return NextResponse.json({ balance });
+  } catch {
+    return NextResponse.json({ error: "Could not load your game wallet." }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
   const session = await auth();
   const userId = session?.user?.id;

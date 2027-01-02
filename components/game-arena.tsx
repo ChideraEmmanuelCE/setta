@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Coins, Trophy, Zap } from "lucide-react";
+import { ArrowLeft, Coins, Trophy } from "lucide-react";
 
 const games = [
   { id: "orbit-quest", name: "Orbit Quest", type: "Tap the orbit", cost: 250, accent: "blue", goal: "Tap the moving target as many times as you can in 15 seconds." },
@@ -103,6 +103,7 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
         throw new Error(data.error || "Could not start this game.");
       }
       if (typeof data.balance === "number") onBalance(data.balance);
+      setAuthRequired(false);
       setRoundId(id);
       setScore(0); setAttempts(0); setSeconds(15); setSequence([]); setSequenceInput([]);
       setTarget(0); setMeter(0); setMeterDirection(1); setResult(""); setPhase("playing");
@@ -133,7 +134,7 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
       <div className="ss-game-cost"><Coins size={17}/><b>{game.cost.toLocaleString()} SC</b><small>Entry per round</small><span className="ss-game-wallet">Wallet: {balance.toLocaleString()} SC</span></div>
     </div>
     <div className="ss-game-stage">
-      {phase === "ready" && <div className="ss-game-ready"><div className="ss-game-ready-art ss-game-ready-photo"><img src={gameImages[game.id]} alt={game.name + " game photograph"} /></div><span className="ss-eyebrow">{game.type.toUpperCase()}</span><h2>Ready when you are</h2><p>Your available balance is {balance.toLocaleString()} SC. Starting a round deducts {game.cost.toLocaleString()} SC. {balance < game.cost ? "You need more demo credits to play." : "Your balance will be checked before the round begins."}</p><button className="ss-game-primary" disabled={busy || balance < game.cost} onClick={start}>{busy ? "Starting round…" : balance < game.cost ? "Insufficient balance" : "Play now"} <ArrowLeft size={16}/></button>{message && <p className="ss-game-error" role="alert">{message}</p>}{authRequired && <div className="ss-game-auth-actions"><p>Sign in or create an account to continue with this game.</p><Link href={`/sign-in?callbackUrl=${encodeURIComponent(`/?game=${game.id}`)}`}>Sign in</Link><Link href={`/register?callbackUrl=${encodeURIComponent(`/?game=${game.id}`)}`}>Sign up</Link></div>}</div>}
+      {phase === "ready" && <div className="ss-game-ready"><div className="ss-game-ready-art ss-game-ready-photo"><img src={gameImages[game.id]} alt={game.name + " game photograph"} /></div><span className="ss-eyebrow">{game.type.toUpperCase()}</span><h2>Ready when you are</h2><p>Your available balance is {balance.toLocaleString()} SC. Starting a round deducts {game.cost.toLocaleString()} SC. {balance < game.cost ? "You need more demo credits to play." : "Your balance will be checked before the round begins."}</p><p className="ss-game-demo-disclosure">Demo mode only. There are no cash deposits, cash withdrawals or cash payouts in this version.</p><button className="ss-game-primary" disabled={busy || balance < game.cost} onClick={start}>{busy ? "Starting round…" : balance < game.cost ? "Insufficient balance" : "Play now"} <ArrowLeft size={16}/></button>{message && <p className="ss-game-error" role="alert">{message}</p>}{authRequired && <div className="ss-game-auth-actions"><p>Sign in or create an account to continue with this game.</p><Link href={`/sign-in?callbackUrl=${encodeURIComponent(`/?game=${game.id}`)}`}>Sign in</Link><Link href={`/register?callbackUrl=${encodeURIComponent(`/?game=${game.id}`)}`}>Sign up</Link></div>}</div>}
       {phase === "playing" && <div className="ss-game-playing">
         <div className="ss-game-hud"><span>ROUND IN PROGRESS</span><b>{["orbit-quest","gold-rush","starfall","neon-arcade"].includes(game.id) ? `${seconds}s` : game.id==="royal-clash" ? `DUEL ${Math.min(attempts+1,5)}/5` : game.id==="champions" ? `SHOT ${Math.min(attempts+1,5)}/5` : "YOUR TURN"}</b><strong>{score} PTS</strong></div>
         {game.id === "orbit-quest" && <><h2>Hit the orbit target</h2><button className="ss-orbit-target" onClick={() => tapScore()} aria-label="Hit orbit target"><span>+</span></button><p>Every hit adds one point.</p></>}

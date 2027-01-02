@@ -15,9 +15,9 @@ const games = [
 ] as const;
 
 type Game = typeof games[number];
-type Props = { title: string; onBack: () => void; onBalance: (balance: number) => void };
+type Props = { title: string; balance: number; onBack: () => void; onBalance: (balance: number) => void };
 
-export default function GameArena({ title, onBack, onBalance }: Props) {
+export default function GameArena({ title, balance, onBack, onBalance }: Props) {
   const game = games.find((item) => item.name === title) ?? games[0];
   const [phase, setPhase] = useState<"ready" | "playing" | "finished">("ready");
   const [busy, setBusy] = useState(false);
@@ -102,10 +102,10 @@ export default function GameArena({ title, onBack, onBalance }: Props) {
     <button className="ss-game-back" onClick={onBack}><ArrowLeft size={16}/> All games</button>
     <div className="ss-gameplay-head">
       <div><span className="ss-eyebrow">SETTA GAME ARENA</span><h1>{game.name}</h1><p>{game.goal}</p></div>
-      <div className="ss-game-cost"><Coins size={17}/><b>{game.cost.toLocaleString()} SC</b><small>Entry per round</small></div>
+      <div className="ss-game-cost"><Coins size={17}/><b>{game.cost.toLocaleString()} SC</b><small>Entry per round</small><span className="ss-game-wallet">Wallet: {balance.toLocaleString()} SC</span></div>
     </div>
     <div className="ss-game-stage">
-      {phase === "ready" && <div className="ss-game-ready"><div className="ss-game-ready-art"><Zap size={42}/></div><span className="ss-eyebrow">{game.type.toUpperCase()}</span><h2>Ready when you are</h2><p>Starting a round deducts {game.cost.toLocaleString()} SC from your demo wallet. Make sure you have enough credits.</p><button className="ss-game-primary" disabled={busy} onClick={start}>{busy ? "Starting round…" : `Play for ${game.cost.toLocaleString()} SC`} <ArrowLeft size={16}/></button>{message && <p className="ss-game-error" role="alert">{message}</p>}</div>}
+      {phase === "ready" && <div className="ss-game-ready"><div className="ss-game-ready-art"><Zap size={42}/></div><span className="ss-eyebrow">{game.type.toUpperCase()}</span><h2>Ready when you are</h2><p>Your available balance is {balance.toLocaleString()} SC. Starting a round deducts {game.cost.toLocaleString()} SC. {balance < game.cost ? "You need more demo credits to play." : "Your balance will be checked before the round begins."}</p><button className="ss-game-primary" disabled={busy || balance < game.cost} onClick={start}>{busy ? "Starting round…" : balance < game.cost ? "Insufficient balance" : `Play for ${game.cost.toLocaleString()} SC`} <ArrowLeft size={16}/></button>{message && <p className="ss-game-error" role="alert">{message}</p>}</div>}
       {phase === "playing" && <div className="ss-game-playing">
         <div className="ss-game-hud"><span>ROUND IN PROGRESS</span><b>{seconds}s</b><strong>{score} PTS</strong></div>
         {game.id === "orbit-quest" && <><h2>Hit the orbit target</h2><button className="ss-orbit-target" onClick={() => tapScore()} aria-label="Hit orbit target"><span>+</span></button><p>Every hit adds one point.</p></>}

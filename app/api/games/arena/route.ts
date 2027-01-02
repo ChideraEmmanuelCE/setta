@@ -108,3 +108,38 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Could not start this round. Your wallet has not been changed." }, { status: 500 });
   }
 }
+
+export async function PATCH(request: Request) {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return NextResponse.json({ error: "Sign in to save your game result." }, { status: 401 });
+  if (!db) return NextResponse.json({ error: "The game service is temporarily unavailable." }, { status: 503 });
+
+  const schema = z.object({
+    requestId: z.string().uuid(),
+    points: z.number().int().min(0).max(100000),
+    outcome: z.string().trim().min(1).max(180),
+  });
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid game result." }, { status: 400 });
+
+  try {
+    const [updated] = await db.update(gamePlays).set({
+      points: parsed.data.points,
+      outcome: parsed.data.outcome,
+    }).where(and(
+      eq(gamePlays.userId, userId),
+      eq(gamePlays.requestId, parsed.data.requestId),
+      eq(gamePlays.outcome, "Round started. Demo entry fee paid."),
+    )).returning({ id: gamePlays.id, points: gamePlays.points });
+    if (!updated) {
+      const [existing] = await db.select({ points: gamePlays.points, outcome: gamePlays.outcome })
+        .from(gamePlays).where(and(eq(gamePlays.userId, userId), eq(gamePlays.requestId, parsed.data.requestId))).limit(1);
+      if (!existing) return NextResponse.json({ error: "Game round not found." }, { status: 404 });
+      return NextResponse.json({ saved: true, alreadyFinished: true, points: existing.points });
+    }
+    return NextResponse.json({ saved: true, points: updated.points });
+  } catch {
+    return NextResponse.json({ error: "Could not save this game result." }, { status: 500 });
+  }
+}

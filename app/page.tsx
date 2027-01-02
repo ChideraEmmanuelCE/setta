@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import "./sports-demo.css";
 import GameArena from "@/components/game-arena";
+import WelcomeWheel from "@/components/welcome-wheel";
 
 type Market = { id: string; name: string; odds: number };
 type Event = {
@@ -95,6 +96,7 @@ export default function SettaSportsDemo() {
   const [betType,setBetType] = useState<"multiple"|"single">("multiple");
   const [historyFilter,setHistoryFilter] = useState<"All"|"Open"|"Settled">("All");
   const [hydrated,setHydrated] = useState(false);
+  const [wheelOpen,setWheelOpen] = useState(false);
   const [eventList,setEventList] = useState<Event[]>(sampleEvents);
   const [feedStatus,setFeedStatus] = useState<"loading"|"live"|"fallback">("loading");
   useEffect(()=>{
@@ -130,8 +132,27 @@ export default function SettaSportsDemo() {
       setDedicated({ kind: "game", title: gameTitles[requestedGame], subtitle: "Game instructions and entry details" });
       window.history.replaceState({}, "", window.location.pathname);
     }
+    try {
+      if (localStorage.getItem("setta-welcome-wheel-dismissed") !== "1") setWheelOpen(true);
+    } catch { setWheelOpen(true); }
     setHydrated(true);
   },[]);
+  useEffect(()=>{
+    if(!hydrated)return;
+    const params = new URLSearchParams(window.location.search);
+    if(params.get("claimSpin") !== "1")return;
+    fetch("/api/promotions/spin",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"claim"})
+    }).then(async response=>{
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Your welcome reward could not be claimed.");
+      if(typeof data.balance==="number")setBalance(data.balance);
+      setToast(data.prize>0?`Welcome reward claimed: ${fmt(data.prize)} SC.`:"Your welcome wheel result has been processed.");
+    }).catch(error=>setToast(error instanceof Error?error.message:"Your welcome reward could not be claimed."));
+    window.history.replaceState({}, "", window.location.pathname);
+  },[hydrated]);
   useEffect(()=>{
     if(!hydrated)return;
     let active=true;
@@ -302,6 +323,7 @@ export default function SettaSportsDemo() {
     </aside>
     <button className={"ss-mobile-slip "+(selected.length?"has-selection":"")} onClick={()=>setSlipOpen(true)}><span><Ticket size={17}/> Bet slip <b>{selected.length}</b></span><strong>{selected.length?fmt(totalStake)+" SC stake":"Open slip"}</strong><ArrowRight size={16}/></button>
     <nav className="ss-mobile-nav"><button className={view==="Overview"?"active":""} onClick={()=>openView("Overview")}><Home size={18}/><span>Browse</span></button><button className={dedicated?.title==="Games arena"||dedicated?.kind==="game"?"active":""} onClick={()=>openDedicated("category","Games arena","Browse every Setta demo game in its own dedicated screen.")}><Zap size={18}/><span>Games</span></button><button className={view==="Promotions"?"active":""} onClick={()=>openView("Promotions")}><Gift size={18}/><span>Rewards</span></button><button onClick={()=>openView("Account")}><Wallet size={18}/><span>Wallet</span></button><button className={view==="Account"?"active":""} onClick={()=>openView("Account")}><ShieldCheck size={18}/><span>Profile</span></button></nav>
+    <WelcomeWheel open={wheelOpen} onClose={()=>{setWheelOpen(false);try{localStorage.setItem("setta-welcome-wheel-dismissed","1");}catch{}}} onBalance={setBalance}/>
     {toast&&<div className="ss-toast"><Check size={16}/>{toast}</div>}
   </main>;
 }

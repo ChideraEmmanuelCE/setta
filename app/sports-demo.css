@@ -942,3 +942,5 @@
 .ss-game-quit{margin-top:8px;background:transparent;border:0;color:#91a4bf;text-decoration:underline;cursor:pointer}
 .ss-game-finished>svg{color:#7ebaff}.ss-game-finished .ss-game-note{font-size:12px;color:#8091a9;border-top:1px solid #26344c;padding-top:14px;margin-top:8px}
 @media(max-width:640px){.ss-gameplay-head{flex-direction:column;gap:14px;margin:14px 0 18px}.ss-game-cost{align-self:flex-start}.ss-game-stage{min-height:390px;padding:18px 14px;border-radius:17px}.ss-game-hud{font-size:9px;padding:10px}.ss-neon-grid{grid-template-columns:repeat(2,76px)}.ss-neon-grid button{width:76px;height:76px}}
+
+.ss-gameplay-cyan .ss-spin-wheel{animation:ss-turbo-spin 1.25s linear infinite}@keyframes ss-turbo-spin{to{transform:rotate(360deg)}}

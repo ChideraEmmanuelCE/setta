@@ -29,6 +29,8 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
   const [sequence, setSequence] = useState<number[]>([]);
   const [sequenceInput, setSequenceInput] = useState<number[]>([]);
   const [target, setTarget] = useState(0);
+  const [meter, setMeter] = useState(0);
+  const [meterDirection, setMeterDirection] = useState(1);
   const [message, setMessage] = useState("");
 
   const finish = (finalScore: number, text: string) => {
@@ -58,6 +60,17 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
   }, [phase, seconds, score]);
 
   useEffect(() => {
+    if (phase !== "playing" || game.id !== "turbo-spin") return;
+    const timer = window.setInterval(() => setMeter((value) => {
+      const next = value + meterDirection * 2.5;
+      if (next >= 100) { setMeterDirection(-1); return 100; }
+      if (next <= 0) { setMeterDirection(1); return 0; }
+      return next;
+    }), 30);
+    return () => window.clearInterval(timer);
+  }, [phase, game.id, meterDirection]);
+
+  useEffect(() => {
     if (phase !== "playing" || game.id !== "neon-arcade") return;
     const timer = window.setInterval(() => setTarget(Math.floor(Math.random() * 4)), 700);
     return () => window.clearInterval(timer);
@@ -77,7 +90,7 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
       if (typeof data.balance === "number") onBalance(data.balance);
       setRoundId(id);
       setScore(0); setAttempts(0); setSeconds(15); setSequence([]); setSequenceInput([]);
-      setTarget(0); setResult(""); setPhase("playing");
+      setTarget(0); setMeter(0); setMeterDirection(1); setResult(""); setPhase("playing");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not start this game.");
     } finally { setBusy(false); }
@@ -113,7 +126,7 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
         {game.id === "starfall" && <><h2>Catch the stars</h2><div className="ss-starfield">✦　✧　✦</div><button className="ss-game-primary" onClick={() => tapScore(2)}>Catch a star</button><p>Each caught star adds two points.</p></>}
         {game.id === "neon-arcade" && <><h2>Hit the glowing target</h2><div className="ss-neon-grid">{[0,1,2,3].map((item) => <button key={item} className={target === item ? "lit" : ""} onClick={() => item === target ? tapScore(3) : setScore((value) => Math.max(0, value - 1))} aria-label={`Target ${item + 1}`}/>)}</div><p>Hit the lit square for three points.</p></>}
         {game.id === "royal-clash" && <><h2>Choose your champion</h2><p>Win a best-of-five duel. Crown beats Blade, Blade beats Shield, Shield beats Crown.</p><div className="ss-game-choices">{["Crown","Shield","Blade"].map((choice) => <button key={choice} onClick={() => { const opponent = ["Crown","Shield","Blade"][Math.floor(Math.random()*3)]; const win = (choice==="Crown"&&opponent==="Blade")||(choice==="Blade"&&opponent==="Shield")||(choice==="Shield"&&opponent==="Crown"); const draw = choice===opponent; const nextScore = score+(win?10:draw?3:0); const nextAttempt = attempts+1; setScore(nextScore); setAttempts(nextAttempt); setMessage(`You chose ${choice}. Arena chose ${opponent}. ${win?"You win":draw?"Draw":"Arena wins"}.`); if(nextAttempt>=5) finish(nextScore,`Five duels complete. Final score: ${nextScore} points.`); }}>{choice}</button>)}</div><small>Duel {Math.min(attempts+1,5)} of 5</small>{message && <p>{message}</p>}</>}
-        {game.id === "turbo-spin" && <><h2>Turbo spin</h2><div className="ss-spin-wheel">S</div><button className="ss-game-primary" onClick={() => finish(Math.floor(Math.random() * 21), "Your spin has landed. Round complete.")}>Stop the spinner</button></>}
+        {game.id === "turbo-spin" && <><h2>Stop inside the target zone</h2><div className="ss-turbo-track"><div className="ss-turbo-zone"/><div className="ss-turbo-pointer" style={{left:`${meter}%`}}/></div><strong className="ss-turbo-readout">{Math.round(meter)}% POWER</strong><button className="ss-game-primary" onClick={() => { const points = meter >= 70 && meter <= 90 ? 25 : meter >= 55 && meter <= 99 ? 10 : 0; finish(points, points===25?"Bullseye. Perfect timing.":points===10?"Close to the target. You earned 10 points.":"The timing was off. No points this round."); }}>STOP METER</button><p>The blue zone scores 25 points.</p></>}
         {game.id === "champions" && <><h2>Penalty shootout</h2><p>Choose a corner for each of your five shots.</p><div className="ss-game-choices">{["Left","Centre","Right"].map((choice) => <button key={choice} onClick={() => { const nextScore = score + (Math.random() > .38 ? 1 : 0); const nextAttempt = attempts + 1; setAttempts(nextAttempt); if (nextAttempt >= 5) finish(nextScore, `Shootout complete. ${nextScore} goals scored from five shots.`); else setScore(nextScore); }}>{choice}</button>)}</div><small>Goals: {score} · Shots: {attempts} / 5</small></>}
         {game.id === "fire-temple" && <><h2>Remember the symbols</h2>{sequence.length === 0 ? <button className="ss-game-primary" onClick={makeSequence}>Reveal sequence</button> : <><div className="ss-memory-sequence">{sequence.map((value, index) => <span key={index}>{["◆","●","▲","■"][value]}</span>)}</div><p>Tap the symbols in the same order.</p><div className="ss-game-choices">{memoryOptions.map((value) => <button key={value} onClick={() => memoryTap(value)}>{["◆","●","▲","■"][value]}</button>)}</div></>}</>}
         <button className="ss-game-quit" onClick={() => finish(score, `Round ended. Final score: ${score} points.`)}>End round</button>

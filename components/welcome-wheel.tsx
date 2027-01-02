@@ -14,7 +14,7 @@ function sectorPath(index: number) {
   const y1 = 200 + 184 * Math.sin(start);
   const x2 = 200 + 184 * Math.cos(end);
   const y2 = 200 + 184 * Math.sin(end);
-  return \`M 200 200 L \${x1} \${y1} A 184 184 0 0 1 \${x2} \${y2} Z\`;
+  return `M 200 200 L ${x1} ${y1} A 184 184 0 0 1 ${x2} ${y2} Z`;
 }
 
 function sectorLabel(index: number) {
@@ -110,14 +110,14 @@ export default function WelcomeWheel({ open, onClose, onBalance }: Props) {
         <p className="ss-wheel-intro">Spin the wheel for a chance to claim promotional Setta Credits.</p>
         <div className="ss-wheel-wrap">
           <span className="ss-wheel-pointer" aria-hidden="true"/>
-          <div className="ss-wheel-rotor" style={{ transform: \`rotate(\${rotation}deg)\`, transition: spinning ? "transform 5.5s cubic-bezier(.12,.72,.12,1)" : "none" }}>
+          <div className="ss-wheel-rotor" style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? "transform 5.5s cubic-bezier(.12,.72,.12,1)" : "none" }}>
             <svg viewBox="0 0 400 400" role="img" aria-label="Prize wheel with Setta Credits and try again sections">
               {prizes.map((value, index) => {
                 const label = sectorLabel(index);
                 return (
                   <g key={index}>
                     <path d={sectorPath(index)} fill={colors[index]} stroke="#dbe9f5" strokeWidth="2"/>
-                    <text x={label.x} y={label.y} fill={value === 10000 ? "#17283a" : "#f5f9ff"} fontSize={value === 10000 ? "15" : "12"} fontWeight="800" textAnchor="middle" dominantBaseline="middle" transform={\`rotate(\${label.angle} \${label.x} \${label.y})\`}>
+                    <text x={label.x} y={label.y} fill={value === 10000 ? "#17283a" : "#f5f9ff"} fontSize={value === 10000 ? "15" : "12"} fontWeight="800" textAnchor="middle" dominantBaseline="middle" transform={`rotate(${label.angle} ${label.x} ${label.y})`}>
                       {value === 0 ? "TRY AGAIN" : value === 10000 ? "10,000 SC" : "1,000 SC"}
                     </text>
                   </g>

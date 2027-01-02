@@ -22,6 +22,7 @@ export async function GET() {
   if (!db) return NextResponse.json({ error: "The game wallet is temporarily unavailable." }, { status: 503 });
   try {
     const balance = await db.transaction(async (tx) => {
+      await tx.insert(wallets).values({ userId, balance: 0 }).onConflictDoNothing();
       const [grant] = await tx.insert(tokenLedger).values({
         userId, amount: 100000, kind: "DEMO_GRANT",
         reference: `arena-starter:${userId}`,
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
 
   try {
     const result = await db.transaction(async (tx) => {
+      await tx.insert(wallets).values({ userId, balance: 0 }).onConflictDoNothing();
       const [existing] = await tx.select({ id: gamePlays.id }).from(gamePlays)
         .where(and(eq(gamePlays.userId, userId), eq(gamePlays.requestId, requestId))).limit(1);
       if (existing) {

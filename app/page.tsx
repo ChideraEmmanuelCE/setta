@@ -118,6 +118,15 @@ export default function SettaSportsDemo() {
     setHydrated(true);
   },[]);
   useEffect(()=>{
+    if(!hydrated)return;
+    let active=true;
+    fetch("/api/games/arena",{cache:"no-store"})
+      .then(async response=>{if(!response.ok)return null;return response.json();})
+      .then(data=>{if(active&&typeof data?.balance==="number"&&Number.isFinite(data.balance))setBalance(data.balance);})
+      .catch(()=>{});
+    return ()=>{active=false;};
+  },[hydrated]);
+  useEffect(()=>{
     if(hydrated){
       try { localStorage.setItem("setta-sports-demo-v2",JSON.stringify({balance,history})); }
       catch { /* Keep the simulator usable when browser storage is unavailable. */ }

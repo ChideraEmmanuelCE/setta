@@ -120,6 +120,16 @@ export default function SettaSportsDemo() {
         }
       }
     } catch { /* Ignore invalid local demo state. */ }
+    const requestedGame = new URLSearchParams(window.location.search).get("game");
+    const gameTitles: Record<string, string> = {
+      "orbit-quest": "Orbit Quest", "gold-rush": "Gold Rush", "starfall": "Starfall",
+      "royal-clash": "Royal Clash", "turbo-spin": "Turbo Spin", "champions": "Champions",
+      "fire-temple": "Fire Temple", "neon-arcade": "Neon Arcade",
+    };
+    if (requestedGame && gameTitles[requestedGame]) {
+      setDedicated({ kind: "game", title: gameTitles[requestedGame], subtitle: "Game instructions and entry details" });
+      window.history.replaceState({}, "", window.location.pathname);
+    }
     setHydrated(true);
   },[]);
   useEffect(()=>{

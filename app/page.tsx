@@ -62,12 +62,12 @@ const teamLogoFor=(event:Event,side:"home"|"away")=>(side==="home"?event.homeLog
 const teamFlagFor=(event:Event,side:"home"|"away")=>["Cricket","Volleyball"].includes(event.sport)?flagFor(event[side]):null;
 const sportMark:Record<string,string>={Football:"FB",Basketball:"BK",Tennis:"TN",Baseball:"BB",Volleyball:"VB",Cricket:"CK",Esports:"ES",Virtual:"VT"};
 const gameArtwork:Record<string,string>={
-  "Orbit Quest":"https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=85",
-  "Gold Rush":"https://images.unsplash.com/photo-1738176713304-92a2c9e0e55b?auto=format&fit=crop&w=1200&q=85",
+  "Orbit Quest":"https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1200&q=85",
+  "Gold Rush":"https://images.unsplash.com/photo-1737815914093-becb6c9ac064?auto=format&fit=crop&w=1200&q=85",
   "Starfall":"https://images.unsplash.com/photo-1565067458639-68f719e01b76?auto=format&fit=crop&w=1200&q=85",
-  "Royal Clash":"https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=85",
+  "Royal Clash":"https://images.unsplash.com/photo-1758101308952-b2e3d7eb449b?auto=format&fit=crop&w=1200&q=85",
   "Turbo Spin":"https://images.unsplash.com/photo-1573788583106-acf6c8f3f0b5?auto=format&fit=crop&w=1200&q=85",
-  "Champions":"https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=85",
+  "Champions":"https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a?auto=format&fit=crop&w=1200&q=85",
   "Fire Temple":"https://images.unsplash.com/photo-1600160366979-6ba227486e30?auto=format&fit=crop&w=1200&q=85",
   "Neon Arcade":"https://images.unsplash.com/photo-1655538291845-53d8c7dccc53?auto=format&fit=crop&w=1200&q=85"
 };

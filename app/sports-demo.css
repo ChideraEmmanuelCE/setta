@@ -944,3 +944,24 @@
 @media(max-width:640px){.ss-gameplay-head{flex-direction:column;gap:14px;margin:14px 0 18px}.ss-game-cost{align-self:flex-start}.ss-game-stage{min-height:390px;padding:18px 14px;border-radius:17px}.ss-game-hud{font-size:9px;padding:10px}.ss-neon-grid{grid-template-columns:repeat(2,76px)}.ss-neon-grid button{width:76px;height:76px}}
 
 .ss-gameplay-cyan .ss-spin-wheel{animation:ss-turbo-spin 1.25s linear infinite}@keyframes ss-turbo-spin{to{transform:rotate(360deg)}}
+
+/* Game arena interaction polish */
+.ss-game-wallet{grid-column:1/3;color:#9db6d4;font-size:11px;border-top:1px solid #293b54;padding-top:7px;margin-top:3px}
+.ss-orbit-board,.ss-star-board{display:grid;grid-template-columns:repeat(3,76px);gap:9px;padding:12px;border-radius:18px;background:radial-gradient(circle,#152e4c,#0b1423);border:1px solid #294768}
+.ss-orbit-board button,.ss-star-board button{width:76px;height:68px;display:grid;place-items:center;border-radius:12px;border:1px solid #253a55;background:#111f33;color:#8ecaff;cursor:pointer}
+.ss-orbit-board button.ss-orbit-active{background:#1b65a8;border-color:#9bd5ff;box-shadow:0 0 24px #339dff88}
+.ss-star-board button.ss-star-active{background:#4a2a78;border-color:#d5b3ff;color:#f0dcff;box-shadow:0 0 24px #b67aff99}
+.ss-gold-vein{width:138px;height:138px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:radial-gradient(circle,#e5b64d,#835411 58%,#39250e);color:#fff1bd;border:8px solid #694516;box-shadow:0 0 35px #c88b2d55}
+.ss-gold-vein span{font-size:10px;font-weight:900;letter-spacing:1px}
+.ss-game-log{display:flex;flex-direction:column;gap:5px;width:min(100%,390px);max-height:116px;overflow:auto;text-align:left;color:#a9bad0;font-size:12px}
+.ss-game-log span{padding:7px 10px;border-radius:8px;background:#111e31}
+.ss-turbo-track{position:relative;width:min(100%,520px);height:24px;border-radius:20px;background:#17253a;border:1px solid #3b526e;overflow:hidden;margin:25px 0 12px}
+.ss-turbo-zone{position:absolute;left:70%;width:20%;height:100%;background:#2479e8;box-shadow:0 0 18px #3b9aff}
+.ss-turbo-pointer{position:absolute;top:-3px;width:5px;height:30px;border-radius:4px;background:#fff;box-shadow:0 0 12px #fff;transform:translateX(-50%)}
+.ss-turbo-readout{font-size:14px;font-weight:900;letter-spacing:1.5px;color:#9ccaff}
+.ss-goal-net{width:min(100%,400px);padding:18px;border:2px solid #6e9a82;border-radius:14px;background:repeating-linear-gradient(0deg,#143328,#143328 12px,#1b4234 13px),repeating-linear-gradient(90deg,transparent,transparent 12px,#ffffff12 13px);color:#d9ffeb}
+.ss-goal-net>span{display:block;text-align:center;font-size:11px;font-weight:900;letter-spacing:3px;margin-bottom:14px}
+.ss-goal-corners{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ss-goal-corners button{padding:12px 5px;border:1px solid #8bc7a2;border-radius:8px;background:#174b36;color:#e6fff0;font-weight:800;cursor:pointer}
+.ss-game-choices button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+@media(max-width:520px){.ss-orbit-board,.ss-star-board{grid-template-columns:repeat(3,62px);gap:6px}.ss-orbit-board button,.ss-star-board button{width:62px;height:58px}.ss-game-stage{padding:16px 10px}.ss-gameplay-head h1{font-size:32px}}

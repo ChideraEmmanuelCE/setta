@@ -214,7 +214,7 @@ export default function SettaSportsDemo() {
     <div className="ss-mobile-promo"><span>SETTA REWARDS</span><b>Explore the demo arena and discover new games</b><button onClick={()=>openView("Promotions")}>Explore</button></div>
     <div className="ss-mobile-brandbar">
       <Link href="/" className="ss-mobile-brand"><span className="ss-brand-symbol">S</span>setta<span>.</span></Link>
-      <div><button onClick={()=>openView("Account")}>Log in</button><button onClick={()=>openView("Account")}>Join now</button></div>
+      <div><Link href="/sign-in?callbackUrl=%2F">Log in</Link><Link href="/register?callbackUrl=%2F">Join now</Link></div>
     </div>
     <section className="ss-mobile-showcase">
       <div className="ss-showcase-copy"><span>WELCOME TO SETTA</span><h1>Play the<br/>moment.</h1><p>Explore sports, live events and the demo game arena.</p><button onClick={()=>openView("Overview")}>Explore Setta <ArrowRight size={15}/></button></div>
@@ -251,7 +251,7 @@ export default function SettaSportsDemo() {
       <nav className="ss-nav ss-sports-nav">{sports.slice(1).map((s,i)=><button key={s} className={sport===s?"active":""} onClick={()=>{setSport(s);openView(s==="Virtual"?"Virtual games":"Overview");}}><span className={"ss-sport-glyph glyph-"+i}>{s.slice(0,1)}</span><span>{s}</span></button>)}</nav>
       <div className="ss-sidebar-foot">
         <div className="ss-safe"><ShieldCheck size={17}/><div><b>Demo environment</b><p>Credits have no cash value.</p></div></div>
-        <button className="ss-account" onClick={()=>openView("Account")}><span className="ss-avatar">DP</span><span><b>Demo player</b><small>Free play account</small></span><ChevronDown size={15}/></button>
+        <Link className="ss-account" href="/sign-in?callbackUrl=%2F"><span className="ss-avatar">DP</span><span><b>Sign in</b><small>Access your Setta account</small></span><ChevronDown size={15}/></Link>
       </div>
     </aside>
     {mobileNav&&<button className="ss-scrim" aria-label="Close navigation" onClick={()=>setMobileNav(false)}/>}

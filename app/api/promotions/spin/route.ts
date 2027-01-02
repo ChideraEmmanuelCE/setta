@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     const userId = session?.user?.id;
     if (userId && db) {
       const [priorSpin] = await db.select({ id: tokenLedger.id }).from(tokenLedger)
-        .where(and(eq(tokenLedger.userId, userId), eq(tokenLedger.reference, `welcome-spin:${userId}`))).limit(1);
+        .where(and(eq(tokenLedger.userId, userId), eq(tokenLedger.reference, `welcome-spin-account:${userId}`))).limit(1);
       if (priorSpin) return NextResponse.json({ error: "Your welcome spin has already been used." }, { status: 409 });
     }
     const existing = cookieStore.get(COOKIE)?.value;
@@ -91,28 +91,56 @@ export async function POST(request: Request) {
   try {
     const balance = await db.transaction(async tx => {
       await tx.insert(wallets).values({ userId, balance: 0 }).onConflictDoNothing();
-      const [grant] = await tx.insert(tokenLedger).values({
+      const [accountLock] = await tx.insert(tokenLedger).values({
         userId,
-        amount: payload.prize,
-        kind: payload.prize > 0 ? "PROMO_CREDIT" : "PROMO_SPIN",
-        reference: `welcome-spin:${userId}`,
-        description: payload.prize > 0
-          ? `Welcome wheel promotional reward: ${payload.prize} SC`
-          : "Welcome wheel used, no reward awarded",
+        amount: 0,
+        kind: "PROMO_SPIN",
+        reference: `welcome-spin-account:${userId}`,
+        description: "Welcome wheel used, one spin per account",
       }).onConflictDoNothing().returning({ id: tokenLedger.id });
-      if (grant && payload.prize > 0) {
+      if (!accountLock) {
+        const [wallet] = await tx.select({ balance: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).limit(1);
+        return { balance: wallet?.balance ?? 0, alreadyUsed: true };
+      }
+
+      const [tokenLock] = await tx.insert(tokenLedger).values({
+        userId,
+        amount: 0,
+        kind: "PROMO_SPIN_TOKEN",
+        reference: `welcome-spin-token:${payload.nonce}`,
+        description: "Welcome wheel spin token claimed",
+      }).onConflictDoNothing().returning({ id: tokenLedger.id });
+      if (!tokenLock) throw new Error("WELCOME_SPIN_TOKEN_ALREADY_CLAIMED");
+
+      if (payload.prize > 0) {
+        const [grant] = await tx.insert(tokenLedger).values({
+          userId,
+          amount: payload.prize,
+          kind: "PROMO_CREDIT",
+          reference: `welcome-spin-reward:${payload.nonce}`,
+          description: `Welcome wheel promotional reward: ${payload.prize} SC`,
+        }).onConflictDoNothing().returning({ id: tokenLedger.id });
+        if (!grant) throw new Error("WELCOME_SPIN_REWARD_ALREADY_RECORDED");
         await tx.update(wallets).set({
           balance: sql`${wallets.balance} + ${payload.prize}`,
           updatedAt: new Date(),
         }).where(eq(wallets.userId, userId));
       }
       const [wallet] = await tx.select({ balance: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).limit(1);
-      return wallet?.balance ?? 0;
+      return { balance: wallet?.balance ?? 0, alreadyUsed: false };
     });
-    const response = NextResponse.json({ claimed: true, prize: payload.prize, balance });
+    if (balance.alreadyUsed) {
+      const response = NextResponse.json({ error: "Your welcome spin has already been used." }, { status: 409 });
+      response.cookies.set(COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
+      return response;
+    }
+    const response = NextResponse.json({ claimed: true, prize: payload.prize, balance: balance.balance });
     response.cookies.set(COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
     return response;
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "WELCOME_SPIN_TOKEN_ALREADY_CLAIMED") {
+      return NextResponse.json({ error: "This welcome spin has already been claimed." }, { status: 409 });
+    }
     return NextResponse.json({ error: "We could not credit the reward. Please try again." }, { status: 500 });
   }
 }

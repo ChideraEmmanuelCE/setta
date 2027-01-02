@@ -63,7 +63,7 @@ const teamLogoFor=(event:Event,side:"home"|"away")=>(side==="home"?event.homeLog
 const teamFlagFor=(event:Event,side:"home"|"away")=>["Cricket","Volleyball"].includes(event.sport)?flagFor(event[side]):null;
 const sportMark:Record<string,string>={Football:"FB",Basketball:"BK",Tennis:"TN",Baseball:"BB",Volleyball:"VB",Cricket:"CK",Esports:"ES",Virtual:"VT"};
 const gameArtwork:Record<string,string>={
-  "Orbit Quest":"https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1200&q=85",
+  "Orbit Quest":"https://images.unsplash.com/photo-1777047023436-35b85bc0412f?auto=format&fit=crop&w=1200&q=85",
   "Gold Rush":"https://images.unsplash.com/photo-1737815914093-becb6c9ac064?auto=format&fit=crop&w=1200&q=85",
   "Starfall":"https://images.unsplash.com/photo-1565067458639-68f719e01b76?auto=format&fit=crop&w=1200&q=85",
   "Royal Clash":"https://images.unsplash.com/photo-1758101308952-b2e3d7eb449b?auto=format&fit=crop&w=1200&q=85",

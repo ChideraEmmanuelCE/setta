@@ -31,22 +31,6 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
   const [target, setTarget] = useState(0);
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    if (phase !== "playing" || !["orbit-quest", "gold-rush", "starfall", "neon-arcade"].includes(game.id)) return;
-    const timer = window.setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearInterval(timer);
-  }, [phase, game.id]);
-
-  useEffect(() => {
-    if (phase === "playing" && seconds === 0) finish(score, `Time is up. You scored ${score} points.`);
-  }, [phase, seconds, score]);
-
-  useEffect(() => {
-    if (phase !== "playing" || game.id !== "neon-arcade") return;
-    const timer = window.setInterval(() => setTarget(Math.floor(Math.random() * 4)), 700);
-    return () => window.clearInterval(timer);
-  }, [phase, game.id]);
-
   const finish = (finalScore: number, text: string) => {
     if (phase !== "playing") return;
     setScore(finalScore);
@@ -62,6 +46,22 @@ export default function GameArena({ title, balance, onBack, onBalance }: Props) 
       }
     }).catch(() => setMessage("Your result could not be saved. Check your connection."));
   };
+
+  useEffect(() => {
+    if (phase !== "playing" || !["orbit-quest", "gold-rush", "starfall", "neon-arcade"].includes(game.id)) return;
+    const timer = window.setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [phase, game.id]);
+
+  useEffect(() => {
+    if (phase === "playing" && seconds === 0) finish(score, `Time is up. You scored ${score} points.`);
+  }, [phase, seconds, score]);
+
+  useEffect(() => {
+    if (phase !== "playing" || game.id !== "neon-arcade") return;
+    const timer = window.setInterval(() => setTarget(Math.floor(Math.random() * 4)), 700);
+    return () => window.clearInterval(timer);
+  }, [phase, game.id]);
 
   const start = async () => {
     if (busy || phase === "playing") return;

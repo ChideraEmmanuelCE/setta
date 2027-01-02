@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Coins, RotateCcw, Trophy, Zap } from "lucide-react";
+import { ArrowLeft, Coins, Trophy, Zap } from "lucide-react";
 
 const games = [
   { id: "orbit-quest", name: "Orbit Quest", type: "Tap the orbit", cost: 250, accent: "blue", goal: "Tap the moving target as many times as you can in 15 seconds." },
@@ -28,7 +28,6 @@ export default function GameArena({ title, onBack, onBalance }: Props) {
   const [sequence, setSequence] = useState<number[]>([]);
   const [sequenceInput, setSequenceInput] = useState<number[]>([]);
   const [target, setTarget] = useState(0);
-  const [roundId, setRoundId] = useState("");
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -36,7 +35,7 @@ export default function GameArena({ title, onBack, onBalance }: Props) {
     if (seconds <= 0) { setPhase("finished"); setResult(`Round complete. You scored ${score} points.`); return; }
     const timer = window.setTimeout(() => setSeconds((value) => value - 1), 1000);
     return () => window.clearTimeout(timer);
-  }, [phase, seconds, game.id, score]);
+  }, [phase, seconds, game.id]);
 
   useEffect(() => {
     if (phase !== "playing" || game.id !== "neon-arcade") return;
@@ -61,7 +60,6 @@ export default function GameArena({ title, onBack, onBalance }: Props) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not start this game.");
-      setRoundId(id);
       if (typeof data.balance === "number") onBalance(data.balance);
       setScore(0); setAttempts(0); setSeconds(15); setSequence([]); setSequenceInput([]);
       setTarget(0); setResult(""); setPhase("playing");
@@ -99,7 +97,7 @@ export default function GameArena({ title, onBack, onBalance }: Props) {
         {game.id === "gold-rush" && <><h2>Mine the gold</h2><button className="ss-gold-button" onClick={() => tapScore(5)}><Coins size={30}/> COLLECT GOLD</button><p>Each gold piece is worth five points.</p></>}
         {game.id === "starfall" && <><h2>Catch the stars</h2><div className="ss-starfield">✦　✧　✦</div><button className="ss-game-primary" onClick={() => tapScore(2)}>Catch a star</button><p>Each caught star adds two points.</p></>}
         {game.id === "neon-arcade" && <><h2>Hit the glowing target</h2><div className="ss-neon-grid">{[0,1,2,3].map((item) => <button key={item} className={target === item ? "lit" : ""} onClick={() => item === target ? tapScore(3) : setScore((value) => Math.max(0, value - 1))} aria-label={`Target ${item + 1}`}/>)}</div><p>Hit the lit square for three points.</p></>}
-        {game.id === "royal-clash" && <><h2>Choose your champion</h2><div className="ss-game-choices">{["Crown","Shield","Blade"].map((choice) => <button key={choice} onClick={() => finish(Math.random() > .45 ? 10 : 0, Math.random() > .45 ? `${choice} wins the clash. +10 points.` : `${choice} was defeated this round.`)}>{choice}</button>)}</div></>}
+        {game.id === "royal-clash" && <><h2>Choose your champion</h2><div className="ss-game-choices">{["Crown","Shield","Blade"].map((choice) => <button key={choice} onClick={() => { const won = Math.random() > .45; finish(won ? 10 : 0, won ? `${choice} wins the clash. +10 points.` : `${choice} was defeated this round.`); }}>{choice}</button>)}</div></>}
         {game.id === "turbo-spin" && <><h2>Turbo spin</h2><div className="ss-spin-wheel">S</div><button className="ss-game-primary" onClick={() => finish(Math.floor(Math.random() * 21), "Your spin has landed. Round complete.")}>Stop the spinner</button></>}
         {game.id === "champions" && <><h2>Penalty shootout</h2><p>Choose a corner for each of your five shots.</p><div className="ss-game-choices">{["Left","Centre","Right"].map((choice) => <button key={choice} onClick={() => { const nextScore = score + (Math.random() > .38 ? 1 : 0); const nextAttempt = attempts + 1; setAttempts(nextAttempt); if (nextAttempt >= 5) finish(nextScore, `Shootout complete. ${nextScore} goals scored from five shots.`); else setScore(nextScore); }}>{choice}</button>)}</div><small>Goals: {score} · Shots: {attempts} / 5</small></>}
         {game.id === "fire-temple" && <><h2>Remember the symbols</h2>{sequence.length === 0 ? <button className="ss-game-primary" onClick={makeSequence}>Reveal sequence</button> : <><div className="ss-memory-sequence">{sequence.map((value, index) => <span key={index}>{["◆","●","▲","■"][value]}</span>)}</div><p>Tap the symbols in the same order.</p><div className="ss-game-choices">{memoryOptions.map((value) => <button key={value} onClick={() => memoryTap(value)}>{["◆","●","▲","■"][value]}</button>)}</div></>}</>}

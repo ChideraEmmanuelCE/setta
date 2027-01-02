@@ -51,6 +51,13 @@ export async function POST(request: Request) {
 
   const cookieStore = await cookies();
   if (body.action === "spin") {
+    const session = await auth();
+    const userId = session?.user?.id;
+    if (userId && db) {
+      const [priorSpin] = await db.select({ id: tokenLedger.id }).from(tokenLedger)
+        .where(and(eq(tokenLedger.userId, userId), eq(tokenLedger.reference, \`welcome-spin:\${userId}\`))).limit(1);
+      if (priorSpin) return NextResponse.json({ error: "Your welcome spin has already been used." }, { status: 409 });
+    }
     const existing = cookieStore.get(COOKIE)?.value;
     const existingPayload = existing ? decode(existing) : null;
     if (existingPayload) {
@@ -84,20 +91,20 @@ export async function POST(request: Request) {
   try {
     const balance = await db.transaction(async tx => {
       await tx.insert(wallets).values({ userId, balance: 0 }).onConflictDoNothing();
-      if (payload.prize > 0) {
-        const [grant] = await tx.insert(tokenLedger).values({
-          userId,
-          amount: payload.prize,
-          kind: "PROMO_CREDIT",
-          reference: `welcome-spin:${payload.nonce}`,
-          description: `Welcome wheel promotional reward: ${payload.prize} SC`,
-        }).onConflictDoNothing().returning({ id: tokenLedger.id });
-        if (grant) {
-          await tx.update(wallets).set({
-            balance: sql`${wallets.balance} + ${payload.prize}`,
-            updatedAt: new Date(),
-          }).where(eq(wallets.userId, userId));
-        }
+      const [grant] = await tx.insert(tokenLedger).values({
+        userId,
+        amount: payload.prize,
+        kind: payload.prize > 0 ? "PROMO_CREDIT" : "PROMO_SPIN",
+        reference: \`welcome-spin:\${userId}\`,
+        description: payload.prize > 0
+          ? \`Welcome wheel promotional reward: \${payload.prize} SC\`
+          : "Welcome wheel used, no reward awarded",
+      }).onConflictDoNothing().returning({ id: tokenLedger.id });
+      if (grant && payload.prize > 0) {
+        await tx.update(wallets).set({
+          balance: sql\`\${wallets.balance} + \${payload.prize}\`,
+          updatedAt: new Date(),
+        }).where(eq(wallets.userId, userId));
       }
       const [wallet] = await tx.select({ balance: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).limit(1);
       return wallet?.balance ?? 0;
